@@ -73,6 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const rightTextarea = document.getElementById("notebook-right-textarea");
   leftTextarea.addEventListener("input", () => scheduleClassNotebookSave("left"));
   rightTextarea.addEventListener("input", () => scheduleClassNotebookSave("right"));
+  [leftTextarea, rightTextarea].forEach((el) => el.addEventListener("paste", handleNotebookPaste));
   leftTextarea.addEventListener("focus", () => { lastFocusedNotebookPage = "left"; saveNotebookPlace(); });
   rightTextarea.addEventListener("focus", () => { lastFocusedNotebookPage = "right"; saveNotebookPlace(); });
 
@@ -130,6 +131,71 @@ function openNotebookWhereLeftOff() {
 function saveNotebookPlace() {
   const { id, side } = getCurrentNotebookPageInfo();
   if (id) Storage.saveClassNotebookPlace(classNotebookLang, { pageId: id, side });
+}
+
+// ---- Pasting ----
+// Text pasted from a website or document arrives wrapped in its own boxes
+// with spacing, fonts and sizes. That pushes lines off the ruled lines and
+// stops Backspace joining them back up. Only the words come in, plus bold,
+// italic, underline and highlight; lines become plain line breaks.
+const NOTEBOOK_HIGHLIGHT = "#ffe066";
+const NOTEBOOK_BLOCK_TAGS = /^(P|DIV|LI|H[1-6]|TR|BLOCKQUOTE|PRE|SECTION|ARTICLE|UL|OL|TABLE)$/;
+
+function notebookPasteHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let out = "";
+  const walk = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      out += esc(node.textContent.replace(/[\r\n\t]+/g, " "));
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const tag = node.tagName;
+    if (/^(SCRIPT|STYLE|META|TITLE|HEAD)$/.test(tag)) return;
+    if (tag === "BR") { out += "<br>"; return; }
+    const style = node.getAttribute("style") || "";
+    const bold = tag === "B" || tag === "STRONG" || /font-weight:\s*(bold|[6-9]00)/i.test(style);
+    const italic = tag === "I" || tag === "EM" || /font-style:\s*italic/i.test(style);
+    const under = tag === "U" || /text-decoration[^;]*underline/i.test(style);
+    const marked = tag === "MARK" || /background(-color)?:\s*(?!transparent|#?fff|white|rgba?\(255,\s*255,\s*255)/i.test(style);
+    const block = NOTEBOOK_BLOCK_TAGS.test(tag);
+    if (block && out && !out.endsWith("<br>")) out += "<br>";
+    const open = (bold ? "<b>" : "") + (italic ? "<i>" : "") + (under ? "<u>" : "") + (marked ? `<span style="background-color: ${NOTEBOOK_HIGHLIGHT};">` : "");
+    const close = (marked ? "</span>" : "") + (under ? "</u>" : "") + (italic ? "</i>" : "") + (bold ? "</b>" : "");
+    out += open;
+    node.childNodes.forEach(walk);
+    out += close;
+    if (block && !out.endsWith("<br>")) out += "<br>";
+  };
+  walk(doc.body);
+  return out.replace(/(<br>)+$/, "");
+}
+
+function handleNotebookPaste(e) {
+  const data = e.clipboardData;
+  if (!data) return;
+  e.preventDefault();
+  const html = data.getData("text/html");
+  const text = data.getData("text/plain");
+  const clean = html
+    ? notebookPasteHtml(html)
+    : text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>");
+  document.execCommand("insertHTML", false, clean);
+}
+
+// Tidies what earlier pastes left on a page: drops their spacing, fonts
+// and sizes (keeping highlight colour), so lines sit back on the rules.
+function tidyNotebookHtml(container) {
+  container.querySelectorAll("[style]").forEach((el) => {
+    if (el.closest(".notebook-pic")) return;
+    const bg = el.style.backgroundColor;
+    const weight = el.style.fontWeight;
+    el.removeAttribute("style");
+    if (bg && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg)) el.style.backgroundColor = bg;
+    if (weight && /bold|[6-9]00/.test(weight)) el.style.fontWeight = "bold";
+  });
+  container.querySelectorAll("font").forEach((el) => el.replaceWith(...el.childNodes));
 }
 
 // Makes sure both page slots of a spread exist, creating blank ones as
@@ -216,6 +282,8 @@ function renderClassNotebookSpread(spreadIndex, side) {
   const rightTextarea = document.getElementById("notebook-right-textarea");
   leftTextarea.innerHTML = left.content || "";
   rightTextarea.innerHTML = right.content || "";
+  tidyNotebookHtml(leftTextarea);
+  tidyNotebookHtml(rightTextarea);
   refreshNotebookLinkStatuses(leftTextarea);
   refreshNotebookLinkStatuses(rightTextarea);
   snapNotebookPictures(leftTextarea);

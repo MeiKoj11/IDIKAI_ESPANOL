@@ -2224,7 +2224,18 @@ body.class-notebook-body { background: var(--paper); color: var(--ink); }
   color: var(--red);
 }
 .notebook-page-date.notebook-date-empty { color: rgba(34, 23, 18, 0.45); font-family: "Nunito", sans-serif; font-weight: 400; font-size: 14px; }
-.notebook-page-date:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* The general "button:hover = red background" rule must not reach the date. */
+.notebook-page-date:hover { background: transparent; border-color: transparent; color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.notebook-page-date.notebook-date-empty:hover { color: var(--ink); }
+/* Anything pasted in earlier keeps to the ruled lines. */
+.notebook-page-editable p, .notebook-page-editable h1, .notebook-page-editable h2, .notebook-page-editable h3,
+.notebook-page-editable h4, .notebook-page-editable ul, .notebook-page-editable ol, .notebook-page-editable blockquote {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  font-family: inherit;
+}
 .notebook-book-tag {
   display: inline-flex;
   align-items: center;
