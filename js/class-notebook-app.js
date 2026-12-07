@@ -25,6 +25,10 @@ const CLASS_NOTEBOOK_SAVE_DELAY_MS = 600;
 const NOTEBOOK_FONT_SIZES = [10, 11, 12, 13, 14, 16, 18, 20, 24, 28];
 const NOTEBOOK_FONT_SIZE_KEY = "idikai.classNotebookFontSize";
 const NOTEBOOK_FOCUS_KEY = "idikai.classNotebookFocusMode";
+// Zoom makes the whole page bigger or smaller (lines, margin, text and
+// pictures together); text size only changes the writing.
+const NOTEBOOK_ZOOMS = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+const NOTEBOOK_ZOOM_KEY = "idikai.classNotebookZoom";
 const NOTEBOOK_MAX_PICTURE_BYTES = 25 * 1024 * 1024;
 
 let classNotebookLang = "es";
@@ -34,6 +38,7 @@ let rightPageId = null;
 let leftSaveTimeout = null;
 let rightSaveTimeout = null;
 let notebookFontSize = 14;
+let notebookZoom = 1;
 // While the textbook panel is open the book narrows to ONE page at a time
 // (notebookShowSide says which); closed, it's the normal two-page spread.
 let notebookTextbookOpen = false;
@@ -317,6 +322,7 @@ function applyNotebookLayout() {
   const prevRight = document.getElementById("notebook-prev-btn-right");
   if (prevRight) prevRight.hidden = notebookTextbookOpen && currentSpreadIndex === 0 && notebookShowSide === "left";
   if (typeof window.refreshNotebookBookTags === "function") window.refreshNotebookBookTags();
+  if (typeof window.refreshNotebookExtras === "function") window.refreshNotebookExtras();
   saveNotebookPlace();
 }
 
@@ -466,13 +472,15 @@ function initNotebookFocusMode() {
 // ---- Text size, undo/redo and pictures ----
 
 function notebookLineHeight() {
-  return Math.round(notebookFontSize * 1.5);
+  return Math.round(notebookFontSize * 1.5 * notebookZoom);
 }
 
 function loadNotebookFontSize() {
   try {
     const saved = parseInt(window.localStorage.getItem(NOTEBOOK_FONT_SIZE_KEY), 10);
     if (NOTEBOOK_FONT_SIZES.includes(saved)) notebookFontSize = saved;
+    const zoom = parseFloat(window.localStorage.getItem(NOTEBOOK_ZOOM_KEY));
+    if (NOTEBOOK_ZOOMS.includes(zoom)) notebookZoom = zoom;
   } catch (e) {
     // localStorage unavailable -- keep the default size.
   }
@@ -481,13 +489,17 @@ function loadNotebookFontSize() {
 function applyNotebookFontSize() {
   const book = document.getElementById("notebook-book");
   if (book) {
-    book.style.setProperty("--fs", `${notebookFontSize}px`);
+    book.style.setProperty("--fs", `${Math.round(notebookFontSize * notebookZoom * 10) / 10}px`);
     book.style.setProperty("--lh", `${notebookLineHeight()}px`);
+    book.style.setProperty("--z", String(notebookZoom));
   }
+  const zoomLabel = document.getElementById("notebook-zoom-label");
+  if (zoomLabel) zoomLabel.textContent = `${Math.round(notebookZoom * 100)}%`;
   const select = document.getElementById("notebook-size-select");
   if (select) select.value = String(notebookFontSize);
   snapNotebookPictures(document.getElementById("notebook-left-textarea"));
   snapNotebookPictures(document.getElementById("notebook-right-textarea"));
+  if (typeof window.refreshNotebookExtras === "function") window.refreshNotebookExtras();
 }
 
 function setNotebookFontSize(size) {
@@ -497,6 +509,17 @@ function setNotebookFontSize(size) {
     window.localStorage.setItem(NOTEBOOK_FONT_SIZE_KEY, String(size));
   } catch (e) {
     // Not remembered this time -- still applies for this visit.
+  }
+  applyNotebookFontSize();
+}
+
+function stepNotebookZoom(delta) {
+  const i = Math.max(0, Math.min(NOTEBOOK_ZOOMS.length - 1, NOTEBOOK_ZOOMS.indexOf(notebookZoom) + delta));
+  notebookZoom = NOTEBOOK_ZOOMS[i];
+  try {
+    window.localStorage.setItem(NOTEBOOK_ZOOM_KEY, String(notebookZoom));
+  } catch (e) {
+    // still applies for this visit
   }
   applyNotebookFontSize();
 }
@@ -621,6 +644,7 @@ function insertNotebookPicture(result) {
 
 function snapNotebookPictures(container) {
   if (!container) return;
+  if (typeof window.addNotebookPictureHandles === "function") window.addNotebookPictureHandles(container);
   container.querySelectorAll(".notebook-pic").forEach((pic) => {
     const img = pic.querySelector("img");
     if (!img) return;
@@ -634,6 +658,7 @@ function snapNotebookPictures(container) {
     else img.addEventListener("load", snap, { once: true });
   });
 }
+
 
 let lastFocusedNotebookPage = "left";
 
@@ -660,7 +685,7 @@ function initNotebookToolbar() {
 
   if (boldBtn) boldBtn.addEventListener("click", () => document.execCommand("bold"));
   if (underlineBtn) underlineBtn.addEventListener("click", () => document.execCommand("underline"));
-  if (highlightBtn) highlightBtn.addEventListener("click", () => document.execCommand("hiliteColor", false, "#ffe066"));
+  if (highlightBtn) highlightBtn.addEventListener("click", () => document.execCommand("hiliteColor", false, window.notebookHighlightColour || "#ffe066"));
 
   if (newVocabBtn) {
     newVocabBtn.addEventListener("click", () => {

@@ -203,6 +203,14 @@ this file and `git log` are the project's shared memory across sessions.
 - `storage-locker.html` documents are real uploads (`fileKey`; needs R2 env
   vars). The Class Notebook textbook panel lists the ones ending `.pdf`.
 - Class Notebook pages have no date until the learner picks one.
+- Class Notebook extras live in `js/class-notebook-extras.js`: margin notes
+  (`page.marginNotes [{line,text}]`, 4 chars), bookmarks (`page.bookmark`),
+  Pages panel (go to / search / contents), checklists (`.nb-check`), vocab
+  tables (`.nb-table`, rows exactly one line tall), highlight colours, picture
+  resize, notebook zoom (`--z`, scales lines + margin + text) and printing.
+  Textbook: "Fix page" saves `pageOffset` on the Locker item (PDF page +
+  offset = printed page; links still store the PDF page), a draggable divider
+  (`idikai.textbookPanelRatio`), and zoom inside the panel only.
 - `.app-tab-strip` must not scroll or clip: only `.app-tab-strip-tabs` does,
   otherwise the "+" picker disappears.
 

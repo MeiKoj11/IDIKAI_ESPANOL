@@ -23,12 +23,16 @@
 */
 
 const TEXTBOOK_WORKER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const TEXTBOOK_ZOOM_STEPS = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
+const TEXTBOOK_MIN_ZOOM = 0.4;
+const TEXTBOOK_MAX_ZOOM = 5;
+const TEXTBOOK_RATIO_KEY = "idikai.textbookPanelRatio";
 
 let textbookItem = null; // the Locker item currently open
 let textbookDoc = null; // the loaded pdf.js document
 let textbookPage = 1;
-let textbookZoomIndex = 2; // 1x = fit to the panel's width
+let textbookZoom = 1; // 1 = the page fills the panel's width
+let textbookFitPage = false; // when true, the whole page fits the panel's height
+let textbookZoomRender = null;
 let textbookRenderToken = 0;
 let textbookSaveTimeout = null;
 
@@ -49,8 +53,16 @@ document.addEventListener("DOMContentLoaded", () => {
   on("textbook-change-btn", openTextbookPicker);
   on("textbook-prev-btn", () => goToTextbookPage(textbookPage - 1));
   on("textbook-next-btn", () => goToTextbookPage(textbookPage + 1));
-  on("textbook-zoom-in-btn", () => changeTextbookZoom(1));
-  on("textbook-zoom-out-btn", () => changeTextbookZoom(-1));
+  on("textbook-zoom-in-btn", () => setTextbookZoom(textbookZoom * 1.25));
+  on("textbook-zoom-out-btn", () => setTextbookZoom(textbookZoom / 1.25));
+  on("textbook-fitwidth-btn", () => setTextbookZoom(1));
+  on("textbook-fitpage-btn", () => {
+    textbookFitPage = true;
+    renderTextbookPage();
+  });
+  on("textbook-fixpage-btn", fixTextbookPageNumbers);
+  initTextbookViewGestures();
+  initTextbookDivider();
   on("textbook-link-btn", toggleTextbookLink);
   on("notebook-left-booktag", () => openFromBookTag("left"));
   on("notebook-right-booktag", () => openFromBookTag("right"));
@@ -59,8 +71,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (pageInput) {
     pageInput.addEventListener("change", () => {
       const n = parseInt(pageInput.value, 10);
-      if (isNaN(n)) pageInput.value = String(textbookPage);
-      else goToTextbookPage(n);
+      // You type the page number printed in the book.
+      if (isNaN(n)) pageInput.value = String(printedTextbookPage(textbookPage));
+      else goToTextbookPage(n - textbookPageOffset());
     });
   }
 
@@ -76,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
+      applyTextbookPanelRatio();
       if (textbookDoc) renderTextbookPage();
     }, 200);
   });
@@ -100,6 +114,8 @@ function toggleTextbookPanel() {
 function openTextbookPanel(skipAutoLoad) {
   const panel = document.getElementById("textbook-panel");
   panel.hidden = false;
+  document.getElementById("textbook-divider").hidden = false;
+  applyTextbookPanelRatio();
   document.body.classList.add("textbook-open");
   const btn = document.getElementById("notebook-textbook-btn");
   if (btn) {
@@ -122,6 +138,7 @@ function closeTextbookPanel() {
   if (!panel) return;
   saveTextbookProgressNow();
   panel.hidden = true;
+  document.getElementById("textbook-divider").hidden = true;
   document.body.classList.remove("textbook-open");
   const btn = document.getElementById("notebook-textbook-btn");
   if (btn) {
@@ -285,7 +302,12 @@ function renderTextbookPage() {
     const canvas = document.getElementById("textbook-canvas");
     const available = Math.max(200, (view ? view.clientWidth : 480) - 32);
     const base = page.getViewport({ scale: 1 });
-    const cssScale = (available / base.width) * TEXTBOOK_ZOOM_STEPS[textbookZoomIndex];
+    if (textbookFitPage && view) {
+      const tall = Math.max(150, view.clientHeight - 32);
+      textbookZoom = Math.min(1, tall / ((available / base.width) * base.height));
+    }
+    const cssScale = (available / base.width) * textbookZoom;
+    updateTextbookZoomLabel();
     const ratio = window.devicePixelRatio || 1;
     const viewport = page.getViewport({ scale: cssScale * ratio });
     canvas.width = Math.floor(viewport.width);
@@ -302,7 +324,7 @@ function goToTextbookPage(n) {
   const target = clampTextbookPage(n);
   const input = document.getElementById("textbook-page-input");
   if (target === textbookPage) {
-    if (input) input.value = String(textbookPage);
+    if (input) input.value = String(printedTextbookPage(textbookPage));
     return;
   }
   textbookPage = target;
@@ -312,18 +334,198 @@ function goToTextbookPage(n) {
   renderTextbookPage();
 }
 
-function changeTextbookZoom(delta) {
-  const next = Math.max(0, Math.min(TEXTBOOK_ZOOM_STEPS.length - 1, textbookZoomIndex + delta));
-  if (next === textbookZoomIndex) return;
-  textbookZoomIndex = next;
-  renderTextbookPage();
+// ---- Zooming inside the panel only ----
+
+function updateTextbookZoomLabel() {
+  const label = document.getElementById("textbook-zoom-label");
+  if (label) label.textContent = `${Math.round(textbookZoom * 100)}%`;
+}
+
+// Zooms the textbook (not the whole page). `anchor` is a mouse/pinch point
+// that stays put while zooming; otherwise the middle of the view does.
+function setTextbookZoom(zoom, anchor) {
+  const next = Math.max(TEXTBOOK_MIN_ZOOM, Math.min(TEXTBOOK_MAX_ZOOM, zoom));
+  textbookFitPage = false;
+  const view = document.getElementById("textbook-view");
+  const canvas = document.getElementById("textbook-canvas");
+  if (!view || !canvas || !textbookDoc || canvas.hidden) {
+    textbookZoom = next;
+    updateTextbookZoomLabel();
+    return;
+  }
+  const factor = next / textbookZoom;
+  if (factor === 1) return;
+  const rect = view.getBoundingClientRect();
+  const ax = anchor ? anchor.clientX - rect.left : view.clientWidth / 2;
+  const ay = anchor ? anchor.clientY - rect.top : view.clientHeight / 2;
+  const contentX = view.scrollLeft + ax;
+  const contentY = view.scrollTop + ay;
+  textbookZoom = next;
+  updateTextbookZoomLabel();
+  // Stretch what's drawn right away, then redraw sharply a moment later.
+  canvas.style.width = `${parseFloat(canvas.style.width) * factor}px`;
+  canvas.style.height = `${parseFloat(canvas.style.height) * factor}px`;
+  view.scrollLeft = contentX * factor - ax;
+  view.scrollTop = contentY * factor - ay;
+  clearTimeout(textbookZoomRender);
+  textbookZoomRender = setTimeout(() => {
+    const keepLeft = view.scrollLeft;
+    const keepTop = view.scrollTop;
+    renderTextbookPage().then(() => {
+      view.scrollLeft = keepLeft;
+      view.scrollTop = keepTop;
+    });
+  }, 160);
+}
+
+function initTextbookViewGestures() {
+  const view = document.getElementById("textbook-view");
+  if (!view) return;
+  // Ctrl/⌘ + scroll, and a trackpad pinch (which the browser reports the same way).
+  view.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setTextbookZoom(textbookZoom * Math.exp(-e.deltaY * 0.0045), e);
+    },
+    { passive: false }
+  );
+  // Drag the page around when it's bigger than the panel.
+  let drag = null;
+  view.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.id !== "textbook-canvas") return;
+    if (view.scrollWidth <= view.clientWidth && view.scrollHeight <= view.clientHeight) return;
+    drag = { x: e.clientX, y: e.clientY, left: view.scrollLeft, top: view.scrollTop };
+    try { view.setPointerCapture(e.pointerId); } catch (err) { /* drag still works without it */ }
+    view.classList.add("is-dragging");
+    e.preventDefault();
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    view.scrollLeft = drag.left - (e.clientX - drag.x);
+    view.scrollTop = drag.top - (e.clientY - drag.y);
+  });
+  const stop = () => {
+    drag = null;
+    view.classList.remove("is-dragging");
+  };
+  view.addEventListener("pointerup", stop);
+  view.addEventListener("pointercancel", stop);
+}
+
+// ---- The divider between the notebook and the textbook ----
+
+function readTextbookRatio() {
+  try {
+    const saved = parseFloat(window.localStorage.getItem(TEXTBOOK_RATIO_KEY));
+    if (saved > 0.15 && saved < 0.85) return saved;
+  } catch (e) {
+    // default below
+  }
+  return 0.45;
+}
+
+// The textbook's share of the width; the notebook gets the rest.
+function applyTextbookPanelRatio(ratio) {
+  const area = document.getElementById("notebook-workarea");
+  const panel = document.getElementById("textbook-panel");
+  if (!area || !panel) return;
+  const total = area.clientWidth;
+  const width = Math.round(total * (ratio || readTextbookRatio()));
+  panel.style.width = `${Math.max(260, Math.min(total - 300, width))}px`;
+}
+
+function initTextbookDivider() {
+  const divider = document.getElementById("textbook-divider");
+  const area = document.getElementById("notebook-workarea");
+  if (!divider || !area) return;
+  let dragging = false;
+  let latest = readTextbookRatio();
+  const save = (ratio) => {
+    try {
+      window.localStorage.setItem(TEXTBOOK_RATIO_KEY, String(ratio));
+    } catch (e) {
+      // just not remembered
+    }
+    if (textbookDoc) renderTextbookPage();
+    if (typeof snapNotebookPictures === "function") {
+      snapNotebookPictures(document.getElementById("notebook-left-textarea"));
+      snapNotebookPictures(document.getElementById("notebook-right-textarea"));
+    }
+  };
+  divider.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    try { divider.setPointerCapture(e.pointerId); } catch (err) { /* drag still works without it */ }
+    document.body.classList.add("is-resizing");
+    e.preventDefault();
+  });
+  divider.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const rect = area.getBoundingClientRect();
+    latest = Math.max(0.15, Math.min(0.85, (rect.right - e.clientX) / rect.width));
+    applyTextbookPanelRatio(latest);
+  });
+  divider.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("is-resizing");
+    save(latest);
+  });
+  divider.addEventListener("dblclick", () => {
+    latest = 0.5;
+    applyTextbookPanelRatio(latest);
+    save(latest);
+  });
+  divider.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    latest = Math.max(0.15, Math.min(0.85, readTextbookRatio() + (e.key === "ArrowLeft" ? 0.05 : -0.05)));
+    applyTextbookPanelRatio(latest);
+    save(latest);
+  });
+}
+
+// ---- Page numbers printed in the book ----
+// A PDF's page 82 is often printed as "83" (covers, contents...). The
+// difference is saved on the book, and everywhere shows the printed number.
+
+function textbookPageOffset(item) {
+  const book = item || textbookItem;
+  return (book && book.pageOffset) || 0;
+}
+
+function printedTextbookPage(pdfPage, item) {
+  return pdfPage + textbookPageOffset(item);
+}
+
+function fixTextbookPageNumbers() {
+  if (!textbookItem || !textbookDoc) return;
+  const answer = window.prompt(
+    "What page number is printed on the page you're looking at?",
+    String(printedTextbookPage(textbookPage))
+  );
+  if (answer === null) return;
+  const printed = parseInt(answer, 10);
+  if (isNaN(printed)) return;
+  const offset = printed - textbookPage;
+  Storage.updateStorageLockerItem(textbookItem.id, { pageOffset: offset });
+  textbookItem.pageOffset = offset;
+  updateTextbookControls();
 }
 
 function updateTextbookControls() {
   const input = document.getElementById("textbook-page-input");
   const total = document.getElementById("textbook-page-total");
-  if (input) input.value = String(textbookPage);
-  if (total) total.textContent = textbookDoc ? `of ${textbookDoc.numPages}` : "of –";
+  if (input) input.value = String(printedTextbookPage(textbookPage));
+  if (total) {
+    const offset = textbookPageOffset();
+    total.textContent = !textbookDoc
+      ? "of –"
+      : offset
+      ? `(PDF ${textbookPage} of ${textbookDoc.numPages})`
+      : `of ${textbookDoc.numPages}`;
+  }
   const prev = document.getElementById("textbook-prev-btn");
   const next = document.getElementById("textbook-next-btn");
   if (prev) prev.disabled = !textbookDoc || textbookPage <= 1;
@@ -385,8 +587,9 @@ function refreshNotebookBookTags() {
     }
     const book = items.find((i) => i.id === link.itemId);
     tag.hidden = false;
-    tag.textContent = `Book p. ${link.page}`;
-    tag.title = book ? `Open "${book.title || book.fileName}" at page ${link.page}` : "That textbook is no longer in your Storage Locker";
+    const shown = book ? printedTextbookPage(link.page, book) : link.page;
+    tag.textContent = `Book p. ${shown}`;
+    tag.title = book ? `Open "${book.title || book.fileName}" at page ${shown}` : "That textbook is no longer in your Storage Locker";
     tag.classList.toggle("notebook-book-tag-broken", !book);
   });
 
@@ -401,10 +604,10 @@ function refreshNotebookBookTags() {
   const existing = info.id ? getNotebookPageBookLink(info.id) : null;
   linkBtn.disabled = false;
   if (existing && existing.itemId === textbookItem.id && existing.page === textbookPage) {
-    linkBtn.textContent = `Notebook page ${info.number} is linked to book p. ${textbookPage} (click to remove)`;
+    linkBtn.textContent = `Notebook page ${info.number} is linked to book p. ${printedTextbookPage(textbookPage)} (click to remove)`;
     linkBtn.classList.add("is-linked");
   } else {
-    linkBtn.textContent = `Link notebook page ${info.number} to book p. ${textbookPage}`;
+    linkBtn.textContent = `Link notebook page ${info.number} to book p. ${printedTextbookPage(textbookPage)}`;
     linkBtn.classList.remove("is-linked");
   }
 }
