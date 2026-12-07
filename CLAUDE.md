@@ -196,6 +196,16 @@ this file and `git log` are the project's shared memory across sessions.
   tests (common / saved themes / both, regular / irregular, single verbs).
   French and Japanese tests don't use it.
 
+## Writing books, Storage Locker files, notebook dates
+
+- `js/writing-books.js` (writing.html): "Make a book" copies ticked entries into
+  `writing.books` (originals untouched); "Show collections" shows them as journals.
+- `storage-locker.html` documents are real uploads (`fileKey`; needs R2 env
+  vars). The Class Notebook textbook panel lists the ones ending `.pdf`.
+- Class Notebook pages have no date until the learner picks one.
+- `.app-tab-strip` must not scroll or clip: only `.app-tab-strip-tabs` does,
+  otherwise the "+" picker disappears.
+
 ## File-naming conventions worth knowing
 
 - Per-language triplets: `spanish-*`/`japanese-*`/`french-*` (e.g.

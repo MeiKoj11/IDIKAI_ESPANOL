@@ -146,13 +146,9 @@ function ensureClassNotebookSpreadPages(spreadIndex) {
   return { left: pages[leftIdx], right: pages[rightIdx] };
 }
 
-// A page's date is whatever the learner picked (page.date, "YYYY-MM-DD"),
-// falling back to when the page was created.
+// A page has no date until the learner picks one (page.date, "YYYY-MM-DD").
 function pageDateValue(page) {
-  if (page.date) return page.date;
-  const d = new Date(page.createdAt || Date.now());
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return page.date || "";
 }
 
 function formatNotebookDate(value) {
@@ -166,7 +162,10 @@ function setNotebookPageDateDisplay(side, page) {
   const value = pageDateValue(page);
   const label = document.getElementById(`notebook-${side}-date`);
   const input = document.getElementById(`notebook-${side}-date-input`);
-  if (label) label.textContent = formatNotebookDate(value);
+  if (label) {
+    label.textContent = value ? formatNotebookDate(value) : "Add date";
+    label.classList.toggle("notebook-date-empty", !value);
+  }
   if (input) input.value = value;
 }
 
@@ -184,7 +183,7 @@ function initNotebookDates() {
     });
     input.addEventListener("change", () => {
       const pageId = side === "left" ? leftPageId : rightPageId;
-      if (!input.value || !pageId) return;
+      if (!pageId) return; // an emptied date is saved too, back to blank
       const page = Storage.updateClassNotebookPageMeta(pageId, { date: input.value });
       if (page) setNotebookPageDateDisplay(side, page);
     });

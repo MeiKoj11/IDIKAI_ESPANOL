@@ -230,6 +230,7 @@ function renderEntryList(lang) {
   entries.forEach((entry) => {
     const card = document.createElement("a");
     card.className = "card card-lift entry-card";
+    card.dataset.entryId = entry.id;
     card.href = `writing-entry.html?id=${encodeURIComponent(entry.id)}`;
 
     const top = document.createElement("div");
@@ -3397,7 +3398,7 @@ function renderTextTabContent(content, textId) {
   titleInput.type = "text";
   titleInput.className = "reference-text-title";
   titleInput.value = rt.title || "";
-  titleInput.placeholder = t("referenceTextTitlePlaceholder", "Title (e.g. Teacher's model answer)");
+  titleInput.placeholder = t("referenceTextTitlePlaceholder", "Title (e.g. Respuesta modelo)");
   titleInput.addEventListener("input", () => {
     scheduleReferenceSave(`title:${textId}`, () => {
       updateReferenceText(textId, { title: titleInput.value.trim() });

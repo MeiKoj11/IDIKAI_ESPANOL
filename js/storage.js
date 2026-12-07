@@ -115,6 +115,7 @@ const STORAGE_KEYS = {
   conjugationCardsSeeded: "grammar.conjugationCardsSeeded",
   speakingEntries: "speaking.entries",
   writingEntries: "writing.entries",
+  writingBooks: "writing.books",
   writingHelperWords: "writing.helperWords",
   writingMistakes: "writing.mistakes",
   personalNotes: "personalHub.notes",
@@ -1201,6 +1202,29 @@ function deleteWritingEntry(entryId) {
   writeJSON(STORAGE_KEYS.writingEntries, entries);
 }
 
+// ---- Writing books (collections) ----
+// { id, language, title, cover, createdAt, entries: [{ sourceId, title,
+// date, text }] }. The entries are copies made when the book is bound, so
+// editing or deleting an original never changes a book.
+function getWritingBooks(language) {
+  const books = readJSON(STORAGE_KEYS.writingBooks, []);
+  return language ? books.filter((b) => b.language === language) : books;
+}
+
+function addWritingBook(book) {
+  const record = { id: uid(), createdAt: Date.now(), ...book };
+  writeJSON(STORAGE_KEYS.writingBooks, getWritingBooks().concat(record));
+  return record;
+}
+
+function updateWritingBook(bookId, updates) {
+  writeJSON(STORAGE_KEYS.writingBooks, getWritingBooks().map((b) => (b.id === bookId ? { ...b, ...updates } : b)));
+}
+
+function deleteWritingBook(bookId) {
+  writeJSON(STORAGE_KEYS.writingBooks, getWritingBooks().filter((b) => b.id !== bookId));
+}
+
 // ---- Writing Helper Notebook ----
 // A per-language backlog of English words you've bracketed (<word>) in
 // Writing entries because you didn't know the target-language word yet.
@@ -1844,6 +1868,10 @@ const Storage = {
   updateSpeakingEntry,
   deleteSpeakingEntry,
   getWritingEntries,
+  getWritingBooks,
+  addWritingBook,
+  updateWritingBook,
+  deleteWritingBook,
   getWritingEntry,
   addWritingEntry,
   updateWritingEntry,

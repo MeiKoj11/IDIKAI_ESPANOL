@@ -93,6 +93,8 @@
         <p class="page-sub" id="entries-intro" data-immersion-key="writingEntriesIntro">Dated, diary-style writing. Link an entry to a Reading passage and you can pull that text up beside the editor while you write.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button type="button" id="show-collections-btn" class="btn btn-ghost" aria-pressed="false">Show collections</button>
+        <button type="button" id="make-book-btn" class="btn btn-ghost">Make a book</button>
         <a href="#" id="mistakes-link" class="btn btn-ghost" data-immersion-key="mistakesLink">Mistakes</a>
         <a href="#" id="new-entry-link" class="btn btn-red" data-immersion-key="newEntryLink">+ New entry</a>
       </div>
@@ -112,12 +114,31 @@
     </div>
   </div>
   <main class="wrap-narrow" style="padding-top:24px; padding-bottom:72px">
+    <form id="book-bar" class="book-bar" hidden>
+      <p class="book-bar-hint">Tick the entries to include. The book gets copies, so your entries stay here.</p>
+      <input type="text" id="book-title-input" placeholder="Book title, e.g. Mi diario" aria-label="Book title" />
+      <span id="book-count" class="book-bar-count"></span>
+      <button type="submit" id="book-create-btn" class="btn btn-red">Create book</button>
+      <button type="button" id="book-cancel-btn" class="btn btn-ghost">Cancel</button>
+    </form>
     <div id="entry-list" class="grid-folders"></div>
+    <div id="book-shelf" class="book-shelf" hidden></div>
     <div class="card card-dashed" style="margin-top:20px" id="teacher-activities-section">
       <h3 class="card-title" data-immersion-key="teacherActivitiesHeading">Teacher-set activities</h3>
       <p class="card-text" data-immersion-key="writingTeacherActivitiesComingSoon">Coming soon. Once teachers can set writing activities they'll appear here, and entries written for them will be visible to your teacher. Everything above stays private to you.</p>
     </div>
   </main>
+  <div id="book-reader" class="book-reader" role="dialog" aria-modal="true" aria-labelledby="book-reader-title" hidden>
+    <div class="book-reader-box">
+      <div class="book-reader-head">
+        <h2 id="book-reader-title"></h2>
+        <button type="button" id="book-rename-btn" class="btn btn-ghost">Rename</button>
+        <button type="button" id="book-delete-btn" class="btn btn-ghost">Delete book</button>
+        <button type="button" id="book-reader-close" class="btn btn-red">Close</button>
+      </div>
+      <div id="book-reader-pages"></div>
+    </div>
+  </div>
   <script src="js/topbar.js"></script>
   <script src="js/immersion.js"></script>
   <script src="js/howto.js"></script>
@@ -127,5 +148,6 @@
   <script src="js/hub-tasks.js"></script>
   <script src="js/translate.js"></script>
   <script src="js/writing-app.js"></script>
+  <script src="js/writing-books.js"></script>
 </body>
 </html>

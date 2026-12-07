@@ -100,19 +100,19 @@
     </form>
 
     <form id="document-add-form" class="locker-add-form" hidden>
-      <input type="text" id="document-title-input" placeholder="Title" data-immersion-key="lockerTitlePlaceholder" required />
-      <select id="document-type-input">
-        <option value="PDF">PDF</option>
-        <option value="Word">Word</option>
-        <option value="Screenshot">Screenshot</option>
-        <option value="Other">Other</option>
-      </select>
+      <label class="locker-file-field">
+        <span data-immersion-key="lockerFileLabel">File (PDF, Word or picture, up to 25 MB)</span>
+        <input type="file" id="document-file-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp" required />
+      </label>
+      <input type="text" id="document-title-input" placeholder="Title (optional: uses the file name)" />
       <input type="text" id="document-note-input" placeholder="Note (optional)" data-immersion-key="lockerNotePlaceholder" />
       <div class="locker-add-form-actions">
         <button type="submit" class="btn" data-immersion-key="lockerSave">Save</button>
         <button type="button" class="btn-ghost" id="document-cancel-btn" data-immersion-key="lockerCancel">Cancel</button>
       </div>
+      <p id="document-upload-status" class="locker-upload-status" role="status" hidden></p>
     </form>
+    <input type="file" id="document-attach-input" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp" hidden />
 
     <div class="locker-cols">
       <div class="card">

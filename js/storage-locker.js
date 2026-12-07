@@ -4,20 +4,26 @@
   The dedicated Storage Locker page: two columns, Links and Documents,
   both backed by the same Storage.*StorageLockerItem methods (an item's
   `kind` field — "link" or "document" — decides which column it lands
-  in). Documents here are metadata only (title/type/note) - no real file
-  upload/storage, matching how far the backend currently goes.
+  in). A document is a real file, uploaded to the server's file storage;
+  the item keeps its fileKey, which is also how the Class Notebook's
+  textbook panel finds PDFs. Older entries with no file get "Attach file".
 */
 
 const STORAGE_LOCKER_LANGUAGE_NAMES = { es: "Spanish", ja: "Japanese", fr: "French" };
 let lockerLang = "es";
 let lockerLinkFilter = "";
 let lockerDocumentFilter = "";
+let lockerAttachItemId = null;
+const LOCKER_FILE_TYPES = { pdf: "PDF", doc: "Word", docx: "Word", png: "Picture", jpg: "Picture", jpeg: "Picture", gif: "Picture", webp: "Picture" };
+const LOCKER_MAX_BYTES = 25 * 1024 * 1024;
 
 function getLockerQueryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
 function lockerItemKind(item) {
+  // "file" is what the Main Hub's earlier uploader saved.
+  if (item.kind === "file") return "document";
   if (item.kind) return item.kind;
   return item.fileKey || item.docType ? "document" : "link";
 }
@@ -61,8 +67,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("document-cancel-btn").addEventListener("click", () => {
     document.getElementById("document-add-form").hidden = true;
     document.getElementById("document-add-form").reset();
+    setLockerStatus("");
   });
   document.getElementById("document-add-form").addEventListener("submit", handleAddDocument);
+  document.getElementById("document-attach-input").addEventListener("change", handleAttachFile);
 
   document.getElementById("link-search").addEventListener("input", (e) => {
     lockerLinkFilter = e.target.value.trim().toLowerCase();
@@ -105,15 +113,88 @@ function handleAddLink(e) {
   renderLockerLists();
 }
 
-function handleAddDocument(e) {
+function setLockerStatus(message) {
+  const status = document.getElementById("document-upload-status");
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+// Sends the file to the server and returns the fields to keep on the item.
+async function uploadLockerFile(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!LOCKER_FILE_TYPES[ext]) throw new Error("Only PDF, Word and picture files can be uploaded.");
+  if (file.size > LOCKER_MAX_BYTES) throw new Error("That file is larger than the 25 MB limit.");
+  const res = await fetch("/api/storage-locker-upload", {
+    method: "POST",
+    headers: {
+      "Content-Type": file.type || "application/octet-stream",
+      "X-File-Name": encodeURIComponent(file.name),
+    },
+    body: file,
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || "Upload failed.");
+  return {
+    docType: LOCKER_FILE_TYPES[ext],
+    fileKey: body.fileKey,
+    fileName: body.fileName,
+    fileType: body.fileType,
+    fileSize: body.fileSize,
+  };
+}
+
+async function handleAddDocument(e) {
   e.preventDefault();
-  const title = document.getElementById("document-title-input").value.trim();
-  const docType = document.getElementById("document-type-input").value;
+  const form = document.getElementById("document-add-form");
+  const file = document.getElementById("document-file-input").files[0];
+  if (!file) return;
+  const title = document.getElementById("document-title-input").value.trim() || file.name.replace(/\.[^.]+$/, "");
   const note = document.getElementById("document-note-input").value.trim();
-  if (!title) return;
-  Storage.addStorageLockerItem({ language: lockerLang, kind: "document", title, docType, note });
-  document.getElementById("document-add-form").reset();
-  document.getElementById("document-add-form").hidden = true;
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  setLockerStatus(`Uploading "${file.name}"…`);
+  try {
+    // Saved only once the upload has worked, so nothing is listed without its file.
+    const uploaded = await uploadLockerFile(file);
+    Storage.addStorageLockerItem({ language: lockerLang, kind: "document", title, note, ...uploaded });
+    form.reset();
+    form.hidden = true;
+    setLockerStatus("");
+    renderLockerLists();
+  } catch (err) {
+    setLockerStatus(`Couldn't upload: ${err.message}`);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function handleAttachFile(e) {
+  const file = e.target.files[0];
+  const itemId = lockerAttachItemId;
+  e.target.value = "";
+  if (!file || !itemId) return;
+  const button = document.querySelector(`[data-attach-id="${itemId}"]`);
+  if (button) button.textContent = "Uploading…";
+  try {
+    Storage.updateStorageLockerItem(itemId, await uploadLockerFile(file));
+  } catch (err) {
+    alert(`Couldn't upload: ${err.message}`);
+  }
+  renderLockerLists();
+}
+
+async function deleteLockerItem(itemId) {
+  const item = Storage.getStorageLockerItems(lockerLang).find((i) => i.id === itemId);
+  if (!item || !window.confirm("Delete this item?")) return;
+  if (item.fileKey) {
+    // File first: if that fails, keep the entry so it can be retried.
+    const res = await fetch(`/api/storage-locker-file?key=${encodeURIComponent(item.fileKey)}`, { method: "DELETE" }).catch(() => null);
+    if (!res || !res.ok) {
+      alert("Couldn't delete that file. Please try again.");
+      return;
+    }
+  }
+  Storage.deleteStorageLockerItem(itemId);
   renderLockerLists();
 }
 
@@ -129,13 +210,14 @@ function handleLockerListClick(e) {
     }
     return;
   }
-  const deleteBtn = e.target.closest("[data-delete-id]");
-  if (deleteBtn) {
-    if (window.confirm("Delete this item?")) {
-      Storage.deleteStorageLockerItem(deleteBtn.dataset.deleteId);
-      renderLockerLists();
-    }
+  const attachBtn = e.target.closest("[data-attach-id]");
+  if (attachBtn) {
+    lockerAttachItemId = attachBtn.dataset.attachId;
+    document.getElementById("document-attach-input").click();
+    return;
   }
+  const deleteBtn = e.target.closest("[data-delete-id]");
+  if (deleteBtn) deleteLockerItem(deleteBtn.dataset.deleteId);
 }
 
 function lockerDateLabel(ts) {
@@ -191,6 +273,11 @@ function renderLockerColumn(listId, items, filter, isLink) {
       titleEl.href = item.url;
       titleEl.target = "_blank";
       titleEl.rel = "noopener noreferrer";
+    } else if (item.fileKey) {
+      titleEl = document.createElement("a");
+      titleEl.href = `/api/storage-locker-download?key=${encodeURIComponent(item.fileKey)}&name=${encodeURIComponent(item.fileName || item.title || "file")}`;
+      titleEl.target = "_blank";
+      titleEl.rel = "noopener noreferrer";
     } else {
       titleEl = document.createElement("span");
     }
@@ -202,7 +289,7 @@ function renderLockerColumn(listId, items, filter, isLink) {
     sub.className = "locker-item-sub";
     sub.textContent = isLink
       ? `${urlDomain(item.url)} · ${lockerDateLabel(item.createdAt)}`
-      : `${item.docType || "Document"} · ${lockerDateLabel(item.createdAt)}`;
+      : `${item.docType || "Document"} · ${lockerDateLabel(item.createdAt)}${item.fileKey ? "" : " · no file attached"}`;
     body.appendChild(sub);
 
     if (item.note) {
@@ -216,6 +303,7 @@ function renderLockerColumn(listId, items, filter, isLink) {
     const actions = document.createElement("div");
     actions.className = "locker-item-actions";
     actions.innerHTML = `
+      ${!isLink && !item.fileKey ? `<button type="button" class="link-btn" data-attach-id="${item.id}">Attach file</button>` : ""}
       <button type="button" class="link-btn" data-rename-id="${item.id}">Rename</button>
       <button type="button" class="link-btn" data-delete-id="${item.id}">Delete</button>
     `;
