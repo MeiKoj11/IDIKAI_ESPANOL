@@ -136,6 +136,29 @@ db.exec(`
     expires_at TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS invite_codes (
+    code TEXT PRIMARY KEY,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    used_by INTEGER,
+    used_at TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS password_resets (
+    code_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS ai_usage (
+    user_id INTEGER NOT NULL,
+    month TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, month)
+  );
+
   CREATE TABLE IF NOT EXISTS user_data (
     user_id INTEGER NOT NULL,
     key TEXT NOT NULL,
@@ -193,6 +216,121 @@ function anyUsersExist() {
 
 function listUsers() {
   return db.prepare("SELECT id, email, is_admin, created_at FROM users ORDER BY created_at ASC").all();
+}
+
+function setPassword(userId, password) {
+  const { hash, salt } = hashPassword(password);
+  db.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").run(hash, salt, userId);
+}
+
+// ---- Invite codes (single use, one per person) ----
+// Easy to read out loud: no 0/O or 1/I/L.
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function randomCode() {
+  const bytes = crypto.randomBytes(8);
+  let code = "";
+  for (let i = 0; i < 8; i++) code += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
+}
+
+// What the person typed, in the stored shape ("abcd efgh" -> "ABCD-EFGH").
+function normalizeCode(raw) {
+  const clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return clean.length === 8 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+}
+
+function createInviteCode(note) {
+  const code = randomCode();
+  db.prepare("INSERT INTO invite_codes (code, note, created_at) VALUES (?, ?, ?)").run(
+    code,
+    String(note || "").slice(0, 80),
+    new Date().toISOString()
+  );
+  return code;
+}
+
+function listInviteCodes() {
+  return db
+    .prepare(
+      `SELECT c.code, c.note, c.created_at, c.used_at, u.email AS used_by_email
+       FROM invite_codes c LEFT JOIN users u ON u.id = c.used_by ORDER BY c.created_at DESC`
+    )
+    .all();
+}
+
+function deleteInviteCode(code) {
+  db.prepare("DELETE FROM invite_codes WHERE code = ? AND used_by IS NULL").run(normalizeCode(code));
+}
+
+// Creates the account and uses up the code in one go. Returns the user,
+// or an { error } the sign-up page can show.
+function signUpWithCode(rawCode, email, password) {
+  const code = normalizeCode(rawCode);
+  const row = db.prepare("SELECT * FROM invite_codes WHERE code = ?").get(code);
+  if (!row) return { error: "That invite code isn't right. Check it and try again." };
+  if (row.used_by) return { error: "That invite code has already been used." };
+  if (findUserByEmail(email)) return { error: "That email already has an account. Try logging in." };
+  db.exec("BEGIN");
+  try {
+    const user = createUser(email, password, false);
+    const result = db
+      .prepare("UPDATE invite_codes SET used_by = ?, used_at = ? WHERE code = ? AND used_by IS NULL")
+      .run(user.id, new Date().toISOString(), code);
+    if (Number(result.changes) !== 1) throw new Error("code already used");
+    db.exec("COMMIT");
+    return { user };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    return { error: "That invite code has already been used." };
+  }
+}
+
+// ---- Password resets ----
+// The admin makes a one-time code and passes it on; only its hash is kept.
+const RESET_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+const hashCode = (code) => crypto.createHash("sha256").update(normalizeCode(code)).digest("hex");
+
+function createPasswordReset(userId) {
+  const code = randomCode();
+  const now = Date.now();
+  db.prepare("INSERT INTO password_resets (code_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").run(
+    hashCode(code),
+    userId,
+    new Date(now).toISOString(),
+    new Date(now + RESET_LIFETIME_MS).toISOString()
+  );
+  return code;
+}
+
+function usePasswordReset(email, rawCode, newPassword) {
+  const user = findUserByEmail(email);
+  const row = db.prepare("SELECT * FROM password_resets WHERE code_hash = ?").get(hashCode(rawCode));
+  if (!user || !row || row.user_id !== user.id || row.used_at || new Date(row.expires_at).getTime() < Date.now()) {
+    return { error: "That email and reset code don't match, or the code has expired." };
+  }
+  setPassword(user.id, newPassword);
+  db.prepare("UPDATE password_resets SET used_at = ? WHERE code_hash = ?").run(new Date().toISOString(), row.code_hash);
+  // Anyone still logged in with the old password is logged out.
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+  return { user };
+}
+
+// ---- AI use, counted per person per month ----
+
+function recordAiUse(userId) {
+  const month = new Date().toISOString().slice(0, 7);
+  db.prepare(
+    `INSERT INTO ai_usage (user_id, month, count) VALUES (?, ?, 1)
+     ON CONFLICT(user_id, month) DO UPDATE SET count = count + 1`
+  ).run(userId, month);
+}
+
+function aiUsageForMonth(month) {
+  const rows = db.prepare("SELECT user_id, count FROM ai_usage WHERE month = ?").all(month);
+  const byUser = {};
+  rows.forEach((r) => (byUser[r.user_id] = r.count));
+  return byUser;
 }
 
 // ---- Sessions ----
@@ -273,6 +411,15 @@ function importUserData(userId, blob, overwrite) {
 
 module.exports = {
   createUser,
+  setPassword,
+  createInviteCode,
+  listInviteCodes,
+  deleteInviteCode,
+  signUpWithCode,
+  createPasswordReset,
+  usePasswordReset,
+  recordAiUse,
+  aiUsageForMonth,
   findUserByEmail,
   findUserById,
   anyUsersExist,

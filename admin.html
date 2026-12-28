@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — Idikai</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,25 +19,41 @@
 
     <div class="panel auth-card auth-card-wide" id="admin-panel" hidden>
       <h1 class="auth-title">Manage accounts</h1>
-      <p class="hint auth-subtitle">Invite-only — create an account here for anyone you want to give access to.</p>
+      <p class="hint auth-subtitle">Invite friends with a single-use code. They choose their own email and password, and can log in on any device.</p>
 
-      <form id="admin-create-form" class="auth-form">
-        <label class="auth-field">
-          <span>Email</span>
-          <input type="email" id="admin-new-email" required />
+      <h2 class="auth-section-heading">Invite someone</h2>
+      <form id="admin-invite-form" class="auth-row">
+        <label class="auth-field" style="flex: 1 1 220px">
+          <span>Who is it for? (just a note for you)</span>
+          <input type="text" id="admin-invite-note" maxlength="80" placeholder="e.g. Ana" />
         </label>
-        <label class="auth-field">
-          <span>Password</span>
-          <input type="text" id="admin-new-password" required minlength="8" />
-        </label>
-        <p class="hint">At least 8 characters. Share it with them directly — there's no email invite step yet.</p>
-        <p id="admin-create-error" class="auth-error" hidden></p>
-        <p id="admin-create-success" class="auth-success" hidden></p>
-        <button type="submit" id="admin-create-submit">Create account</button>
+        <button type="submit" id="admin-invite-submit">Create invite code</button>
       </form>
+      <div id="admin-invite-result" class="auth-callout" hidden></div>
+      <ul id="admin-invite-list" class="auth-user-list"></ul>
 
-      <h2 class="auth-section-heading">Existing accounts</h2>
+      <h2 class="auth-section-heading">Accounts</h2>
+      <p class="hint">AI uses count each look-up, check or test this month, all on your API key.</p>
+      <div id="admin-reset-result" class="auth-callout" hidden></div>
       <ul id="admin-user-list" class="auth-user-list"></ul>
+
+      <details class="auth-section-heading">
+        <summary>Or make an account yourself</summary>
+        <form id="admin-create-form" class="auth-form">
+          <label class="auth-field">
+            <span>Email</span>
+            <input type="email" id="admin-new-email" required />
+          </label>
+          <label class="auth-field">
+            <span>Password</span>
+            <input type="text" id="admin-new-password" required minlength="8" />
+          </label>
+          <p class="hint">At least 8 characters. They can change it under "Your account".</p>
+          <p id="admin-create-error" class="auth-error" hidden></p>
+          <p id="admin-create-success" class="auth-success" hidden></p>
+          <button type="submit" id="admin-create-submit">Create account</button>
+        </form>
+      </details>
 
       <h2 class="auth-section-heading">Automatic backups</h2>
       <p class="hint">

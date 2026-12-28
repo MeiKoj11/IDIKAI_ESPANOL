@@ -214,6 +214,15 @@ this file and `git log` are the project's shared memory across sessions.
 - `.app-tab-strip` must not scroll or clip: only `.app-tab-strip-tabs` does,
   otherwise the "+" picker disappears.
 
+## Accounts for friends
+
+- Sign-up is by single-use invite code only (`signup.html`, `/api/signup`;
+  codes made on `admin.html`, table `invite_codes`). Forgotten passwords: the
+  admin makes a one-time reset code (`password_resets`, stored hashed, 7 days)
+  used on `reset-password.html`. `account.html` changes a password.
+- Everyone's AI calls still use the owner's key; `ai_usage` counts calls per
+  person per month (shown on the admin page). A per-person key is planned later.
+
 ## File-naming conventions worth knowing
 
 - Per-language triplets: `spanish-*`/`japanese-*`/`french-*` (e.g.

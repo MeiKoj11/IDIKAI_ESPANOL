@@ -3739,3 +3739,29 @@ body.is-resizing { cursor: col-resize; user-select: none; }
   .nb-print-body .notebook-pic { height: auto !important; }
   .nb-print-body .notebook-link-icon { display: none; }
 }
+
+/* ---------- Account pages (login, sign-up, reset, account, admin) ------ */
+/* style.css's colours here were for the old dark card. */
+.auth-error { color: var(--red); font-weight: 700; }
+.auth-success { color: #2F5D2A; font-weight: 700; }
+.auth-show-password { color: var(--ink); }
+.auth-field input, .auth-field select { background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; min-height: 44px; box-sizing: border-box; }
+.auth-card a { color: var(--red); font-weight: 700; }
+.auth-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.auth-user-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.auth-user-list li .grow { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.auth-code { font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.05em; color: var(--ink); }
+.auth-small-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-family: "Nunito", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-small-btn:hover { background: var(--ink); color: var(--paper); }
+.auth-callout { margin: 8px 0 0; padding: 10px 12px; background: #fff; border: 2px dashed var(--red); border-radius: 10px; color: var(--ink); }

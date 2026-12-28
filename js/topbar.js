@@ -123,6 +123,12 @@ function addTopbarLogoutOption(menu) {
   logoutBtn.textContent = "Log out";
   logoutBtn.dataset.immersionKey = "logOut";
   logoutBtn.addEventListener("click", () => Storage.logout());
+
+  const accountLink = document.createElement("a");
+  accountLink.className = "topbar-lang-option";
+  accountLink.href = "account.html";
+  accountLink.textContent = "Your account";
+  menu.appendChild(accountLink);
   menu.appendChild(logoutBtn);
 }
 

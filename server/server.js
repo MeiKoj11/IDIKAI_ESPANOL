@@ -1684,6 +1684,32 @@ function identifyVerbs(dictionary, words) {
   return results;
 }
 
+// ---- Sign-up / reset helpers ----
+
+function checkNewAccountFields(email, password) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) return "Enter a valid email address.";
+  if (!password || password.length < 8) return "Your password needs at least 8 characters.";
+  if (password.length > 200) return "That password is too long.";
+  return null;
+}
+
+// Slows down guessing invite or reset codes: 10 wrong tries per
+// connection every 15 minutes.
+const failedAttempts = new Map();
+function clientKey(req) {
+  return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+}
+function tooManyAttempts(req) {
+  const entry = failedAttempts.get(clientKey(req));
+  return !!entry && entry.count >= 10 && Date.now() - entry.since < 15 * 60 * 1000;
+}
+function noteFailedAttempt(req) {
+  const key = clientKey(req);
+  const entry = failedAttempts.get(key);
+  if (!entry || Date.now() - entry.since > 15 * 60 * 1000) failedAttempts.set(key, { count: 1, since: Date.now() });
+  else entry.count += 1;
+}
+
 function sendJSON(res, statusCode, body) {
   res.writeHead(statusCode, { "content-type": "application/json" });
   res.end(JSON.stringify(body));
@@ -1707,6 +1733,98 @@ function handleApiRoute(req, res, url) {
       })
       .catch((err) => sendJSON(res, 400, { error: err.message }));
     return true;
+  }
+
+  // ---- POST /api/signup { code, email, password } ----
+  // Only with a single-use invite code made on the admin page.
+  if (url.pathname === "/api/signup" && req.method === "POST") {
+    if (tooManyAttempts(req)) return sendJSON(res, 429, { error: "Too many tries. Wait 15 minutes and try again." }) || true;
+    readJSONBody(req, 10 * 1024)
+      .then(({ code, email, password }) => {
+        const problem = checkNewAccountFields(email, password);
+        if (problem) return sendJSON(res, 400, { error: problem });
+        if (!code) return sendJSON(res, 400, { error: "Enter your invite code." });
+        const result = db.signUpWithCode(code, email, password);
+        if (result.error) {
+          noteFailedAttempt(req);
+          return sendJSON(res, 400, { error: result.error });
+        }
+        const session = db.createSession(result.user.id);
+        setSessionCookie(res, req, session.token, session.expiresAt);
+        sendJSON(res, 200, { ok: true, user: { email: result.user.email } });
+      })
+      .catch((err) => sendJSON(res, 400, { error: err.message }));
+    return true;
+  }
+
+  // ---- POST /api/reset-password { email, code, password } ----
+  if (url.pathname === "/api/reset-password" && req.method === "POST") {
+    if (tooManyAttempts(req)) return sendJSON(res, 429, { error: "Too many tries. Wait 15 minutes and try again." }) || true;
+    readJSONBody(req, 10 * 1024)
+      .then(({ email, code, password }) => {
+        const problem = checkNewAccountFields(email, password);
+        if (problem) return sendJSON(res, 400, { error: problem });
+        const result = db.usePasswordReset(email, code, password);
+        if (result.error) {
+          noteFailedAttempt(req);
+          return sendJSON(res, 400, { error: result.error });
+        }
+        const session = db.createSession(result.user.id);
+        setSessionCookie(res, req, session.token, session.expiresAt);
+        sendJSON(res, 200, { ok: true });
+      })
+      .catch((err) => sendJSON(res, 400, { error: err.message }));
+    return true;
+  }
+
+  // ---- POST /api/change-password { current, password } ----
+  if (url.pathname === "/api/change-password" && req.method === "POST") {
+    const user = getSessionUser(req);
+    if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
+    readJSONBody(req, 10 * 1024)
+      .then(({ current, password }) => {
+        if (!current || !db.verifyPassword(current, user.password_salt, user.password_hash)) {
+          return sendJSON(res, 400, { error: "Your current password isn't right." });
+        }
+        const problem = checkNewAccountFields(user.email, password);
+        if (problem) return sendJSON(res, 400, { error: problem });
+        db.setPassword(user.id, password);
+        sendJSON(res, 200, { ok: true });
+      })
+      .catch((err) => sendJSON(res, 400, { error: err.message }));
+    return true;
+  }
+
+  // ---- Admin: invite codes, password resets ----
+  if (url.pathname.startsWith("/api/admin/invites") || url.pathname === "/api/admin/reset-code") {
+    const user = getSessionUser(req);
+    if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
+    if (!user.is_admin) return sendJSON(res, 403, { error: "Admin only." }) || true;
+    if (url.pathname === "/api/admin/invites" && req.method === "GET") {
+      sendJSON(res, 200, { invites: db.listInviteCodes() });
+      return true;
+    }
+    if (url.pathname === "/api/admin/invites" && req.method === "POST") {
+      readJSONBody(req, 10 * 1024)
+        .then(({ note }) => sendJSON(res, 200, { code: db.createInviteCode(note) }))
+        .catch((err) => sendJSON(res, 400, { error: err.message }));
+      return true;
+    }
+    if (url.pathname === "/api/admin/invites" && req.method === "DELETE") {
+      db.deleteInviteCode(url.searchParams.get("code"));
+      sendJSON(res, 200, { ok: true });
+      return true;
+    }
+    if (url.pathname === "/api/admin/reset-code" && req.method === "POST") {
+      readJSONBody(req, 10 * 1024)
+        .then(({ userId }) => {
+          const target = db.findUserById(Number(userId));
+          if (!target) return sendJSON(res, 404, { error: "No such account." });
+          sendJSON(res, 200, { code: db.createPasswordReset(target.id), email: target.email });
+        })
+        .catch((err) => sendJSON(res, 400, { error: err.message }));
+      return true;
+    }
   }
 
   // ---- POST /api/logout ----
@@ -1859,7 +1977,8 @@ function handleApiRoute(req, res, url) {
     const user = getSessionUser(req);
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     if (!user.is_admin) return sendJSON(res, 403, { error: "Admin only." }) || true;
-    sendJSON(res, 200, { users: db.listUsers() });
+    const usage = db.aiUsageForMonth(new Date().toISOString().slice(0, 7));
+    sendJSON(res, 200, { users: db.listUsers().map((u) => ({ ...u, aiThisMonth: usage[u.id] || 0 })) });
     return true;
   }
 
@@ -2095,10 +2214,20 @@ const server = http.createServer((req, res) => {
   // they're logged-in users only — otherwise anyone who finds the site's
   // URL could call them directly with no account. Pages' own fetches are
   // same-origin, so the session cookie is sent automatically.
-  if (AI_ROUTES.has(url.pathname) && !getSessionUser(req)) {
-    res.writeHead(401, { "content-type": "application/json" });
-    res.end(JSON.stringify({ error: "Please log in to use this feature." }));
-    return;
+  if (AI_ROUTES.has(url.pathname)) {
+    const aiUser = getSessionUser(req);
+    if (!aiUser) {
+      res.writeHead(401, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "Please log in to use this feature." }));
+      return;
+    }
+    // Counted per person, for the admin page. Each call is one request
+    // to Claude (one look-up, one check, one batch of test sentences).
+    try {
+      db.recordAiUse(aiUser.id);
+    } catch (e) {
+      console.warn("Could not record AI use:", e.message);
+    }
   }
 
   if (url.pathname === "/lookup" && req.method === "GET") {

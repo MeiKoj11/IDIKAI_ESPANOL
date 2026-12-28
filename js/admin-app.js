@@ -7,6 +7,32 @@
   anywhere in the normal nav — reached by typing the URL directly.
 */
 
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function smallButton(label, onClick) {
+  const btn = el("button", "auth-small-btn", label);
+  btn.type = "button";
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function copyText(text, btn) {
+  const done = () => {
+    btn.textContent = "Copied";
+    setTimeout(() => (btn.textContent = "Copy"), 1500);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => {});
+}
+
+function signupLink(code) {
+  return `${window.location.origin}/signup.html?code=${encodeURIComponent(code)}`;
+}
+
 function loadUserList() {
   fetch("/api/admin/users")
     .then((res) => res.json())
@@ -14,15 +40,78 @@ function loadUserList() {
       const list = document.getElementById("admin-user-list");
       list.innerHTML = "";
       (users || []).forEach((u) => {
-        const li = document.createElement("li");
+        const li = el("li");
         const created = new Date(u.created_at).toLocaleDateString();
-        li.textContent = `${u.email}${u.is_admin ? " (admin)" : ""} — joined ${created}`;
+        li.appendChild(el("span", "grow", `${u.email}${u.is_admin ? " (you)" : ""} · joined ${created}`));
+        li.appendChild(el("span", "hint", `${u.aiThisMonth || 0} AI ${u.aiThisMonth === 1 ? "use" : "uses"} this month`));
+        if (!u.is_admin) li.appendChild(smallButton("Reset password", () => makeResetCode(u)));
         list.appendChild(li);
       });
     })
     .catch(() => {
-      // Non-critical — the create-account form still works without this list.
+      // Non-critical.
     });
+}
+
+function makeResetCode(user) {
+  if (!window.confirm(`Make a one-time password reset code for ${user.email}?`)) return;
+  fetch("/api/admin/reset-code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId: user.id }),
+  })
+    .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+    .then(({ ok, body }) => {
+      const box = document.getElementById("admin-reset-result");
+      box.hidden = false;
+      box.innerHTML = "";
+      if (!ok) {
+        box.textContent = body.error || "Couldn't make a reset code.";
+        return;
+      }
+      const link = `${window.location.origin}/reset-password.html`;
+      const message = `Your Idikai password reset code is ${body.code}. Go to ${link}, enter your email, this code and a new password. It works once, for 7 days.`;
+      box.append(
+        el("p", "", `Reset code for ${body.email} (shown only now, works once, lasts 7 days):`),
+        el("p", "auth-code", body.code)
+      );
+      const copy = smallButton("Copy", () => copyText(message, copy));
+      copy.title = "Copies a message with the code and instructions";
+      box.appendChild(copy);
+    });
+}
+
+function loadInviteList() {
+  fetch("/api/admin/invites")
+    .then((res) => res.json())
+    .then(({ invites }) => {
+      const list = document.getElementById("admin-invite-list");
+      list.innerHTML = "";
+      (invites || []).forEach((inv) => {
+        const li = el("li");
+        li.appendChild(el("span", "auth-code", inv.code));
+        li.appendChild(
+          el(
+            "span",
+            "grow hint",
+            `${inv.note ? `${inv.note} · ` : ""}${inv.used_at ? `used by ${inv.used_by_email || "a deleted account"}` : "not used yet"}`
+          )
+        );
+        if (!inv.used_at) {
+          const copy = smallButton("Copy", () => copyText(signupLink(inv.code), copy));
+          copy.title = "Copies a sign-up link with the code filled in";
+          li.appendChild(copy);
+          li.appendChild(
+            smallButton("Delete", () => {
+              if (!window.confirm(`Delete invite code ${inv.code}? It will stop working.`)) return;
+              fetch(`/api/admin/invites?code=${encodeURIComponent(inv.code)}`, { method: "DELETE" }).then(loadInviteList);
+            })
+          );
+        }
+        list.appendChild(li);
+      });
+    })
+    .catch(() => {});
 }
 
 // Sizes like "2.3 MB" instead of a raw byte count — matters here since
@@ -80,6 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       document.getElementById("admin-panel").hidden = false;
       loadUserList();
+      loadInviteList();
       loadBackupList();
     });
 
@@ -103,6 +193,28 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
   }
+
+  const inviteForm = document.getElementById("admin-invite-form");
+  inviteForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const note = document.getElementById("admin-invite-note").value.trim();
+    fetch("/api/admin/invites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note }),
+    })
+      .then((res) => res.json())
+      .then(({ code }) => {
+        const box = document.getElementById("admin-invite-result");
+        box.hidden = false;
+        box.innerHTML = "";
+        box.append(el("p", "", `New invite code${note ? ` for ${note}` : ""}:`), el("p", "auth-code", code));
+        const copy = smallButton("Copy", () => copyText(signupLink(code), copy));
+        box.append(copy, el("p", "hint", "Copy sends a sign-up link with the code already filled in. It works once."));
+        inviteForm.reset();
+        loadInviteList();
+      });
+  });
 
   const form = document.getElementById("admin-create-form");
   const errorEl = document.getElementById("admin-create-error");
