@@ -20,7 +20,7 @@
   const OWN_CONTENT =
     "script, style, textarea, [contenteditable='true'], .own-text, #passage-text-display, .notebook-page-scroll [contenteditable], .word-label, .book-page, .journal-title, .immersion-popup, .word-popup";
   const OWN_NAMES =
-    ".wrow, .sec-cell h2, .theme-name, .vtree-link, .read-bub h2, .word-list, #word-list, .hub-notes, #active-theme-name, #grammar-theme-heading, #passage-title-heading, option[value]:not([data-immersion-key]):not([value=''])";
+    ".wrow, #quiz-theme-checkboxes, .sec-cell h2, .theme-name, .vtree-link, .read-bub h2, .word-list, #word-list, .hub-notes, #active-theme-name, #grammar-theme-heading, #passage-title-heading, option[value]:not([data-immersion-key]):not([value=''])";
   const ONE_WORD_OK = "button, label, legend, summary, th, h1, h2, h3, h4, [data-immersion-key], .app-tab-label, .hub-todo-title, .btn, .tenses-row-label, .tenses-mood-heading, .conjugation-tense-heading, strong, .pill-tag, .eyebrow, .hint, .ui-text";
 
   const PHRASES = `

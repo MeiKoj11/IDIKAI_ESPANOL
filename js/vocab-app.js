@@ -2675,7 +2675,9 @@ function renderConjugationTablesPanel() {
 function renderQuizThemeCheckboxes() {
   const container = document.getElementById("quiz-theme-checkboxes");
   if (!container) return;
-  const themes = Storage.getThemes();
+  // One language per test: old themes from another language stay out of it.
+  const lang = activeTheme ? activeTheme.language : activeLangFilter || "es";
+  const themes = Storage.getThemes().filter((t) => (t.language || "es") === lang);
   container.innerHTML = "";
 
   if (themes.length === 0) {
@@ -2696,7 +2698,7 @@ function renderQuizThemeCheckboxes() {
     // more. From the home page's "Test", everything starts ticked.
     input.checked = activeTheme ? Storage.isThemeDescendantOf(theme.id, activeTheme.id) : true;
     label.appendChild(input);
-    label.appendChild(document.createTextNode(` ${theme.name} (${LANGUAGE_NAMES[theme.language]})`));
+    label.appendChild(document.createTextNode(` ${theme.name}`));
     container.appendChild(label);
   });
 }

@@ -4241,3 +4241,15 @@ body.about-body { background: var(--beige); color: #111111; }
 .lookup-panel button.secondary:hover, .grammar-panel button.secondary:hover, #kanji-panel button.secondary:hover, #mistake-panel:not(.lookup-strip) button.secondary:hover { background: #DCC8AE; color: var(--wine); }
 .lookup-strip .mistake-panel-conjugation span, .lookup-strip .mistake-panel-conjugation .label-xs { color: inherit; }
 .lookup-strip .mistake-panel-conjugation-field, .lookup-strip .mistake-panel-conjugation-field span { color: var(--beige); }
+
+/* Grammar home: the way in to the verb tests */
+.verb-bub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; padding: 22px 32px; border: 1px solid var(--wine); border-radius: 36px; }
+.verb-bub h2 { margin: 0; color: var(--wine); font-size: 31px; font-weight: 500; line-height: 1.1; }
+.verb-bub-links { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 700px) { .verb-bub { padding: 22px 24px; } }
+
+/* Marked answers: right = outlined, wrong = solid wine, always readable */
+.card-practice-answer { background: #DCC8AE; color: #111111; border: 1px solid var(--wine); border-radius: 12px; padding: 10px 16px; font-family: var(--body); font-size: 19px; }
+.card-practice-answer.card-practice-wrong { background: var(--wine); color: var(--beige); }
+.tenses-tile .tenses-tile-title { color: #111111; }
+.tenses-tile .tenses-tile-preview { color: var(--wine); font-family: var(--body); font-size: 16px; }

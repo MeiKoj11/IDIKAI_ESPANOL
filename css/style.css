@@ -379,7 +379,7 @@ body {
 }
 
 .app-tab-close:hover {
-  background: rgba(0, 0, 0, 0.15);
+  background: #DCC8AE;
 }
 
 .app-tab-strip-add {
@@ -532,7 +532,7 @@ body {
 }
 
 .vocab-tab-close:hover {
-  background: rgba(0, 0, 0, 0.15);
+  background: #DCC8AE;
 }
 
 .tab-strip-add {
@@ -952,7 +952,7 @@ a.secondary:hover {
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.25);
+  background: #DCC8AE;
   color: #E8D8C4;
   font-size: 1rem;
   line-height: 1;
@@ -1985,7 +1985,7 @@ details.hint summary,
   padding: 0.6rem;
   border-left: 1px solid #561C24;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.15);
+  background: #DCC8AE;
 }
 
 .card-variant-label-row {
@@ -2004,7 +2004,7 @@ details.hint summary,
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   font-size: 0.85rem;
-  background: rgba(0, 0, 0, 0.15);
+  background: #DCC8AE;
 }
 
 .card-classify-status p {
@@ -2080,7 +2080,7 @@ details.hint summary,
   margin-left: 1rem;
   padding: 0.5rem 0.75rem;
   border-left: 1px solid color-mix(in srgb, var(--card-color, #561C24) 60%, transparent);
-  background: rgba(0, 0, 0, 0.12);
+  background: #DCC8AE;
   border-radius: 4px;
 }
 
@@ -2102,15 +2102,15 @@ details.hint summary,
 }
 
 .grammar-card-label-badge.grammar-card-label-none {
-  background: rgba(0, 0, 0, 0.2);
-  color: #CCB093;
+  background: #DCC8AE;
+  color: #5C4A44;
 }
 
 .card-practice-panel {
   margin-top: 0.75rem;
   padding: 0.75rem;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.2);
+  background: #DCC8AE;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -2177,7 +2177,7 @@ details.hint summary,
   border-radius: 8px;
   padding: 0.75rem 1rem;
   margin-bottom: 0.75rem;
-  background: rgba(0, 0, 0, 0.15);
+  background: #DCC8AE;
 }
 
 .conj-note-section:last-of-type {
@@ -3639,7 +3639,7 @@ details[open] > .hub-todo-group-summary::before {
   padding: 0.45rem 0.65rem;
   border-radius: 7px;
   border: 1px solid #561C24;
-  background: rgba(0, 0, 0, 0.2);
+  background: #DCC8AE;
   color: #E8D8C4;
   cursor: pointer;
   font-size: 0.78rem;

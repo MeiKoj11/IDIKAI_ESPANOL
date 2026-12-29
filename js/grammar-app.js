@@ -76,6 +76,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof initHubTasks === "function") initHubTasks(activeGrammarLang);
     initAppTabs(null); // a folder list, not a single addressable unit
     initGrammarSectionForm();
+    // Verb practice is always here, whatever the folders are called.
+    const prefix = { ja: "japanese", fr: "french" }[activeGrammarLang] || "spanish";
+    document.getElementById("grammar-tenses-link").href = `${prefix}-tenses.html`;
+    document.getElementById("grammar-sentence-link").href = `${prefix}-sentence-test.html`;
+    document.getElementById("grammar-conjugation-link").href = `${prefix}-conjugation-test.html`;
   }
 });
 
