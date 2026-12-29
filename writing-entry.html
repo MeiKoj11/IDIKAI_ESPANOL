@@ -81,6 +81,19 @@
   <header class="app-header" id="entry-header">
     <a href="writing.html" id="entry-back-link" class="back-link" data-immersion-key="backPlain">&larr; Back</a>
     <h1 id="entry-heading">Writing Entry</h1>
+    <button type="button" id="entry-notebook-btn" class="entry-notebook-btn" aria-expanded="false" aria-controls="entry-notebook-panel">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.8v13.6c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7z"/><path d="M12 6.5v13.7"/></svg>
+      <span>Notebook</span>
+    </button>
+    <div id="entry-notebook-panel" class="entry-notebook-panel" hidden>
+      <div id="entry-notebook-links" class="entry-notebook-links"></div>
+      <label for="entry-notebook-page">Put a link in your Class Notebook</label>
+      <div class="entry-notebook-row">
+        <select id="entry-notebook-page"></select>
+        <button type="button" id="entry-notebook-add" class="vbtn vbtn-red">Add link</button>
+      </div>
+      <p id="entry-notebook-status" class="entry-notebook-status" role="status"></p>
+    </div>
   </header>
   <main class="writing-entry-layout">
     <div class="writing-entry-main">
@@ -264,6 +277,7 @@
   <script src="js/translate.js"></script>
   <script src="js/grammar-concepts.js"></script>
   <script src="js/saved-highlights.js"></script>
+  <script src="js/notebook-links.js"></script>
   <script src="js/writing-app.js"></script>
 </body>
 </html>

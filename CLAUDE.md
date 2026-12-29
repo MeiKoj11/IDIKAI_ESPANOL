@@ -39,8 +39,11 @@ needing to re-read past chat history.
 **Look since December 2026: wine and beige.** Page `#E8D8C4`, wine `#561C24`
 (headings, outlines, buttons, bubbles, tall top banner), hover `#6D2932`, tan
 `#CCB093` (hairlines, small text on wine only -- too faint on beige), text
-`#111111`, muted `#5C4A44`. No white anywhere, no per-section colours, no hard
-offset shadows, no uppercase labels. Cormorant Garamond for display, EB Garamond
+`#111111`, muted `#5C4A44`. Brown `--brown` `#452018` is only an edge or underline
+(under the banner, bubbles, open tab, page titles, notebook); cream `--cream`
+`#F2E4C4` is only the notebook's paper and toolbar. Mei chose both; they are in the last
+block of the file. No white anywhere, no per-section colours, no other offset
+shadows, no uppercase labels. Cormorant Garamond for display, EB Garamond
 for the rest. The "Wine and beige (December 2026)" block at the end of
 `idikai-refresh.css` holds the banner, buttons and the section home pages, whose
 classes are scoped to `<body class="wb">` (language home, Reading, Writing,
@@ -223,6 +226,15 @@ this file and `git log` are the project's shared memory across sessions.
   Textbook: "Fix page" saves `pageOffset` on the Locker item (PDF page +
   offset = printed page; links still store the PDF page), a draggable divider
   (`idikai.textbookPanelRatio`), and zoom inside the panel only.
+- **Nothing on a notebook line may be taller than `--lh`**, or all later writing
+  slips off the rules (inline = `line-height: 0`, icons = negative margins).
+- Toolbar: `#notebook-more-tools` is the fold-away second row (`idikai.classNotebookMoreTools`).
+- `js/notebook-links.js`: the in-page link icon (writing links look like a book)
+  and the "Notebook" button on `writing-entry.html`, which adds a link to a
+  chosen or new page; `class-notebook.html?page=<id>` opens a page.
+  `Storage.createLinkTarget` makes the empty item for "+ New ..." links.
+- `Storage.refreshFromServer` refetches when a browser tab is shown again, so two
+  open tabs don't overwrite each other ("idikai:refreshed" event).
 - `.app-tab-strip` must not scroll or clip: only `.app-tab-strip-tabs` does,
   otherwise the "+" picker disappears.
 
@@ -246,9 +258,10 @@ this file and `git log` are the project's shared memory across sessions.
 - No English given = `vocab.lookupLater`: the bell counts these
   (`renderTopbarNews` in topbar.js) and `new-words.html` looks them up and saves.
 - `Srs.pickForPhone` = words to practise plus untested new ones.
-- Next, on Mei's iPhone: "Add word" as an Apple Shortcut on the Home Screen, and a
-  Scriptable widget showing words on the Lock Screen (replaces the Claude widget
-  idea; iOS allows no typing inside any widget).
+- `phone/idikai-widget.js`: script Mei pastes into the free app Scriptable. One
+  script does both: Lock Screen shows a word, Home Screen opens an "Add a word" box
+  (iOS allows no typing inside a widget). The key lives in the iPhone Keychain,
+  never in this file.
 
 ## Accounts for friends
 

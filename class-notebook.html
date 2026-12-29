@@ -81,70 +81,74 @@
   </header>
   <main class="class-notebook-main">
     <div class="notebook-toolbar" id="notebook-toolbar" role="toolbar" aria-label="Formatting">
-      <button type="button" class="notebook-toolbar-btn" id="notebook-undo-btn" title="Undo" aria-label="Undo">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-      </button>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-redo-btn" title="Redo" aria-label="Redo">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
-      </button>
-      <span class="notebook-toolbar-sep" aria-hidden="true"></span>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-size-down-btn" title="Smaller text" aria-label="Smaller text">&minus;</button>
-      <select class="notebook-size-select" id="notebook-size-select" aria-label="Text size"></select>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-size-up-btn" title="Larger text" aria-label="Larger text">+</button>
-      <span class="notebook-toolbar-sep" aria-hidden="true"></span>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-bold-btn" data-immersion-key="notebookBoldButton" title="Bold"><b>B</b></button>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-underline-btn" data-immersion-key="notebookUnderlineButton" title="Underline"><u>U</u></button>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-highlight-btn" data-immersion-key="notebookHighlightButton" title="Highlight"><span class="notebook-hl-sample">H</span></button>
-      <span class="nb-menu-wrap">
-        <button type="button" class="notebook-toolbar-btn nb-narrow-btn" id="notebook-hl-colour-btn" aria-label="Highlight colour" aria-haspopup="true" aria-expanded="false" title="Highlight colour">&#9662;</button>
-        <div class="nb-hl-menu" id="notebook-hl-menu" hidden></div>
-      </span>
-      <span class="notebook-toolbar-sep" aria-hidden="true"></span>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-link-btn" data-immersion-key="notebookLinkButton" title="Place a link: click here, then click where you want it in the text" aria-label="Place a link">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
-      </button>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-picture-btn" title="Insert a picture where your cursor is">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
-        <span>Picture</span>
-      </button>
-      <input type="file" id="notebook-picture-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-checklist-btn" title="Add a checklist (press Enter for the next item, Enter on an empty one to stop)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><path d="M4.5 7.5l1.5 1.5 2.5-3"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M13 7.5h8M13 17.5h8"/></svg>
-        <span>Checklist</span>
-      </button>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-table-btn" title="Add a two-column vocab table (Tab moves between boxes and adds rows)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16M3 10h18M3 15h18"/></svg>
-        <span>Vocab table</span>
-      </button>
-      <span class="notebook-toolbar-sep" aria-hidden="true"></span>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-textbook-btn" title="Open a textbook beside your notes" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>
-        <span>Textbook</span>
-      </button>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-bookmark-btn" aria-pressed="false" title="Bookmark this page">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-        <span>Bookmark</span>
-      </button>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-pages-btn" title="Go to a page, search, and your bookmarks">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
-        <span>Pages</span>
-      </button>
-      <span class="notebook-toolbar-sep" aria-hidden="true"></span>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-zoom-out-btn" title="Zoom the notebook out" aria-label="Zoom the notebook out">&minus;</button>
-      <span class="nb-zoom-label" id="notebook-zoom-label" title="Notebook zoom">100%</span>
-      <button type="button" class="notebook-toolbar-btn" id="notebook-zoom-in-btn" title="Zoom the notebook in" aria-label="Zoom the notebook in">+</button>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-print-btn" title="Print or save pages as a PDF">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg>
-        <span>Print</span>
-      </button>
-      <span class="notebook-toolbar-spacer"></span>
-      <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-fullscreen-btn" title="Full screen: just the notebook" aria-pressed="false">
-        <svg class="fs-icon-enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <svg class="fs-icon-exit" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
-        <span id="notebook-fullscreen-label">Full screen</span>
-      </button>
-      <button type="button" class="notebook-toolbar-action notebook-toolbar-action-alt" id="notebook-new-vocab-btn" data-immersion-key="notebookNewVocabButton">New vocab</button>
-      <button type="button" class="notebook-toolbar-action" id="notebook-new-grammar-btn" data-immersion-key="notebookNewGrammarButton">New grammar</button>
+      <div class="notebook-toolbar-row">
+        <button type="button" class="notebook-toolbar-btn" id="notebook-undo-btn" title="Undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+        </button>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-redo-btn" title="Redo" aria-label="Redo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+        </button>
+        <span class="notebook-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-size-down-btn" title="Smaller text" aria-label="Smaller text">&minus;</button>
+        <select class="notebook-size-select" id="notebook-size-select" aria-label="Text size"></select>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-size-up-btn" title="Larger text" aria-label="Larger text">+</button>
+        <span class="notebook-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-bold-btn" title="Bold" aria-label="Bold"><b>B</b></button>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-underline-btn" title="Underline" aria-label="Underline"><u>U</u></button>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-highlight-btn" title="Highlight" aria-label="Highlight"><span class="notebook-hl-sample">H</span></button>
+        <span class="nb-menu-wrap">
+          <button type="button" class="notebook-toolbar-btn nb-narrow-btn" id="notebook-hl-colour-btn" aria-label="Highlight colour" aria-haspopup="true" aria-expanded="false" title="Highlight colour">&#9662;</button>
+          <div class="nb-hl-menu" id="notebook-hl-menu" hidden></div>
+        </span>
+        <span class="notebook-toolbar-spacer"></span>
+        <button type="button" class="notebook-toolbar-action notebook-toolbar-action-alt" id="notebook-new-vocab-btn" data-immersion-key="notebookNewVocabButton">New vocab</button>
+        <button type="button" class="notebook-toolbar-action" id="notebook-new-grammar-btn" data-immersion-key="notebookNewGrammarButton">New grammar</button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-fullscreen-btn" title="Full screen: just the notebook" aria-pressed="false">
+          <svg class="fs-icon-enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg class="fs-icon-exit" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+          <span id="notebook-fullscreen-label">Full screen</span>
+        </button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-more-btn" aria-expanded="false" aria-controls="notebook-more-tools"><span id="notebook-more-label">More tools</span></button>
+      </div>
+      <div class="notebook-toolbar-row" id="notebook-more-tools" hidden>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-link-btn" data-immersion-key="notebookLinkButton" title="Place a link: click here, then click where you want it in the text" aria-label="Place a link">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+        </button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-picture-btn" title="Insert a picture where your cursor is">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>
+          <span>Picture</span>
+        </button>
+        <input type="file" id="notebook-picture-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-checklist-btn" title="Add a checklist (press Enter for the next item, Enter on an empty one to stop)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><path d="M4.5 7.5l1.5 1.5 2.5-3"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M13 7.5h8M13 17.5h8"/></svg>
+          <span>Checklist</span>
+        </button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-table-btn" title="Add a two-column vocab table (Tab moves between boxes and adds rows)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16M3 10h18M3 15h18"/></svg>
+          <span>Vocab table</span>
+        </button>
+        <span class="notebook-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-textbook-btn" title="Open a textbook beside your notes" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>
+          <span>Textbook</span>
+        </button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-bookmark-btn" aria-pressed="false" title="Bookmark this page">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <span>Bookmark</span>
+        </button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-pages-btn" title="Go to a page, search, and your bookmarks">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+          <span>Pages</span>
+        </button>
+        <span class="notebook-toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-zoom-out-btn" title="Zoom the notebook out" aria-label="Zoom the notebook out">&minus;</button>
+        <span class="nb-zoom-label" id="notebook-zoom-label" title="Notebook zoom">100%</span>
+        <button type="button" class="notebook-toolbar-btn" id="notebook-zoom-in-btn" title="Zoom the notebook in" aria-label="Zoom the notebook in">+</button>
+        <button type="button" class="notebook-toolbar-btn notebook-toolbar-wide" id="notebook-print-btn" title="Print or save pages as a PDF">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg>
+          <span>Print</span>
+        </button>
+      </div>
     </div>
 
     <div class="notebook-workarea" id="notebook-workarea">
@@ -240,6 +244,7 @@
   <script src="js/verb-recognition.js"></script>
   <script src="js/hub-tasks.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/notebook-links.js"></script>
   <script src="js/class-notebook-app.js"></script>
   <script src="js/class-notebook-textbook.js"></script>
   <script src="js/class-notebook-extras.js"></script>

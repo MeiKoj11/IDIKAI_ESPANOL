@@ -164,6 +164,7 @@ function writeJSON(key, value, isRetry) {
   }
   _dataCache[key] = value;
   _pendingWrites[key] = value;
+  _writeCount += 1;
   fetch("/api/data", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -179,6 +180,46 @@ function writeJSON(key, value, isRetry) {
         console.error(`Could not save "${key}" to the server after retrying — this change may not have synced.`, e);
       }
     });
+}
+
+// ---- Several tabs open at once ----
+// Each tab keeps its own copy of the data and saves whole lists back, so a
+// tab left open would undo what another one saved. Coming back to a tab
+// therefore fetches the latest first. Skipped while this tab still has
+// something unsaved, and the answer is dropped if it saved meanwhile.
+// Pages can listen for "idikai:refreshed" (detail.previous = the old data).
+let _writeCount = 0;
+
+async function refreshFromServer() {
+  if (_dataLoadFailed || !(await whenSaved())) return false;
+  const before = _writeCount;
+  try {
+    const res = await fetch("/api/data", { cache: "no-store" });
+    if (!res.ok) return false;
+    const fresh = await res.json();
+    if (_writeCount !== before) return false;
+    const previous = _dataCache;
+    _dataCache = fresh;
+    _dataLoadedAt = Number(res.headers.get("X-Loaded-At")) || _dataLoadedAt;
+    window.dispatchEvent(new CustomEvent("idikai:refreshed", { detail: { previous } }));
+    return true;
+  } catch (e) {
+    return false; // offline: carry on with what this tab has
+  }
+}
+
+// Resolves true once every save has reached the server, false after 5 s.
+async function whenSaved() {
+  for (let i = 0; i < 50 && Object.keys(_pendingWrites).length; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  return !Object.keys(_pendingWrites).length;
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshFromServer();
+  });
 }
 
 // Last-resort safety net: if the page is being navigated away from or
@@ -1210,6 +1251,8 @@ function updateWritingEntry(entryId, updates) {
   const entries = readJSON(STORAGE_KEYS.writingEntries, []);
   const entry = entries.find((e) => e.id === entryId);
   if (!entry) return null;
+  // Made empty from a link: the first text saved is the original.
+  if (!entry.text && !entry.originalText && updates.text) entry.originalText = updates.text;
   Object.assign(entry, updates);
   writeJSON(STORAGE_KEYS.writingEntries, entries);
   return entry;
@@ -1808,7 +1851,31 @@ function removeSectionLink(linkId) {
   writeJSON(STORAGE_KEYS.sectionLinks, readJSON(STORAGE_KEYS.sectionLinks, []).filter((l) => l.id !== linkId));
 }
 
+// A new, empty page to link to. type as in section links, plus "speaking";
+// parentId is a vocab or reading folder.
+function createLinkTarget(type, name, language, parentId) {
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  switch (type) {
+    case "vocabTheme":
+      return addTheme(name, language, parentId || null);
+    case "passage":
+      return addPassage({ title: name, text: "", language, folderId: parentId || null });
+    case "grammarTheme":
+      return addGrammarTheme(name, language);
+    case "writing":
+      return addWritingEntry({ title: name, date, language, linkedPassageId: null, correctedWords: [], grammarCorrectedWords: [] });
+    case "speaking":
+      return addSpeakingEntry({ title: name, date, language, linkedPassageId: null });
+    default:
+      return null;
+  }
+}
+
 const Storage = {
+  refreshFromServer,
+  whenSaved,
+  createLinkTarget,
   getMeaningOverride,
   setMeaningOverride,
   getSectionLinks,

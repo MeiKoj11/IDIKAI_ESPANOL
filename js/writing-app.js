@@ -400,12 +400,28 @@ function initWritingEntryPage() {
   initEntryTextHighlighter();
   initWritingAccentBar();
 
-  if (existingEntry) {
+  // An entry made from a notebook link is still empty: go straight to writing.
+  if (existingEntry && (existingEntry.text || "").trim()) {
     showViewMode();
   } else {
-    dateInput.value = todayStr();
+    if (!existingEntry) dateInput.value = todayStr();
     showEditMode();
   }
+
+  initWritingNotebookLink(activeEntryLang, (peek) => {
+    if (!peek && autosaveDirty) flushAutosave(); // so the link has its title
+    return entryPersisted ? Storage.getWritingEntry(activeEntryId) : null;
+  });
+
+  // The same entry was changed in another tab: show that version, unless
+  // there is something unsaved here.
+  window.addEventListener("idikai:refreshed", (e) => {
+    const old = (e.detail.previous["writing.entries"] || []).find((x) => x.id === activeEntryId);
+    const now = Storage.getWritingEntry(activeEntryId);
+    if (!old || !now || autosaveDirty || (old.text === now.text && old.title === now.title)) return;
+    if (document.getElementById("entry-details-panel").hidden) showViewMode();
+    else showEditMode();
+  });
 
   form.addEventListener("submit", handleEntryDetailsSubmit);
   if (textInput) {

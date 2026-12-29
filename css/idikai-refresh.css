@@ -2095,6 +2095,9 @@ body.class-notebook-body { background: var(--paper); color: #111111; }
   box-shadow: var(--shadow);
   max-width: none;
 }
+.notebook-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+.notebook-toolbar-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.notebook-toolbar-row[hidden] { display: none; }
 .notebook-toolbar-btn {
   display: inline-flex;
   align-items: center;
@@ -2145,7 +2148,7 @@ body.class-notebook-body { background: var(--paper); color: #111111; }
   cursor: pointer;
 }
 .notebook-toolbar-action-alt { background: var(--card); color: var(--red); }
-.notebook-toolbar-action:hover { box-shadow: none; }
+.notebook-toolbar-action:hover { box-shadow: none; background: var(--wine-2); color: var(--paper); }
 
 /* The book: a brown cover around two ruled pages (or one, see below). */
 .notebook-workarea { display: flex; align-items: stretch; gap: 16px; min-height: 0; }
@@ -2157,8 +2160,8 @@ body.class-notebook-body { background: var(--paper); color: #111111; }
   display: flex;
   align-items: stretch;
   min-height: 600px;
-  height: calc(100vh - 250px);
-  max-height: 900px;
+  height: calc(100vh - 110px);
+  max-height: 1100px;
   box-sizing: border-box;
   padding: 12px;
   background: #561C24;
@@ -2272,6 +2275,20 @@ body.class-notebook-body { background: var(--paper); color: #111111; }
   color: #5C4A44;
 }
 .notebook-page-editable div, .notebook-page-editable p { margin: 0; }
+/* Nothing on a line may make it taller than --lh, or every line after it
+   slips off the rules. Words inside a line add no height of their own (the
+   line itself supplies it); blocks are exactly one line high. !important
+   beats the inline styles browsers add while editing. */
+.notebook-page-editable :is(b, strong, i, em, u, s, a, span, font, mark, small, big, sup, sub, code, kbd, label):not(.notebook-link-icon) {
+  line-height: 0 !important;
+}
+.notebook-page-editable :is(div, p, pre, li, h1, h2, h3, h4, h5, h6, blockquote):not(.notebook-pic, .notebook-pic *) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  line-height: var(--lh) !important;
+}
+.notebook-page-editable pre { font: inherit; white-space: pre-wrap; }
+.notebook-page-editable hr { height: var(--lh); margin: 0; border: 0; background: linear-gradient(var(--red), var(--red)) center / 100% 1px no-repeat; }
 
 /* A picture: its box is a whole number of lines tall (set from JS). */
 .notebook-pic {
@@ -2505,9 +2522,10 @@ body.notebook-focus .notebook-save-status { position: fixed; right: 18px; bottom
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 20px;
   height: 20px;
-  margin: 0 2px;
+  margin: -10px 2px; /* takes no height, so it can't push the line down */
   border-radius: 999px;
   background: var(--card);
   border: 1px solid var(--red);
@@ -4300,3 +4318,58 @@ body.wb .qa-main h1 { margin: 14px 0 20px; color: var(--wine); font-size: 46px; 
 .phone-key { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--tan); }
 .phone-key button { margin: 10px 10px 0 0; }
 .phone-key .phone-key-off { background: transparent; color: var(--wine); border: 1px solid var(--wine); }
+
+/* ---------- Writing <-> Class Notebook ---------- */
+/* A link to a writing entry is a little book instead of a chain. */
+.notebook-link-icon[data-section="writing"] { width: 24px; border: 0; background: transparent; font-size: 0; }
+.notebook-link-icon[data-section="writing"]::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--book) center / contain no-repeat;
+  mask: var(--book) center / contain no-repeat;
+  --book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3 4.8v13.6c4-.3 7 .2 9 1.8 2-1.6 5-2.1 9-1.8V4.8c-4-.3-7 .2-9 1.7z'/%3E%3Cpath d='M12 6.5v13.7'/%3E%3C/svg%3E");
+}
+.notebook-link-icon[data-section="writing"]:hover { background: var(--red); color: var(--paper); }
+.notebook-link-icon.notebook-link-broken[data-section="writing"] { opacity: 0.55; }
+#entry-header { position: relative; }
+.entry-notebook-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 18px; background: transparent; color: var(--wine); border: 1px solid var(--wine); border-radius: 99px; font-family: var(--body); font-size: 18px; cursor: pointer; }
+.entry-notebook-btn:hover, .entry-notebook-btn.is-linked, .entry-notebook-btn[aria-expanded="true"] { background: var(--wine); color: var(--beige); }
+.entry-notebook-panel { position: absolute; z-index: 60; top: calc(100% + 8px); right: 0; width: min(400px, 100%); box-sizing: border-box; padding: 20px 22px; background: var(--beige); border: 1px solid var(--wine); border-radius: 22px; color: #111111; font-size: 18px; }
+.entry-notebook-panel[hidden] { display: none; }
+.entry-notebook-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.entry-notebook-links:not(:empty) { margin-bottom: 14px; }
+.entry-notebook-row { display: flex; gap: 10px; margin-top: 8px; }
+.entry-notebook-row select { flex: 1; min-width: 0; min-height: 44px; }
+.entry-notebook-row .vbtn { flex: none; }
+.entry-notebook-status { margin: 10px 0 0; color: var(--wine); font-weight: 600; }
+.entry-notebook-status:empty { display: none; }
+.section-link-picker input[hidden] { display: none; }
+.passage-empty-form { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.passage-empty-form textarea { width: 100%; box-sizing: border-box; padding: 18px 20px; background: var(--beige); color: #111111; border: 1px solid var(--wine); border-radius: 18px; font-family: var(--body); font-size: 20px; line-height: 1.5; }
+/* Class Notebook: the heading takes less room, so the pages get more. */
+.class-notebook-header h1 { font-size: 34px; }
+.notebook-page-footer { min-height: 63px; box-sizing: border-box; }
+
+/* ---------- Brown depth and cream pages (Mei's choice, December 2026) ----------
+   #452018 is only ever an edge or an underline: under the banner, the bubbles,
+   the open tab, page titles and the notebook. Cream is only the notebook's
+   paper. The same on every page, never one colour per section. */
+:root { --brown: #452018; --cream: #F2E4C4; }
+.app-topbar { border-bottom: 10px solid var(--brown); }
+.app-tab-strip-tabs > [class*="active"], .app-tab-strip-tabs > [aria-current="page"] { border-bottom: 4px solid var(--brown); }
+.app-header h1, .sec-head h1, .vocab-title h1, h1.page-title {
+  text-decoration: underline;
+  text-decoration-color: var(--brown);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+.bub { box-shadow: 0 9px 0 var(--brown); }
+.bub-row { row-gap: 27px; padding-bottom: 28px; }
+.wrow { border-color: rgba(69, 32, 24, 0.5); }
+.notebook-book { box-shadow: 0 9px 0 var(--brown); }
+.notebook-toolbar, .notebook-page, .notebook-page-scroll, .notebook-page-footer { background-color: var(--cream); }
+.hub-page { background-color: var(--cream); }
+/* room for the edge where bubbles stack */
+.hub-cols, .sec-grid, #grammar-theme-list.sec-grid { row-gap: 27px; padding-bottom: 9px; }

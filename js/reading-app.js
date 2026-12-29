@@ -86,6 +86,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const passageId = new URLSearchParams(window.location.search).get("id");
 
+// A passage made from a link starts empty: ask for its text here.
+function showEmptyPassageForm() {
+  const display = document.getElementById("passage-text-display");
+  const form = document.createElement("form");
+  form.className = "passage-empty-form";
+  const text = document.createElement("textarea");
+  text.rows = 14;
+  text.required = true;
+  text.placeholder = "Paste or type the text here";
+  text.setAttribute("aria-label", "Paste or type the text here");
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.className = "vbtn vbtn-red";
+  save.textContent = "Save text";
+  form.append(text, save);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!text.value.trim()) return;
+    save.disabled = true;
+    Storage.updatePassage(currentPassage.id, { text: text.value.trim() });
+    if (await Storage.whenSaved()) window.location.reload();
+    else {
+      save.disabled = false;
+      alert("Couldn't save. Check your connection and try again.");
+    }
+  });
+  display.hidden = true;
+  display.after(form);
+}
+
 // ---------------------------------------------------------------------
 // Reading progress — powers the "45% read" / "Finished" state shown on
 // the Saved Passages list (reading-saved.js). Tracked as a simple
@@ -146,6 +176,7 @@ function initReadingProgressTracking(passage) {
             : "Click any word to look it up. Drag to select a phrase or sentence to save a grammar note.";
       }
       renderPassageReader();
+      if (!(currentPassage.text || "").trim()) showEmptyPassageForm();
       renderThemeOptions(linkedVocabThemeId());
       renderSideNotesList();
       updateGrammarNoteCount();
@@ -160,7 +191,7 @@ function initReadingProgressTracking(passage) {
       if (reviewBtn) {
         reviewBtn.hidden = !(currentPassage.language === "ja" && Array.isArray(currentPassage.furiganaLookups) && currentPassage.furiganaLookups.length > 0);
       }
-      initReadingProgressTracking(currentPassage);
+      if ((currentPassage.text || "").trim()) initReadingProgressTracking(currentPassage);
     } else {
       const notFoundEl = document.getElementById("passage-text-display");
       notFoundEl.textContent = "Passage not found.";

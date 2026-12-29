@@ -42,6 +42,8 @@ const SECTION_LINK_TYPES = {
   },
 };
 
+const SECTION_LINK_NEW = "__new__";
+
 function initSectionLinks(container, ctx) {
   if (!container || !ctx || !ctx.id || typeof Storage === "undefined" || !Storage.getSectionLinks) return;
   container.classList.add("section-links");
@@ -105,13 +107,20 @@ function renderSectionLinks(container, ctx) {
   cancel.type = "button";
   cancel.className = "section-link-add";
   cancel.textContent = "Cancel";
-  picker.append(typeSelect, itemSelect, confirm, cancel);
+  // "+ New…" at the top of the list makes an empty page with this name.
+  const newName = document.createElement("input");
+  newName.type = "text";
+  newName.maxLength = 200;
+  newName.placeholder = "Name";
+  newName.setAttribute("aria-label", "Name");
+  picker.append(typeSelect, itemSelect, newName, confirm, cancel);
   container.appendChild(picker);
 
   const fillItems = () => {
     const def = SECTION_LINK_TYPES[typeSelect.value];
     const already = new Set(Storage.getSectionLinks(ctx.type, ctx.id).filter((l) => l.type === typeSelect.value).map((l) => l.id));
     itemSelect.innerHTML = "";
+    itemSelect.add(new Option("+ New…", SECTION_LINK_NEW));
     def.list(ctx.language)
       .filter((item) => !already.has(item.id))
       .forEach((item) => {
@@ -120,9 +129,20 @@ function renderSectionLinks(container, ctx) {
         opt.textContent = def.name(item);
         itemSelect.appendChild(opt);
       });
-    confirm.disabled = !itemSelect.options.length;
+    if (itemSelect.options.length > 1) itemSelect.selectedIndex = 1;
+    showNewName();
+  };
+  const showNewName = () => {
+    newName.hidden = itemSelect.value !== SECTION_LINK_NEW;
   };
   typeSelect.addEventListener("change", fillItems);
+  itemSelect.addEventListener("change", () => {
+    showNewName();
+    if (!newName.hidden) newName.focus();
+  });
+  newName.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") confirm.click();
+  });
 
   addBtn.addEventListener("click", () => {
     picker.hidden = false;
@@ -131,8 +151,16 @@ function renderSectionLinks(container, ctx) {
   });
   cancel.addEventListener("click", () => renderSectionLinks(container, ctx));
   confirm.addEventListener("click", () => {
-    if (!itemSelect.value) return;
-    Storage.addSectionLink(ctx.type, ctx.id, typeSelect.value, itemSelect.value);
+    let targetId = itemSelect.value;
+    if (targetId === SECTION_LINK_NEW) {
+      const name = newName.value.trim();
+      if (!name) {
+        newName.focus();
+        return;
+      }
+      targetId = Storage.createLinkTarget(typeSelect.value, name, ctx.language).id;
+    }
+    Storage.addSectionLink(ctx.type, ctx.id, typeSelect.value, targetId);
     renderSectionLinks(container, ctx);
   });
 }

@@ -28,6 +28,7 @@ const NOTEBOOK_FOCUS_KEY = "idikai.classNotebookFocusMode";
 // Zoom makes the whole page bigger or smaller (lines, margin, text and
 // pictures together); text size only changes the writing.
 const NOTEBOOK_ZOOMS = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+const NOTEBOOK_TOOLS_KEY = "idikai.classNotebookMoreTools";
 const NOTEBOOK_ZOOM_KEY = "idikai.classNotebookZoom";
 const NOTEBOOK_MAX_PICTURE_BYTES = 25 * 1024 * 1024;
 
@@ -58,6 +59,11 @@ document.addEventListener("DOMContentLoaded", () => {
   classNotebookLang = SUPPORTED_LANGUAGES.includes(langParam) ? langParam : "es";
   const langName = CLASS_NOTEBOOK_LANGUAGE_NAMES[classNotebookLang];
 
+  // ?page=<id> opens that page (links from a writing entry). Dropped from the
+  // address straight away, so the open tab stays plain "Class Notebook".
+  const pageParam = getQueryParam("page");
+  if (pageParam) window.history.replaceState(null, "", `class-notebook.html?lang=${classNotebookLang}`);
+
   const heading = document.getElementById("class-notebook-heading");
   if (heading) heading.textContent = `${langName} Class Notebook`;
   const backLink = document.getElementById("class-notebook-back-link");
@@ -87,6 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initNotebookFormatting();
   initNotebookDates();
   initNotebookFocusMode();
+  initNotebookMoreTools();
   initNotebookLinking();
 
   const bind = (id, fn) => {
@@ -107,14 +114,32 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("beforeunload", saveBeforeLeaving);
   window.addEventListener("pagehide", saveBeforeLeaving);
 
-  openNotebookWhereLeftOff();
+  openNotebookWhereLeftOff(pageParam);
+
+  // Another tab changed the pages on screen (e.g. a writing entry added its
+  // link): show them as they are now. Never while something is unsaved.
+  window.addEventListener("idikai:refreshed", (e) => {
+    const modal = document.getElementById("notebook-link-modal");
+    if (leftSaveTimeout || rightSaveTimeout || (modal && !modal.hidden)) return;
+    const old = e.detail.previous["mainHub.classNotebookPages"] || [];
+    const contentIn = (pages, id) => (pages.find((p) => p.id === id) || {}).content || "";
+    const now = Storage.getClassNotebookPages(classNotebookLang);
+    if ([leftPageId, rightPageId].some((id) => contentIn(old, id) !== contentIn(now, id))) {
+      renderClassNotebookSpread(currentSpreadIndex, getCurrentNotebookPageInfo().side);
+    }
+  });
 });
 
 // Reopens the pages that were on screen last time. With nothing
 // remembered yet, opens the page most recently written on -- never just
 // the newest page, which is often a blank one flipped past.
-function openNotebookWhereLeftOff() {
+function openNotebookWhereLeftOff(pageId) {
   const pages = Storage.getClassNotebookPages(classNotebookLang);
+  const asked = pages.findIndex((p) => p.id === pageId);
+  if (asked >= 0) {
+    renderClassNotebookSpread(Math.floor(asked / 2), asked % 2 ? "right" : "left");
+    return;
+  }
   const place = Storage.getClassNotebookPlace(classNotebookLang);
   let index = place ? pages.findIndex((p) => p.id === place.pageId) : -1;
   let side = index >= 0 ? place.side : null;
@@ -445,6 +470,35 @@ function setNotebookFocusMode(on, remember) {
   snapNotebookPictures(document.getElementById("notebook-right-textarea"));
 }
 
+// The second row of tools stays folded away unless asked for, to leave the
+// pages more room. Remembered per device.
+function initNotebookMoreTools() {
+  const btn = document.getElementById("notebook-more-btn");
+  const row = document.getElementById("notebook-more-tools");
+  if (!btn || !row) return;
+  const show = (open) => {
+    row.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById("notebook-more-label").textContent = open ? "Fewer tools" : "More tools";
+  };
+  let saved = false;
+  try {
+    saved = window.localStorage.getItem(NOTEBOOK_TOOLS_KEY) === "1";
+  } catch (e) {
+    // default: folded away
+  }
+  show(saved);
+  btn.addEventListener("mousedown", (e) => e.preventDefault());
+  btn.addEventListener("click", () => {
+    show(row.hidden);
+    try {
+      window.localStorage.setItem(NOTEBOOK_TOOLS_KEY, row.hidden ? "0" : "1");
+    } catch (e) {
+      // still applies for this visit
+    }
+  });
+}
+
 function initNotebookFocusMode() {
   const btn = document.getElementById("notebook-fullscreen-btn");
   if (btn) {
@@ -738,6 +792,14 @@ const NOTEBOOK_LINK_SECTIONS = [
   { id: "listening", label: "Listening" },
 ];
 
+// "+ New ..." in each section: what Storage.createLinkTarget should make.
+const NOTEBOOK_LINK_NEW = {
+  vocab: { type: "vocabTheme", label: "+ New vocab theme" },
+  reading: { type: "passage", label: "+ New reading passage" },
+  writing: { type: "writing", label: "+ New writing entry" },
+  speaking: { type: "speaking", label: "+ New speaking entry" },
+};
+
 let linkPlacementArmed = false;
 let pendingLinkRange = null;
 let pendingLinkSide = null; // "left" | "right" -- which page the click landed on
@@ -956,28 +1018,7 @@ function closeNotebookLinkPopover() {
 
 // ---- Building/inserting/editing the icon itself ----
 
-function escapeHtmlAttr(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function buildNotebookLinkIconHTML(linkData) {
-  const linkId = `nblink_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  const name = escapeHtmlAttr(linkData.name);
-  // The trailing zero-width space gives the caret somewhere to land
-  // right after the icon -- without it, typing immediately after a
-  // contenteditable="false" island is awkward/inconsistent across
-  // browsers.
-  return (
-    `<span class="notebook-link-icon" contenteditable="false" data-link-id="${linkId}" ` +
-    `data-section="${linkData.section}" data-target-type="${linkData.targetType}" ` +
-    `data-target-id="${linkData.targetId || ""}" data-lang="${linkData.lang || ""}" ` +
-    `data-name="${name}" title="${name}">🔗</span>​`
-  );
-}
+// escapeHtmlAttr and buildNotebookLinkIconHTML are in notebook-links.js.
 
 function insertNotebookLinkAtPendingRange(linkData) {
   if (!pendingLinkRange || !pendingLinkSide) return;
@@ -1096,9 +1137,16 @@ function renderNotebookLinkModal() {
   if (notebookLinkWizard.step === "section") renderNotebookLinkSectionStep(box);
   else if (notebookLinkWizard.step === "language") renderNotebookLinkLanguageStep(box);
   else if (notebookLinkWizard.step === "browse") renderNotebookLinkBrowseStep(box);
+  else if (notebookLinkWizard.step === "new") renderNotebookLinkNewStep(box);
   else if (notebookLinkWizard.step === "name") renderNotebookLinkNameStep(box);
 
   modal.appendChild(box);
+  // The name steps start with the cursor in their box.
+  const input = box.querySelector('input[type="text"]');
+  if (input) {
+    input.focus();
+    input.select();
+  }
 }
 
 function addNotebookLinkBackButton(box, onBack) {
@@ -1134,6 +1182,8 @@ function renderNotebookLinkSectionStep(box) {
         // and it will always show up broken (see resolveNotebookLinkTarget).
         notebookLinkWizard.chosenTarget = { type: "section", id: null, name: "Listening" };
         notebookLinkWizard.step = "name";
+      } else if (SUPPORTED_LANGUAGES.length === 1) {
+        startNotebookLinkBrowse(SUPPORTED_LANGUAGES[0]);
       } else {
         notebookLinkWizard.step = "language";
       }
@@ -1152,6 +1202,14 @@ function renderNotebookLinkSectionStep(box) {
   cancelBtn.addEventListener("click", closeNotebookLinkModal);
   actions.appendChild(cancelBtn);
   box.appendChild(actions);
+}
+
+function startNotebookLinkBrowse(lang) {
+  const { label } = NOTEBOOK_LINK_SECTIONS.find((sec) => sec.id === notebookLinkWizard.section);
+  const name = SUPPORTED_LANGUAGES.length === 1 ? label : `${label} (${CLASS_NOTEBOOK_LANGUAGE_NAMES[lang]})`;
+  notebookLinkWizard.lang = lang;
+  notebookLinkWizard.path = [{ type: "root", id: null, name }];
+  notebookLinkWizard.step = "browse";
 }
 
 function renderNotebookLinkLanguageStep(box) {
@@ -1179,11 +1237,7 @@ function renderNotebookLinkLanguageStep(box) {
     btn.className = "link-option";
     btn.textContent = CLASS_NOTEBOOK_LANGUAGE_NAMES[lang];
     btn.addEventListener("click", () => {
-      notebookLinkWizard.lang = lang;
-      notebookLinkWizard.path = [
-        { type: "root", id: null, name: `${sectionLabel} (${CLASS_NOTEBOOK_LANGUAGE_NAMES[lang]})` },
-      ];
-      notebookLinkWizard.step = "browse";
+      startNotebookLinkBrowse(lang);
       renderNotebookLinkModal();
     });
     list.appendChild(btn);
@@ -1209,7 +1263,7 @@ function renderNotebookLinkBrowseStep(box) {
     if (path.length > 1) {
       path.pop();
     } else {
-      notebookLinkWizard.step = "language";
+      notebookLinkWizard.step = SUPPORTED_LANGUAGES.length === 1 ? "section" : "language";
       notebookLinkWizard.path = [];
     }
     renderNotebookLinkModal();
@@ -1241,6 +1295,16 @@ function renderNotebookLinkBrowseStep(box) {
     renderNotebookLinkModal();
   });
   box.appendChild(linkHereBtn);
+
+  const newBtn = document.createElement("button");
+  newBtn.type = "button";
+  newBtn.className = "link-option link-option-primary";
+  newBtn.textContent = NOTEBOOK_LINK_NEW[notebookLinkWizard.section].label;
+  newBtn.addEventListener("click", () => {
+    notebookLinkWizard.step = "new";
+    renderNotebookLinkModal();
+  });
+  box.appendChild(newBtn);
 
   const children = getNotebookLinkChildren(notebookLinkWizard.section, notebookLinkWizard.lang, current.id);
   const list = document.createElement("div");
@@ -1288,6 +1352,64 @@ function renderNotebookLinkBrowseStep(box) {
   cancelBtn.textContent = "Cancel";
   cancelBtn.addEventListener("click", closeNotebookLinkModal);
   actions.appendChild(cancelBtn);
+  box.appendChild(actions);
+}
+
+// Makes a new, empty page in the section and links to it in one go.
+function renderNotebookLinkNewStep(box) {
+  const { section, lang, path } = notebookLinkWizard;
+  const parent = path[path.length - 1];
+  addNotebookLinkBackButton(box, () => {
+    notebookLinkWizard.step = "browse";
+    renderNotebookLinkModal();
+  });
+
+  const heading = document.createElement("h2");
+  heading.textContent = NOTEBOOK_LINK_NEW[section].label.replace("+ ", "");
+  box.appendChild(heading);
+
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.maxLength = 200;
+  nameInput.placeholder = "Name";
+  nameInput.setAttribute("aria-label", "Name");
+  box.appendChild(nameInput);
+
+  const create = async (open) => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    const item = Storage.createLinkTarget(NOTEBOOK_LINK_NEW[section].type, name, lang, parent.id);
+    const linkData = { section, targetType: "entry", targetId: item.id, lang, name };
+    if (notebookLinkWizard.editingIcon) applyNotebookLinkEdit(notebookLinkWizard.editingIcon, linkData);
+    else insertNotebookLinkAtPendingRange(linkData);
+    closeNotebookLinkModal();
+    if (open) {
+      // The other tab loads from the server, so the new page must be there.
+      await Storage.whenSaved();
+      window.open(resolveNotebookLinkTarget(linkData).url, "_blank", "noopener");
+    }
+  };
+
+  const actions = document.createElement("div");
+  actions.className = "link-modal-actions";
+  [
+    ["Cancel", "secondary", closeNotebookLinkModal],
+    ["Create link", "secondary", () => create(false)],
+    ["Create and open", "primary", () => create(true)],
+  ].forEach(([label, className, onClick]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = className;
+    btn.textContent = label;
+    btn.addEventListener("click", onClick);
+    actions.appendChild(btn);
+  });
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") create(false);
+  });
   box.appendChild(actions);
 }
 
@@ -1354,6 +1476,4 @@ function renderNotebookLinkNameStep(box) {
   actions.appendChild(saveBtn);
 
   box.appendChild(actions);
-  nameInput.focus();
-  nameInput.select();
 }

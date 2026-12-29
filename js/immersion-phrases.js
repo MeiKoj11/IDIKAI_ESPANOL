@@ -550,6 +550,27 @@ What page number is printed on the page you're looking at? => ¿Qué número est
 That textbook is no longer in your Storage Locker => Ese libro ya no está en tu taquilla
 That textbook isn't in your Storage Locker any more. => Ese libro ya no está en tu taquilla.
 Open a book to link a page => Abre un libro para enlazar una página
+More tools => Más herramientas
+Fewer tools => Menos herramientas
+Notebook => Cuaderno
+Put a link in your Class Notebook => Pon un enlace en tu cuaderno de clase
+Add link => Añadir enlace
+New page => Página nueva
+Write something first, then add it to your notebook. => Escribe algo primero y luego añádelo a tu cuaderno.
++ New vocab theme => + Nuevo tema de vocabulario
++ New reading passage => + Nuevo texto de lectura
++ New writing entry => + Nueva entrada de escritura
++ New speaking entry => + Nueva entrada de habla
+New vocab theme => Nuevo tema de vocabulario
+New reading passage => Nuevo texto de lectura
+New writing entry => Nueva entrada de escritura
+New speaking entry => Nueva entrada de habla
++ New… => + Nuevo…
+Name => Nombre
+Create link => Crear enlace
+Create and open => Crear y abrir
+Paste or type the text here => Pega o escribe el texto aquí
+Save text => Guardar texto
 Your phone => Tu móvil
 A phone key lets the widgets on your phone add words and show the ones to practise. It can't open anything else in your account. => Una clave del móvil permite que los widgets de tu teléfono añadan palabras y muestren las que tienes que practicar. No puede abrir nada más de tu cuenta.
 Your phone key => Tu clave del móvil
@@ -718,6 +739,9 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
     [/^Saved (\d+) words?\.(.*)$/, (m) => `Guardadas: ${m[1]}.${m[2].replace(/(\d+) skipped as duplicate\./, "$1 repetidas.").replace(/(\d+) left unchecked \(missing a side\)\./, "$1 incompletas.")}`],
     [/^(Moved|Copied) (\d+) words? to "(.+?)"\.(.*)$/, (m) => `${m[1] === "Moved" ? "Movidas" : "Copiadas"} a «${m[3]}»: ${m[2]}.${m[4].replace(/(\d+) (?:left behind|skipped) \(already in ".+"\)\./, "Ya estaban allí: $1.")}`],
     [/^Copied to "(.+)"\.$/, "Copiado a «$1»."],
+    [/^Open page (\d+)$/, "Abrir la página $1"],
+    [/^Added to page (\d+)\.$/, "Añadido a la página $1."],
+    [/^Already on page (\d+)\.$/, "Ya está en la página $1."],
     [/^You have (\d+) new words$/, "Tienes $1 palabras nuevas"],
     [/^Saved: (.+)$/, "Guardado: $1"],
     [/^Already saved: (.+)$/, "Ya estaba guardada: $1"],
