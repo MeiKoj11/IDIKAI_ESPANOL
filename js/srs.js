@@ -81,7 +81,18 @@
     return chosen.concat(nearly.slice(0, count - chosen.length));
   }
 
-  const Srs = { QUALITY, defaultStats, nextReviewState, isDue, practiceKind, pickPractice };
+  // For the phone's Lock Screen: about half words to practise, the rest
+  // ones never tested, newest first ("new"). Either fills in for the other.
+  function pickForPhone(words, stats, count) {
+    const fresh = words
+      .filter((word) => !stats[word.id])
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .map((word) => ({ word, kind: "new" }));
+    const practice = pickPractice(words, stats, Math.max(Math.ceil(count / 2), count - fresh.length));
+    return practice.concat(fresh.slice(0, count - practice.length));
+  }
+
+  const Srs = { QUALITY, defaultStats, nextReviewState, isDue, practiceKind, pickPractice, pickForPhone };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = Srs;

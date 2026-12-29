@@ -57,6 +57,10 @@ const IMMERSION_STRINGS = {
   speakingHomeSub: { es: "Lee un texto en voz alta, o simplemente habla.", ja: "文章を音読するか、自由に話してみましょう。", fr: "Lisez un texte à voix haute, ou parlez librement." },
   speakingNewEntrySub: { es: "Enlaza un texto y lo tendrás en pantalla mientras hablas.", ja: "文章をリンクすると、話している間も表示されます。", fr: "Liez un texte et il reste à l'écran pendant que vous parlez." },
   speakingNoEntries: { es: "Todavía no hay entradas. Graba la primera.", ja: "まだ記録がありません。最初の録音をしてみましょう。", fr: "Pas encore d'entrées. Enregistrez la première." },
+  // New words from the phone (new-words.html)
+  newWordsHeading: { es: "Palabras nuevas", ja: "新しい単語", fr: "Nouveaux mots" },
+  newWordsIntro: { es: "Palabras que guardaste en el móvil para buscar más tarde.", ja: "あとで調べるためにスマホで保存した単語です。", fr: "Les mots gardés sur votre téléphone pour les chercher plus tard." },
+  newWordsEmpty: { es: "No hay palabras por buscar.", ja: "調べる単語はありません。", fr: "Aucun mot à chercher." },
   // Quick add (quick-add.html)
   quickAddLink: { es: "Añadir rápido (para el móvil)", ja: "クイック追加（スマホ用）", fr: "Ajout rapide (pour le téléphone)" },
   quickAddHeading: { es: "Añadir una palabra", ja: "単語を追加", fr: "Ajouter un mot" },
@@ -84,9 +88,9 @@ const IMMERSION_STRINGS = {
   langNameFr: { es: "Francés", ja: "フランス語", fr: "Français" },
   notificationsHeading: { es: "Notificaciones", ja: "通知", fr: "Notifications" },
   notificationsEmpty: {
-    es: "Próximamente — en cuanto exista una conexión con tu profesor, las novedades aparecerán aquí.",
-    ja: "近日公開 — 先生とのつながりができたら、ここに更新情報が表示されます。",
-    fr: "Bientôt disponible — une fois qu'une connexion avec un professeur existera, les mises à jour apparaîtront ici.",
+    es: "No hay nada nuevo.",
+    ja: "新しいお知らせはありません。",
+    fr: "Rien de nouveau.",
   },
   todoTitle: { es: "Lista de tareas", ja: "タスクリスト", fr: "Liste de tâches" },
   todoAddPlaceholder: { es: "Añadir una tarea…", ja: "タスクを追加…", fr: "Ajouter une tâche…" },

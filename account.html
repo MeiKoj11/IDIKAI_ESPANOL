@@ -35,6 +35,21 @@
         <p id="account-success" class="auth-success" role="status" hidden></p>
         <button type="submit" id="account-submit">Change password</button>
       </form>
+      <section class="phone-key" aria-labelledby="phone-key-title">
+        <h2 id="phone-key-title" class="auth-section-heading">Your phone</h2>
+        <p class="hint">A phone key lets the widgets on your phone add words and show the ones to practise. It can't open anything else in your account.</p>
+        <p id="phone-key-status" class="hint" role="status"></p>
+        <div id="phone-key-new" hidden>
+          <label class="auth-field">
+            <span>Your phone key</span>
+            <input type="text" id="phone-key-value" readonly />
+          </label>
+          <p class="hint">Copy it now: it's only shown once. Don't share it with anyone.</p>
+          <button type="button" id="phone-key-copy">Copy</button>
+        </div>
+        <button type="button" id="phone-key-make" hidden>Make a phone key</button>
+        <button type="button" id="phone-key-off" class="phone-key-off" hidden>Turn it off</button>
+      </section>
       <p class="hint auth-footnote"><a href="index.html">&larr; Back to Idikai</a></p>
     </div>
   </main>

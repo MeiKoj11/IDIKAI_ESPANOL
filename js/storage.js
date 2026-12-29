@@ -129,6 +129,7 @@ const STORAGE_KEYS = {
   hubNotesText: "hub.notesText",
   quickNotes: "hub.quickNotes",
   meaningOverrides: "vocab.meaningOverrides",
+  lookupLater: "vocab.lookupLater",
   sectionLinks: "sections.links",
   sentenceTestSaved: "sentenceTest.saved",
   sentenceTestConjugationMistakes: "sentenceTest.conjugationMistakes",
@@ -665,6 +666,15 @@ function saveConjugationTable(newTable) {
 function getSrsStats(cardId) {
   const all = readJSON(STORAGE_KEYS.srs, {});
   return all[cardId] || null;
+}
+
+// Spanish words sent from the phone without a meaning: [{ id, spanish, createdAt }]
+function getLookupLater() {
+  return readJSON(STORAGE_KEYS.lookupLater, []);
+}
+
+function removeLookupLater(id) {
+  writeJSON(STORAGE_KEYS.lookupLater, getLookupLater().filter((w) => w.id !== id));
 }
 
 function getAllSrsStats() {
@@ -1839,6 +1849,8 @@ const Storage = {
   saveConjugationTable,
   getSrsStats,
   getAllSrsStats,
+  getLookupLater,
+  removeLookupLater,
   saveSrsStats,
   getPassages,
   getPassage,

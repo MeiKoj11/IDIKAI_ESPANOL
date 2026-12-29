@@ -25,6 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const db = require("./db.js");
 const r2 = require("./r2.js");
+const Srs = require("../js/srs.js");
 
 // Hosting platforms (Render, Railway, etc.) assign their own port via
 // this env var and expect the app to listen on it — 3001 stays as the
@@ -1598,6 +1599,63 @@ const AI_ROUTES = new Set([
   "/extract-vocab-list",
 ]);
 
+// "Authorization: Bearer <phone key>" on every request; a normal login
+// doesn't count here, and the key doesn't count anywhere else.
+//   GET  themes -> { themes: ["On the go", ...] }
+//   GET  words  -> { words: [{ spanish, english, kind }] }
+//   POST add { spanish, english?, theme? } -> { message }
+//        no english = keep it on the "look up later" list
+function handlePhoneRoute(req, res, url) {
+  const key = /^Bearer (\S{1,200})$/.exec(req.headers.authorization || "");
+  const user = key && db.findUserByPhoneKey(key[1]);
+  if (!user) return sendJSON(res, 401, { error: "This phone key isn't right, or has been turned off.", message: "This phone key isn't right, or has been turned off." });
+  res.setHeader("Cache-Control", "no-store");
+  const route = `${req.method} ${url.pathname.slice("/api/phone/".length)}`;
+  const isSpanish = (t) => (t.language || "es") === "es";
+
+  if (route === "GET themes" || route === "GET words") {
+    try {
+      const themes = db.readUserList(user.id, "vocabBank.themes").filter(isSpanish);
+      if (route === "GET themes") {
+        const names = themes.filter((t) => t.type !== "folder").map((t) => t.name);
+        return sendJSON(res, 200, { themes: [...new Set(["On the go", ...names])] });
+      }
+      const ids = new Set(themes.map((t) => t.id));
+      const words = db.readUserList(user.id, "vocabBank.words").filter((w) => ids.has(w.themeId) && w.targetLang && w.english);
+      const stats = db.getAllUserData(user.id)["vocabBank.srs"] || {};
+      return sendJSON(res, 200, {
+        words: Srs.pickForPhone(words, stats, 12).map(({ word, kind }) => ({ spanish: word.targetLang, english: word.english, kind })),
+      });
+    } catch (err) {
+      return sendJSON(res, 500, { error: err.message });
+    }
+  }
+
+  if (route === "POST add") {
+    const text = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, 300) : "");
+    const fail = (message) => sendJSON(res, 400, { error: message, message });
+    return readJSONBody(req, 20 * 1024)
+      .then((body) => {
+        const spanish = text(body.spanish);
+        const english = text(body.english);
+        if (!spanish) return fail("Write the Spanish word.");
+        if (!english) {
+          const added = db.addLookupLater(user.id, spanish);
+          return sendJSON(res, 200, { message: added ? `Kept for later: ${spanish}` : `Already kept for later: ${spanish}` });
+        }
+        const name = text(body.theme).toLowerCase();
+        const theme = db
+          .readUserList(user.id, "vocabBank.themes")
+          .find((t) => isSpanish(t) && t.type !== "folder" && text(t.name).toLowerCase() === name);
+        const word = { english, targetLang: spanish, furigana: "", exampleSentence: "" };
+        const saved = db.quickAddWord(user.id, word, theme && theme.id);
+        return sendJSON(res, 200, { message: saved.duplicate ? `Already in ${saved.theme.name}: ${spanish}` : `Saved in ${saved.theme.name}: ${spanish}` });
+      })
+      .catch((err) => fail(err.message));
+  }
+  return sendJSON(res, 404, { error: "Not found." });
+}
+
 function getSessionUser(req) {
   const cookies = parseCookies(req);
   const token = cookies[SESSION_COOKIE_NAME];
@@ -1852,6 +1910,25 @@ function handleApiRoute(req, res, url) {
     // The page sends this back with each save (see db.setUserDataFromPage).
     res.setHeader("X-Loaded-At", String(Date.now()));
     sendJSON(res, 200, db.getAllUserData(user.id));
+    return true;
+  }
+
+  // ---- /api/phone-key: GET status, POST a new key, DELETE turns it off ----
+  if (url.pathname === "/api/phone-key") {
+    const user = getSessionUser(req);
+    if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
+    res.setHeader("Cache-Control", "no-store");
+    if (req.method === "POST") sendJSON(res, 200, { key: db.createPhoneKey(user.id) });
+    else if (req.method === "DELETE") {
+      db.deletePhoneKey(user.id);
+      sendJSON(res, 200, { active: false });
+    } else sendJSON(res, 200, db.getPhoneKeyInfo(user.id));
+    return true;
+  }
+
+  // ---- /api/phone/...: for the phone's widgets, with the phone key ----
+  if (url.pathname.startsWith("/api/phone/")) {
+    handlePhoneRoute(req, res, url);
     return true;
   }
 

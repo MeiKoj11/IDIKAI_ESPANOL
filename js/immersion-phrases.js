@@ -550,6 +550,24 @@ What page number is printed on the page you're looking at? => ¿Qué número est
 That textbook is no longer in your Storage Locker => Ese libro ya no está en tu taquilla
 That textbook isn't in your Storage Locker any more. => Ese libro ya no está en tu taquilla.
 Open a book to link a page => Abre un libro para enlazar una página
+Your phone => Tu móvil
+A phone key lets the widgets on your phone add words and show the ones to practise. It can't open anything else in your account. => Una clave del móvil permite que los widgets de tu teléfono añadan palabras y muestren las que tienes que practicar. No puede abrir nada más de tu cuenta.
+Your phone key => Tu clave del móvil
+Copy it now: it's only shown once. Don't share it with anyone. => Cópiala ahora: solo se muestra una vez. No la compartas con nadie.
+Make a phone key => Crear una clave del móvil
+Make a new one => Crear una nueva
+Turn it off => Desactivarla
+A phone key is on. => Hay una clave del móvil activa.
+No phone key yet. => Todavía no hay clave del móvil.
+Copied. => Copiada.
+Press and hold the key to copy it. => Mantén pulsada la clave para copiarla.
+Make a new phone key? The old one will stop working. => ¿Crear una clave nueva? La anterior dejará de funcionar.
+Turn off the phone key? Your phone's widgets will stop working. => ¿Desactivar la clave del móvil? Los widgets de tu teléfono dejarán de funcionar.
+You have 1 new word => Tienes 1 palabra nueva
+Notifications: you have new words => Notificaciones: tienes palabras nuevas
+Look it up => Buscar
+Spanish word => Palabra en español
+Save in => Guardar en
 Your word => Tu palabra
 Find the meaning => Buscar el significado
 Meaning in English => Significado en inglés
@@ -700,6 +718,7 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
     [/^Saved (\d+) words?\.(.*)$/, (m) => `Guardadas: ${m[1]}.${m[2].replace(/(\d+) skipped as duplicate\./, "$1 repetidas.").replace(/(\d+) left unchecked \(missing a side\)\./, "$1 incompletas.")}`],
     [/^(Moved|Copied) (\d+) words? to "(.+?)"\.(.*)$/, (m) => `${m[1] === "Moved" ? "Movidas" : "Copiadas"} a «${m[3]}»: ${m[2]}.${m[4].replace(/(\d+) (?:left behind|skipped) \(already in ".+"\)\./, "Ya estaban allí: $1.")}`],
     [/^Copied to "(.+)"\.$/, "Copiado a «$1»."],
+    [/^You have (\d+) new words$/, "Tienes $1 palabras nuevas"],
     [/^Saved: (.+)$/, "Guardado: $1"],
     [/^Already saved: (.+)$/, "Ya estaba guardada: $1"],
     [/^(.+) — added\.$/, "$1: añadida."],
@@ -743,6 +762,7 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
     [/^Delete "(.+)"\? This can't be undone\.$/, "¿Eliminar «$1»? No se puede deshacer."],
     [/^Permanently delete "(.+)"\? This can't be undone\.$/, "¿Eliminar «$1» para siempre? No se puede deshacer."],
     [/^Delete ([^?]+)$/, "Eliminar $1"],
+    [/^Remove this word: (.+)\?$/, "¿Quitar esta palabra: $1?"],
     [/^Remove "(.+?)"\?(.*) It stays in "Recently removed" for about 30 days before being purged for good\.$/, (m) =>
       `¿Quitar «${m[1]}»?${m[2]
         .replace("This will also remove", "También se quitarán")

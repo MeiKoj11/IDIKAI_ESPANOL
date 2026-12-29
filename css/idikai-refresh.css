@@ -4284,3 +4284,19 @@ body.wb .qa-main h1 { margin: 14px 0 20px; color: var(--wine); font-size: 46px; 
 #qa-practice-list strong { display: block; color: var(--wine); font-family: var(--disp); font-size: 25px; font-weight: 600; line-height: 1.15; }
 #qa-practice-list .own-text span { color: #111111; font-size: 18px; }
 #qa-practice-list em { flex: none; color: var(--muted); font-size: 16px; }
+
+/* ---------- Bell count, new words (new-words.html), phone key (account.html) ---------- */
+.topbar-notifications, .topbar-todo { position: relative; }
+.topbar-todo .hub-todo-toggle-count { top: 3px; right: 3px; transform: none; }
+.topbar-news-count { position: absolute; top: 1px; right: 1px; min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--beige); color: var(--wine); font-size: 14px; font-weight: 600; line-height: 19px; text-align: center; }
+.topbar-notifications-empty[hidden] { display: none; }
+.nw-status { min-height: 28px; margin: 0 0 6px; color: var(--wine); font-size: 19px; font-weight: 600; }
+.nw-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--tan); }
+.nw-list:empty { border-top: 0; }
+.nw-list li { border-bottom: 1px solid var(--tan); }
+.nw-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; padding: 22px 0; }
+.nw-row .wfield { flex: 1 1 200px; }
+.nw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.phone-key { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--tan); }
+.phone-key button { margin: 10px 10px 0 0; }
+.phone-key .phone-key-off { background: transparent; color: var(--wine); border: 1px solid var(--wine); }

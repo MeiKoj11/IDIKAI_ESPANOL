@@ -55,6 +55,50 @@
     });
   }
 
+  // account.html: the key the phone's widgets use (shown once, when made).
+  function wirePhoneKey() {
+    const call = (method) =>
+      fetch("/api/phone-key", { method }).then((res) => {
+        if (!res.ok) throw new Error("phone key: " + res.status);
+        return res.json();
+      });
+    const say = (text) => ($("phone-key-status").textContent = text);
+    const failed = () => say("Something went wrong. Please try again.");
+    let active = false;
+    function render(on) {
+      active = on;
+      say(on ? "A phone key is on." : "No phone key yet.");
+      $("phone-key-make").textContent = on ? "Make a new one" : "Make a phone key";
+      $("phone-key-make").hidden = false;
+      $("phone-key-off").hidden = !on;
+    }
+    $("phone-key-make").addEventListener("click", () => {
+      if (active && !confirm("Make a new phone key? The old one will stop working.")) return;
+      call("POST")
+        .then(({ key }) => {
+          render(true);
+          $("phone-key-value").value = key;
+          $("phone-key-new").hidden = false;
+        })
+        .catch(failed);
+    });
+    $("phone-key-off").addEventListener("click", () => {
+      if (!confirm("Turn off the phone key? Your phone's widgets will stop working.")) return;
+      call("DELETE")
+        .then(() => {
+          $("phone-key-value").value = "";
+          $("phone-key-new").hidden = true;
+          render(false);
+        })
+        .catch(failed);
+    });
+    $("phone-key-copy").addEventListener("click", () => {
+      $("phone-key-value").select();
+      navigator.clipboard.writeText($("phone-key-value").value).then(() => say("Copied."), () => say("Press and hold the key to copy it."));
+    });
+    call("GET").then((info) => render(info.active)).catch(failed);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const toggle = $("account-show");
     if (toggle) {
@@ -89,6 +133,7 @@
     );
 
     if ($("change-form")) {
+      wirePhoneKey();
       fetch("/api/me")
         .then((res) => {
           if (res.status === 401) {

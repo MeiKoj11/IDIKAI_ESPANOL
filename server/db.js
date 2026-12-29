@@ -159,6 +159,13 @@ db.exec(`
     PRIMARY KEY (user_id, month)
   );
 
+  CREATE TABLE IF NOT EXISTS phone_keys (
+    user_id INTEGER PRIMARY KEY,
+    key_hash TEXT UNIQUE NOT NULL,
+    created_at TEXT NOT NULL,
+    last_used_at TEXT
+  );
+
   CREATE TABLE IF NOT EXISTS quick_adds (
     user_id INTEGER NOT NULL,
     key TEXT NOT NULL,
@@ -322,6 +329,7 @@ function usePasswordReset(email, rawCode, newPassword) {
   db.prepare("UPDATE password_resets SET used_at = ? WHERE code_hash = ?").run(new Date().toISOString(), row.code_hash);
   // Anyone still logged in with the old password is logged out.
   db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+  deletePhoneKey(user.id);
   return { user };
 }
 
@@ -484,7 +492,56 @@ function setUserDataFromPage(userId, key, value, loadedAt) {
   setUserData(userId, key, value);
 }
 
+// A word whose meaning isn't known yet: kept aside for the bell and
+// new-words.html. Returns false if it is already waiting.
+const LOOKUP_LATER_KEY = "vocab.lookupLater";
+
+function addLookupLater(userId, spanish) {
+  const waiting = readUserList(userId, LOOKUP_LATER_KEY);
+  if (waiting.some((w) => String(w.spanish).toLowerCase() === spanish.toLowerCase())) return false;
+  const id = Date.now().toString(36) + crypto.randomBytes(4).toString("hex");
+  appendQuickItem(userId, LOOKUP_LATER_KEY, { id, spanish, createdAt: Date.now() });
+  return true;
+}
+
+// ---- Phone key ----
+// Lets the phone's widgets add words and read the practice list, nothing
+// else (only the /api/phone/ routes accept it). One per person: a new one
+// replaces the old. Only its hash is kept.
+const hashPhoneKey = (key) => crypto.createHash("sha256").update(key).digest("hex");
+
+function createPhoneKey(userId) {
+  const key = "idikai_" + crypto.randomBytes(32).toString("base64url");
+  deletePhoneKey(userId);
+  db.prepare("INSERT INTO phone_keys (user_id, key_hash, created_at) VALUES (?, ?, ?)").run(
+    userId, hashPhoneKey(key), new Date().toISOString()
+  );
+  return key;
+}
+
+function deletePhoneKey(userId) {
+  db.prepare("DELETE FROM phone_keys WHERE user_id = ?").run(userId);
+}
+
+function getPhoneKeyInfo(userId) {
+  const row = db.prepare("SELECT created_at, last_used_at FROM phone_keys WHERE user_id = ?").get(userId);
+  return row ? { active: true, createdAt: row.created_at, lastUsedAt: row.last_used_at } : { active: false };
+}
+
+function findUserByPhoneKey(key) {
+  const row = db.prepare("SELECT user_id FROM phone_keys WHERE key_hash = ?").get(hashPhoneKey(key));
+  if (!row) return null;
+  db.prepare("UPDATE phone_keys SET last_used_at = ? WHERE user_id = ?").run(new Date().toISOString(), row.user_id);
+  return findUserById(row.user_id);
+}
+
 module.exports = {
+  readUserList,
+  addLookupLater,
+  createPhoneKey,
+  deletePhoneKey,
+  getPhoneKeyInfo,
+  findUserByPhoneKey,
   quickAddWord,
   setUserDataFromPage,
   createUser,

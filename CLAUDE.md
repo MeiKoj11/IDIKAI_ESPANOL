@@ -239,8 +239,16 @@ this file and `git log` are the project's shared memory across sessions.
   `appendQuickItem` in `server/db.js`.
 - `Srs.pickPractice` (js/srs.js, also loadable from Node) picks missed and nearly
   learnt words from the vocab test's results.
-- Planned next, for Mei only at first: a Claude iPhone widget that reads these
-  words through a secure connection to Idikai (never a password in the widget).
+- **Phone key** (`account.html`, table `phone_keys`, hash only, one per person):
+  sent as `Authorization: Bearer ...`, accepted ONLY by `/api/phone/` (`GET themes`,
+  `GET words`, `POST add {spanish, english?, theme?}`; see `handlePhoneRoute`).
+  Never let it open anything else. A password reset turns it off.
+- No English given = `vocab.lookupLater`: the bell counts these
+  (`renderTopbarNews` in topbar.js) and `new-words.html` looks them up and saves.
+- `Srs.pickForPhone` = words to practise plus untested new ones.
+- Next, on Mei's iPhone: "Add word" as an Apple Shortcut on the Home Screen, and a
+  Scriptable widget showing words on the Lock Screen (replaces the Claude widget
+  idea; iOS allows no typing inside any widget).
 
 ## Accounts for friends
 

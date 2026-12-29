@@ -11,9 +11,8 @@
   theme, or one specific passage, or one specific Speaking entry, none of
   which have an obvious Japanese/Spanish twin).
 
-  The notifications button is a placeholder for now — there's nothing to
-  notify about yet — it just opens a small "coming soon" menu. It'll have
-  real content once a teacher-connection feature exists.
+  The bell shows how many words were sent from the phone to look up later,
+  and leads to new-words.html (see renderTopbarNews).
 
   Each page calls initTopbar(lang) once it has resolved its own language
   context, however that page normally does it (?lang=, activeTheme.language,
@@ -79,10 +78,34 @@ function initTopbar(lang) {
     });
   });
 
+  renderTopbarNews();
   addTopbarBackupOption(document.getElementById("topbar-menu"));
   addTopbarLogoutOption(document.getElementById("topbar-menu"));
 
   if (typeof initImmersion === "function") initImmersion(lang);
+}
+
+// Words waiting to be looked up: a count on the bell and a link in its
+// menu. Called again by new-words.html as the list gets shorter.
+function renderTopbarNews() {
+  const bell = document.getElementById("topbar-notifications");
+  const menu = document.getElementById("topbar-notifications-menu");
+  if (!bell || !menu || typeof Storage === "undefined" || !Storage.getLookupLater) return;
+  const count = Storage.getLookupLater().length;
+  bell.querySelectorAll(".topbar-news-count").forEach((node) => node.remove());
+  menu.querySelectorAll(".topbar-news-link").forEach((node) => node.remove());
+  menu.querySelector(".topbar-notifications-empty").hidden = count > 0;
+  bell.setAttribute("aria-label", count ? "Notifications: you have new words" : "Notifications");
+  if (!count) return;
+  const badge = document.createElement("span");
+  badge.className = "topbar-news-count";
+  badge.textContent = count;
+  bell.appendChild(badge);
+  const link = document.createElement("a");
+  link.className = "topbar-lang-option topbar-news-link";
+  link.href = "new-words.html";
+  link.textContent = count === 1 ? "You have 1 new word" : `You have ${count} new words`;
+  menu.appendChild(link);
 }
 
 // A one-click "download everything this account has saved" button,
