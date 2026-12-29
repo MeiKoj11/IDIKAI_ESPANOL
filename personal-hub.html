@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Main Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/idikai-refresh.css" />
 </head>
-<body>
+<body class="wb">
   <div id="app-topbar" class="app-topbar">
     <button type="button" id="topbar-hamburger" class="topbar-hamburger" aria-label="Menu" aria-haspopup="true">
       <span></span><span></span><span></span>
@@ -78,10 +79,17 @@
       </div>
     </div>
   </div>
-  <header class="app-header" id="personal-hub-header">
+  <header class="sec-head" id="personal-hub-header">
     <a href="index.html" class="back-link" id="personal-hub-back-link" data-immersion-key="backPlain">&larr; Back</a>
-    <h1 id="personal-hub-heading" data-immersion-key="sectionPersonalHub">Main Hub</h1>
-    <button type="button" class="howto-btn" id="personal-hub-howto-btn" data-howto-trigger="personal-hub-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
+    <div class="sec-head-row">
+      <div>
+        <h1 id="personal-hub-heading" data-immersion-key="sectionPersonalHub">Main Hub</h1>
+        <p class="sec-sub" data-immersion-key="mainHubTitle">Everything that isn't a drill</p>
+      </div>
+      <div class="sec-actions">
+        <button type="button" class="howto-btn" id="personal-hub-howto-btn" data-howto-trigger="personal-hub-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
+      </div>
+    </div>
   </header>
   <div class="howto-overlay" id="personal-hub-howto-overlay" role="dialog" aria-modal="true" aria-labelledby="personal-hub-howto-title" hidden>
     <div class="howto-modal">
@@ -97,37 +105,27 @@
     </div>
   </div>
   <main>
-    <div class="pagehead" id="main-hub-pagehead">
-      <span class="eyebrow" id="main-hub-eyebrow"></span>
-      <h1 class="page-title" data-immersion-key="mainHubTitle">Everything that isn't a drill</h1>
-    </div>
-
-    <div class="grid-tiles" id="main-hub-tiles" style="margin-top:22px">
-      <a href="class-notebook.html" id="main-hub-notebook-tile" class="card card-lift card-border-red main-hub-tile">
-        <span class="tile-icon-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"></rect><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="13" y2="16"></line></svg>
-        </span>
-        <h2 class="card-title" data-immersion-key="classNotebookLauncherHeading">Class Notebook</h2>
-        <p class="card-text" data-immersion-key="mainHubNotebookDesc">Lesson notes, written by hand as you go.</p>
+    <div class="hub-cols" id="main-hub-tiles">
+      <a href="class-notebook.html" id="main-hub-notebook-tile" class="bub hub-bub hub-bub-wide">
+        <div><h2 data-immersion-key="classNotebookLauncherHeading">Class Notebook</h2>
+          <p class="bub-sub" data-immersion-key="mainHubNotebookSub">Lesson notes, with your textbook beside them.</p></div>
+        <svg aria-hidden="true" class="hub-page" viewBox="0 0 560 270" preserveAspectRatio="xMinYMin slice"><path d="M74 0V300" stroke="#6D2932"></path><path d="M0 56H560" stroke="#CCB093"></path><path d="M0 86H560" stroke="#CCB093"></path><path d="M0 116H560" stroke="#CCB093"></path><path d="M0 146H560" stroke="#CCB093"></path><path d="M0 176H560" stroke="#CCB093"></path><path d="M0 206H560" stroke="#CCB093"></path><path d="M0 236H560" stroke="#CCB093"></path><path d="M0 266H560" stroke="#CCB093"></path><path d="M0 296H560" stroke="#CCB093"></path><rect x="88" y="121" width="172" height="25" fill="#CCB093"></rect><g font-family="EB Garamond, Garamond, serif" font-size="22" fill="#111111"><text x="92" y="79">Clase del jueves</text><text x="92" y="139">ojalá + subjuntivo</text><text x="92" y="169">Ojalá haga sol mañana.</text><text x="92" y="229">echar de menos, to miss</text></g></svg>
       </a>
-      <a href="storage-locker.html" id="main-hub-storage-tile" class="card card-lift card-border-red main-hub-tile">
-        <span class="tile-icon-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path><line x1="12" y1="15" x2="12" y2="18"></line></svg>
-        </span>
-        <h2 class="card-title" data-immersion-key="storageLockerHeading">Storage Locker</h2>
-        <p class="card-text" data-immersion-key="mainHubStorageDesc">Handouts and files kept from class.</p>
+      <a href="storage-locker.html" id="main-hub-storage-tile" class="bub hub-bub">
+        <div><h2 data-immersion-key="storageLockerHeading">Storage Locker</h2>
+          <p class="bub-sub" data-immersion-key="mainHubStorageDesc">Handouts and files kept from class.</p></div>
+        <ul id="main-hub-files" class="hub-files"></ul>
       </a>
-      <a href="bubbles.html" id="main-hub-bubbles-tile" class="card card-lift card-border-red main-hub-tile">
-        <span class="tile-icon-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"></path><line x1="12" y1="6.5" x2="12" y2="11.5"></line><line x1="9.5" y1="9" x2="14.5" y2="9"></line></svg>
-        </span>
-        <h2 class="card-title" data-immersion-key="makeYourOwnBubbleHeading">Make your own bubble</h2>
-        <p class="card-text" data-immersion-key="mainHubBubbleDesc">Loose notes, pinned wherever you like.</p>
+      <a href="bubbles.html" id="main-hub-bubbles-tile" class="bub hub-bub">
+        <div><h2 data-immersion-key="makeYourOwnBubbleHeading">Make your own bubble</h2>
+          <p class="bub-sub" data-immersion-key="mainHubBubbleDesc">Loose notes, pinned wherever you like.</p></div>
+        <div id="main-hub-notes" class="hub-notes"></div>
       </a>
     </div>
   </main>
   <script src="js/topbar.js"></script>
   <script src="js/immersion.js"></script>
+  <script src="js/immersion-phrases.js"></script>
   <script src="js/howto.js"></script>
   <script src="js/app-tabs.js"></script>
   <script src="js/storage.js"></script>

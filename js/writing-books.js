@@ -12,7 +12,14 @@
 */
 
 (function () {
-  const COVERS = ["#771011", "#5A3A2A", "#2F3B2C", "#2D3545"];
+  const COVERS = ["#561C24", "#CCB093", "#111111", "#6D2932"];
+
+  // Covers follow the order the books were made in, so older books pick up
+  // the site's colours too.
+  const coverOf = (book) => {
+    const order = Storage.getWritingBooks(lang).slice().sort((a, b) => a.createdAt - b.createdAt);
+    return Math.max(0, order.findIndex((b) => b.id === book.id)) % COVERS.length;
+  };
 
   let lang = "es";
   let selecting = false;
@@ -82,19 +89,39 @@
     setView(true);
   }
 
+  // ---- Book spines beside the entries: a quick way in ----
+
+  function renderSpines() {
+    const box = $("book-spines");
+    if (!box) return;
+    box.innerHTML = "";
+    const all = books();
+    box.hidden = !all.length;
+    all.slice(0, 6).forEach((book, i) => {
+      const n = coverOf(book);
+      const spine = button("", `wspine${["", " wspine-tan", " wspine-black", ""][n]}`, () => openBook(book.id));
+      spine.style.width = `${[48, 40, 44, 50][i % 4]}px`;
+      spine.style.height = `${[210, 172, 194, 182][i % 4]}px`;
+      spine.appendChild(el("span", "own-text", book.title));
+      spine.title = book.title;
+      box.appendChild(spine);
+    });
+  }
+
   // ---- The shelf of journals ----
 
   function renderShelf() {
+    renderSpines();
     const shelf = $("book-shelf");
     shelf.innerHTML = "";
     const all = books();
     if (!all.length) {
-      shelf.appendChild(el("p", "page-sub", "No books yet. Use “Make a book” to bind some entries together."));
+      shelf.appendChild(el("p", "wempty", "No books yet. Use “Make a book” to bind some entries together."));
       return;
     }
     all.forEach((book) => {
       const journal = button("", "journal", () => openBook(book.id));
-      journal.style.setProperty("--cover", book.cover || COVERS[0]);
+      journal.style.setProperty("--cover", COVERS[coverOf(book)]);
       journal.setAttribute("aria-label", `Open ${book.title}`);
       const label = el("span", "journal-label");
       label.append(el("span", "journal-title", book.title), el("span", "journal-dates", dateRange(book.entries)));
@@ -153,6 +180,10 @@
     $("show-collections-btn").textContent = collections ? "Show entries" : "Show collections";
     $("show-collections-btn").setAttribute("aria-pressed", String(collections));
     $("make-book-btn").hidden = collections;
+    const title = $("entries-title");
+    title.textContent = collections ? "Collections" : "Entries";
+    title.dataset.immersionKey = collections ? "collectionsHeading" : "entriesHeading";
+    if (typeof retranslateImmersionElement === "function") retranslateImmersionElement(title);
     if (collections) renderShelf();
   }
 
@@ -161,6 +192,7 @@
     const param = new URLSearchParams(window.location.search).get("lang");
     lang = SUPPORTED_LANGUAGES.includes(param) ? param : "es";
 
+    renderSpines();
     $("make-book-btn").addEventListener("click", () => setSelecting(!selecting));
     $("show-collections-btn").addEventListener("click", () => setView(!showingCollections));
     $("book-bar").addEventListener("submit", createBook);

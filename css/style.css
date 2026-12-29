@@ -5,7 +5,6 @@
   more bubbles exist.
 */
 
-@import url("https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap");
 
 * {
   box-sizing: border-box;
@@ -29,9 +28,9 @@
 
 body {
   margin: 0;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  background: #ECE6D3;
-  color: #221712;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 /* Global topbar — sits above every page's own header. Hamburger (left)
@@ -44,8 +43,8 @@ body {
   justify-content: center;
   min-height: 56px;
   padding: 0.9rem 1.25rem;
-  background: #221712;
-  border-bottom: 1px solid rgba(111, 99, 91, 0.35);
+  background: #561C24;
+  border-bottom: 1px solid rgba(204, 176, 147, 0.35);
 }
 
 .topbar-hamburger {
@@ -71,20 +70,20 @@ body {
   display: block;
   width: 22px;
   height: 2.5px;
-  background: #771011;
+  background: #561C24;
   border-radius: 2px;
 }
 
 .topbar-hamburger:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(232, 216, 196, 0.08);
 }
 
 .topbar-lang-label {
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
   font-weight: 700;
   font-size: 1.3rem;
   letter-spacing: 0.02em;
-  color: #ECE6D3;
+  color: #E8D8C4;
 }
 
 .topbar-menu {
@@ -97,8 +96,8 @@ body {
   min-width: 170px;
   padding: 0.4rem;
   border-radius: 8px;
-  background: #771011;
-  border: 1px solid #221712;
+  background: #561C24;
+  border: 1px solid #561C24;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -106,7 +105,7 @@ body {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #C0BFB2;
+  color: #CCB093;
   padding: 0.3rem 0.5rem;
 }
 
@@ -119,7 +118,7 @@ body {
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #ECE6D3;
+  color: #E8D8C4;
   font-size: 0.9rem;
   text-decoration: none;
   box-sizing: border-box;
@@ -127,14 +126,14 @@ body {
 
 .topbar-lang-option:hover,
 .topbar-lang-option-link:hover {
-  background: #8B3435;
+  background: #6D2932;
 }
 
 .topbar-lang-option-link {
   margin-top: 0.3rem;
   padding-top: 0.55rem;
-  border-top: 1px solid #221712;
-  color: #C0BFB2;
+  border-top: 1px solid #561C24;
+  color: #CCB093;
   font-size: 0.82rem;
 }
 
@@ -152,7 +151,7 @@ body {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #771011;
+  color: #561C24;
   cursor: pointer;
 }
 
@@ -162,7 +161,7 @@ body {
 }
 
 .topbar-notifications:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(232, 216, 196, 0.08);
 }
 
 /* Rightmost icon — always takes you to the current language's hub page
@@ -178,7 +177,7 @@ body {
   width: 42px;
   height: 42px;
   border-radius: 8px;
-  color: #771011;
+  color: #561C24;
   text-decoration: none;
 }
 
@@ -188,7 +187,7 @@ body {
 }
 
 .topbar-home:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(232, 216, 196, 0.08);
 }
 
 .topbar-notifications-menu {
@@ -201,7 +200,7 @@ body {
   margin: 0;
   padding: 0.3rem 0.5rem 0.5rem;
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #CCB093;
   line-height: 1.4;
 }
 
@@ -211,8 +210,8 @@ body {
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background: #221712;
-  color: #6F635B;
+  background: #561C24;
+  color: #8A5257;
 }
 
 .app-header h1 {
@@ -241,12 +240,12 @@ body {
 }
 
 .breadcrumb-trail a {
-  color: #C0BFB2;
+  color: #5C4A44;
   text-decoration: underline;
 }
 
 .breadcrumb-trail a:hover {
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .breadcrumb-sep {
@@ -254,7 +253,7 @@ body {
 }
 
 .breadcrumb-current {
-  color: #ECE6D3;
+  color: #111111;
   font-weight: 600;
 }
 
@@ -274,7 +273,7 @@ body {
 }
 
 .back-link {
-  color: #6F635B;
+  color: #8A5257;
   text-decoration: none;
   font-size: 0.95rem;
 }
@@ -293,8 +292,8 @@ body {
   align-items: flex-end;
   gap: 0;
   padding: 0.4rem 0.75rem 0;
-  background: #1A110D;
-  border-bottom: 1px solid rgba(111, 99, 91, 0.35);
+  background: #3D1219;
+  border-bottom: 1px solid rgba(204, 176, 147, 0.35);
   /* overflow-x lives on .app-tab-strip-tabs below, NOT here — a
      non-visible overflow-x here would force overflow-y to auto too
      (per the CSS overflow spec), clipping the "+" picker panel, which
@@ -316,13 +315,13 @@ body {
   gap: 0.5rem;
   padding: 0.5rem 0.55rem 0.5rem 0.85rem;
   border-radius: 8px 8px 0 0;
-  background: #1A110D;
-  color: #C0BFB2;
+  background: #3D1219;
+  color: #CCB093;
   font-size: 0.82rem;
   text-decoration: none;
   cursor: grab;
   white-space: nowrap;
-  border-top: 3px solid transparent;
+  border-top: 1px solid transparent;
   flex: 0 1 180px;
   min-width: 80px;
   box-sizing: border-box;
@@ -343,24 +342,24 @@ body {
 }
 
 .app-tab.lang-es {
-  border-top-color: #4A7A6B;
+  border-top-color: #561C24;
 }
 
 .app-tab.lang-ja {
-  border-top-color: #8B3435;
+  border-top-color: #6D2932;
 }
 
 .app-tab.lang-fr {
-  border-top-color: #3B5B7A;
+  border-top-color: #561C24;
 }
 
 .app-tab:hover {
-  background: #433A36;
+  background: #6D2932;
 }
 
 .app-tab.active {
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .app-tab-close {
@@ -401,8 +400,8 @@ body {
   min-width: 220px;
   padding: 0.6rem;
   border-radius: 8px;
-  background: #771011;
-  border: 1px solid #221712;
+  background: #561C24;
+  border: 1px solid #561C24;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -416,15 +415,15 @@ body {
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 1.5rem;
-  background: #221712;
-  border-bottom: 1px solid rgba(111, 99, 91, 0.35);
+  background: #561C24;
+  border-bottom: 1px solid rgba(204, 176, 147, 0.35);
 }
 
 .tab-bar-current {
-  color: #C0BFB2;
+  color: #CCB093;
   font-size: 0.85rem;
   padding: 0.2rem 0.6rem;
-  background: #221712;
+  background: #561C24;
   border-radius: 6px 6px 0 0;
 }
 
@@ -439,12 +438,12 @@ body {
   align-items: center;
   justify-content: center;
   background: transparent;
-  border: 1px solid #6F635B;
-  color: #C0BFB2;
+  border: 1px solid #8A5257;
+  color: #CCB093;
 }
 
 .tab-bar-plus-btn:hover {
-  background: #221712;
+  background: #561C24;
 }
 
 .tab-bar-picker {
@@ -461,7 +460,7 @@ body {
   align-items: flex-end;
   gap: 0;
   padding: 0.5rem 0.75rem 0;
-  background: #221712;
+  background: #561C24;
   overflow-x: auto;
 }
 
@@ -479,12 +478,12 @@ body {
   gap: 0.5rem;
   padding: 0.55rem 0.6rem 0.55rem 0.9rem;
   border-radius: 8px 8px 0 0;
-  background: #221712;
-  color: #C0BFB2;
+  background: #561C24;
+  color: #CCB093;
   font-size: 0.85rem;
   cursor: pointer;
   white-space: nowrap;
-  border-top: 3px solid transparent;
+  border-top: 1px solid transparent;
   flex: 0 1 190px;
   min-width: 90px;
 }
@@ -496,24 +495,24 @@ body {
 }
 
 .vocab-tab.lang-es {
-  border-top-color: #221712;
+  border-top-color: #561C24;
 }
 
 .vocab-tab.lang-ja {
-  border-top-color: #221712;
+  border-top-color: #561C24;
 }
 
 .vocab-tab.lang-fr {
-  border-top-color: #221712;
+  border-top-color: #561C24;
 }
 
 .vocab-tab:hover {
-  background: #433A36;
+  background: #6D2932;
 }
 
 .vocab-tab.active {
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .vocab-tab-close {
@@ -608,7 +607,7 @@ main {
 }
 
 .lang-home-flower .bubble-personal-hub {
-  background: #8B3435;
+  background: #6D2932;
 }
 
 @media (max-width: 720px) {
@@ -665,14 +664,14 @@ main {
   gap: 0.35rem;
   padding: 1.25rem;
   border-radius: 10px;
-  background: #771011;
-  border: 1px solid #221712;
+  background: #561C24;
+  border: 1px solid #561C24;
   text-decoration: none;
-  color: #ECE6D3;
+  color: #E8D8C4;
 }
 
 .bubble:hover {
-  border-color: #221712;
+  border-color: #561C24;
 }
 
 .bubble-disabled {
@@ -687,15 +686,15 @@ main {
 
 .bubble-sub {
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #CCB093;
 }
 
 /* Panels */
 
 .panel {
-  background: #771011;
-  color: #ECE6D3;
-  border: 1px solid #221712;
+  background: #561C24;
+  color: #E8D8C4;
+  border: 1px solid #561C24;
   border-radius: 10px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -707,7 +706,7 @@ main {
 
 .hint {
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 /* Forms */
@@ -756,24 +755,24 @@ main {
 button {
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  border: 1px solid #221712;
-  background: #221712;
-  color: #ECE6D3;
+  border: 1px solid #561C24;
+  background: #561C24;
+  color: #E8D8C4;
   cursor: pointer;
   font-size: 0.9rem;
 }
 
 button:hover {
-  background: #1D140F;
+  background: #3D1219;
 }
 
 button.secondary {
-  background: #771011;
-  color: #ECE6D3;
+  background: #561C24;
+  color: #E8D8C4;
 }
 
 button.secondary:hover {
-  background: #8B3435;
+  background: #6D2932;
 }
 
 /* <a class="secondary"> is used a handful of places as a button-styled
@@ -785,9 +784,9 @@ a.secondary {
   display: inline-block;
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  border: 1px solid #221712;
-  background: #771011;
-  color: #ECE6D3;
+  border: 1px solid #561C24;
+  background: #E8D8C4;
+  color: #111111;
   text-decoration: none;
   font-size: 0.9rem;
   line-height: 1.2;
@@ -795,7 +794,7 @@ a.secondary {
 }
 
 a.secondary:hover {
-  background: #8B3435;
+  background: #6D2932;
 }
 
 /* Lists */
@@ -817,16 +816,16 @@ a.secondary:hover {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .word-list-sort-label select {
   font-size: 0.85rem;
   padding: 0.25rem 0.4rem;
   border-radius: 6px;
-  border: 1px solid #221712;
-  background: #221712;
-  color: #ECE6D3;
+  border: 1px solid #561C24;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .word-list {
@@ -861,35 +860,35 @@ a.secondary:hover {
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #221712;
-  border-left: 4px solid #221712;
+  border: 1px solid #561C24;
+  border-left: 1px solid #561C24;
   border-radius: 8px;
   cursor: pointer;
-  background: #771011;
+  background: #E8D8C4;
   transition: border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .theme-item:hover {
-  border-color: #221712;
+  border-color: #561C24;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
 .theme-item.lang-es {
-  border-left-color: #221712;
+  border-left-color: #561C24;
 }
 
 .theme-item.lang-ja {
-  border-left-color: #221712;
+  border-left-color: #561C24;
 }
 
 .theme-item.lang-fr {
-  border-left-color: #221712;
+  border-left-color: #561C24;
 }
 
 .theme-item.active {
-  border-color: #221712;
-  background: #8B3435;
+  border-color: #561C24;
+  background: #6D2932;
 }
 
 .theme-item-add {
@@ -912,7 +911,7 @@ a.secondary:hover {
 }
 
 #grammar-theme-list .theme-name {
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
   font-size: 1.6rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -954,7 +953,7 @@ a.secondary:hover {
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.25);
-  color: #ECE6D3;
+  color: #E8D8C4;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -984,18 +983,18 @@ a.secondary:hover {
 }
 
 .lang-badge-es {
-  background: #EBDBDB;
-  color: #771011;
+  background: #E8D8C4;
+  color: #561C24;
 }
 
 .lang-badge-ja {
-  background: #EBDBDB;
-  color: #771011;
+  background: #E8D8C4;
+  color: #561C24;
 }
 
 .word-count-badge {
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .folder-badge {
@@ -1003,8 +1002,8 @@ a.secondary:hover {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   white-space: nowrap;
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
   font-weight: 600;
 }
 
@@ -1034,8 +1033,8 @@ a.secondary:hover {
   min-width: 120px;
   padding: 0.3rem;
   gap: 0.2rem;
-  background: #1A110D;
-  border: 1px solid #6F635B;
+  background: #E8D8C4;
+  border: 1px solid #8A5257;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -1048,11 +1047,11 @@ a.secondary:hover {
 }
 
 .theme-edit-menu button:hover {
-  background: #221712;
+  background: #561C24;
 }
 
 .theme-edit-menu button.danger-option {
-  color: #E08B8C;
+  color: #561C24;
 }
 
 /* theme.html's own header edit menu reuses the same popover look, just
@@ -1072,11 +1071,11 @@ a.secondary:hover {
 }
 
 .theme-item-folder {
-  background: #4A2E1A;
+  background: #E8D8C4;
 }
 
 .theme-item-folder:hover {
-  background: #5A3A22;
+  background: #561C24;
 }
 
 /* Sort mode -- cards become draggable, the same way app icons jiggle
@@ -1094,7 +1093,7 @@ a.secondary:hover {
 }
 
 .theme-item.drag-merge-target {
-  outline: 3px solid #ECE6D3;
+  outline: 3px solid #E8D8C4;
   outline-offset: 2px;
 }
 
@@ -1102,13 +1101,13 @@ a.secondary:hover {
    chooser (drag-merge-target alone just means "this is the current
    hover target, still building up the hold"). */
 .theme-item.drag-hold-ready {
-  outline: 3px solid #E8B84B;
+  outline: 3px solid #561C24;
   outline-offset: 2px;
 }
 
 #theme-sort-btn.active,
 #theme-trash-btn.active {
-  background: #8B3435;
+  background: #6D2932;
 }
 
 /* The Merge / Create-folder chooser that appears when a drag is held
@@ -1131,8 +1130,8 @@ a.secondary:hover {
   max-width: 360px;
   width: 100%;
   padding: 1.25rem;
-  background: #1A110D;
-  border: 1px solid #6F635B;
+  background: #E8D8C4;
+  border: 1px solid #8A5257;
   border-radius: 10px;
 }
 
@@ -1152,8 +1151,8 @@ a.secondary:hover {
 .theme-trash-panel {
   margin: 1rem 1.5rem 0;
   padding: 0.9rem 1rem;
-  background: #1A110D;
-  border: 1px solid #6F635B;
+  background: #E8D8C4;
+  border: 1px solid #8A5257;
   border-radius: 8px;
 }
 
@@ -1194,7 +1193,7 @@ a.secondary:hover {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 6px;
   max-width: 100%;
   overflow-wrap: break-word;
@@ -1218,7 +1217,7 @@ a.secondary:hover {
 }
 
 .grammar-note-item {
-  background: #771011;
+  background: #E8D8C4;
   border-radius: 8px;
 }
 
@@ -1232,7 +1231,7 @@ a.secondary:hover {
 .word-example {
   font-size: 0.8rem;
   font-style: italic;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .word-actions {
@@ -1339,7 +1338,7 @@ a.secondary:hover {
 }
 
 .empty-hint {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.9rem;
   font-style: italic;
 }
@@ -1354,7 +1353,7 @@ a.secondary:hover {
 }
 
 .storage-locker-link {
-  color: #ECE6D3;
+  color: #111111;
   text-decoration: none;
   font-weight: 600;
 }
@@ -1381,7 +1380,7 @@ a.secondary:hover {
 .storage-locker-dropzone {
   margin-top: 0.75rem;
   padding: 1.5rem 1rem;
-  border: 2px dashed #8a7a6a;
+  border: 1px dashed #5C4A44;
   border-radius: 10px;
   text-align: center;
   cursor: pointer;
@@ -1390,13 +1389,13 @@ a.secondary:hover {
 
 .storage-locker-dropzone:hover,
 .storage-locker-dropzone:focus-visible {
-  border-color: #ECE6D3;
+  border-color: #E8D8C4;
   outline: none;
 }
 
 .storage-locker-dropzone-active {
-  border-color: #ECE6D3;
-  background-color: rgba(236, 230, 211, 0.08);
+  border-color: #E8D8C4;
+  background-color: rgba(232, 216, 196, 0.08);
 }
 
 .storage-locker-dropzone-text {
@@ -1412,7 +1411,7 @@ a.secondary:hover {
 }
 
 .storage-locker-upload-error {
-  color: #e08b7d;
+  color: #561C24;
   opacity: 1;
 }
 
@@ -1421,9 +1420,9 @@ a.secondary:hover {
 .detection-panel {
   margin-top: 1rem;
   padding: 1rem;
-  border: 1px dashed #221712;
+  border: 1px dashed #561C24;
   border-radius: 8px;
-  background: #5F0D0E;
+  background: #E8D8C4;
 }
 
 .detection-actions {
@@ -1435,7 +1434,7 @@ a.secondary:hover {
 
 .entry-autosave-status {
   font-size: 0.78rem;
-  color: #6f635b;
+  color: #8A5257;
   font-style: italic;
 }
 
@@ -1479,13 +1478,13 @@ a.secondary:hover {
 
 .conjugation-table th,
 .conjugation-table td {
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   padding: 0.4rem 0.6rem;
   text-align: left;
 }
 
 .conjugation-table th {
-  background: #5F0D0E;
+  background: #E8D8C4;
 }
 
 /* Quiz */
@@ -1534,7 +1533,7 @@ a.secondary:hover {
 
 .quiz-answer {
   font-size: 1.2rem;
-  color: #ECE6D3;
+  color: #111111;
   margin: 1rem 0;
 }
 
@@ -1589,7 +1588,7 @@ a.secondary:hover {
   /* Was a muted gray (#6F635B) — nearly invisible against the panel's
      dark red background (#771011). Full-weight cream (matching the
      surrounding passage text) reads far more clearly here. */
-  color: #ECE6D3;
+  color: #E8D8C4;
   font-weight: 600;
 }
 
@@ -1606,8 +1605,8 @@ a.secondary:hover {
 
 @keyframes flash-highlight-fade {
   0% {
-    background: #E4B94F;
-    color: #221712;
+    background: #DCC8AE;
+    color: #111111;
   }
   100% {
     background: transparent;
@@ -1623,55 +1622,55 @@ a.secondary:hover {
 }
 
 .clickable-word:hover {
-  background: #EBDBDB;
-  color: #771011;
+  background: #E8D8C4;
+  color: #561C24;
 }
 
 .clickable-word.selected {
-  background: #DDC3C4;
-  color: #771011;
+  background: #CCB093;
+  color: #561C24;
   font-weight: 600;
 }
 
 .clickable-kanji {
-  border-bottom: 1px dotted #221712;
+  border-bottom: 1px dotted #561C24;
 }
 
 .clickable-kanji:hover {
-  background: #EBDBDB;
-  color: #771011;
+  background: #E8D8C4;
+  color: #561C24;
 }
 
 .clickable-kanji.selected {
-  background: #DDC3C4;
-  color: #771011;
+  background: #CCB093;
+  color: #561C24;
   font-weight: 600;
 }
 
 .kanji-furigana {
   font-size: 0.85rem;
-  color: #6F635B;
+  color: #8A5257;
 }
 
 .kanji-char-meaning {
   font-size: 0.85rem;
   font-style: italic;
-  color: #6F635B;
+  color: #8A5257;
 }
 
 .deck-notice {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #771011;
-  background: #EBDBDB;
+  color: #561C24;
+  background: #E8D8C4;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
 }
 
 #kanji-panel .deck-notice {
-  color: #C0BFB2;
-  background: rgba(255, 255, 255, 0.12);
+  color: #CCB093;
+  background: rgba(232, 216, 196, 0.12);
 }
 
 .link-button {
@@ -1703,8 +1702,8 @@ a.secondary:hover {
   gap: 0.75rem;
   flex-wrap: wrap;
   padding: 0.85rem 1.25rem;
-  background: #221712;
-  color: #ECE6D3;
+  background: #E8D8C4;
+  color: #111111;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }
 
@@ -1718,7 +1717,7 @@ a.secondary:hover {
 
 .lookup-grammar {
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
   font-style: italic;
 }
 
@@ -1732,9 +1731,9 @@ a.secondary:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 1.25rem;
-  border: 2px dashed #221712;
+  border: 1px dashed #561C24;
   border-radius: 8px;
-  background: #5F0D0E;
+  background: #561C24;
   text-align: center;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -1744,8 +1743,8 @@ a.secondary:hover {
 }
 
 .image-dropzone.dragover {
-  border-color: #221712;
-  background: #8B3435;
+  border-color: #561C24;
+  background: #6D2932;
 }
 
 /* Grammar */
@@ -1771,12 +1770,12 @@ a.secondary:hover {
   font-size: 0.72rem;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .grammar-note-detail {
-  border-top: 1px solid #221712;
+  border-top: 1px solid #561C24;
   padding-top: 0.6rem;
   margin-top: 0.2rem;
   display: flex;
@@ -1787,7 +1786,7 @@ a.secondary:hover {
 .grammar-pattern {
   font-family: monospace;
   font-size: 0.9rem;
-  background: #5F0D0E;
+  background: #E8D8C4;
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   white-space: pre-wrap;
@@ -1806,7 +1805,7 @@ a.secondary:hover {
 details.hint summary,
 #note-hint-details summary {
   cursor: pointer;
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.9rem;
 }
 
@@ -1821,13 +1820,13 @@ details.hint summary,
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.85rem 1.25rem;
-  background: #221712;
-  color: #ECE6D3;
+  background: #E8D8C4;
+  color: #111111;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .grammar-panel summary {
-  color: #C0BFB2;
+  color: #5C4A44;
   cursor: pointer;
   font-size: 0.85rem;
 }
@@ -1861,7 +1860,7 @@ details.hint summary,
 
 .examples-list li {
   padding: 0.4rem 0.6rem;
-  background: #5F0D0E;
+  background: #E8D8C4;
   border-radius: 6px;
 }
 
@@ -1871,7 +1870,7 @@ details.hint summary,
 
 .example-translation {
   font-size: 0.78rem;
-  color: #C0BFB2;
+  color: #5C4A44;
   font-style: italic;
   margin-top: 0.15rem;
 }
@@ -1879,7 +1878,7 @@ details.hint summary,
 .example-furigana {
   display: none;
   font-size: 0.8rem;
-  color: #ECE6D3;
+  color: #111111;
   margin-top: 0.1rem;
 }
 
@@ -1889,7 +1888,7 @@ details.hint summary,
 
 .word-infinitive {
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .word-ai-examples {
@@ -1913,14 +1912,14 @@ details.hint summary,
 }
 
 .note-mode-toggle a {
-  color: #ECE6D3;
+  color: #111111;
   text-decoration: underline;
 }
 
 .card-block {
   margin: 1rem 0;
   padding-top: 0.75rem;
-  border-top: 1px solid #221712;
+  border-top: 1px solid #561C24;
 }
 
 .card-block-heading {
@@ -1941,7 +1940,7 @@ details.hint summary,
   gap: 0.5rem;
   align-items: flex-start;
   padding: 0.6rem;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 6px;
 }
 
@@ -1968,11 +1967,11 @@ details.hint summary,
 }
 
 .card-example-status-ok {
-  color: #8FBF9F;
+  color: #561C24;
 }
 
 .card-example-status-issue {
-  color: #E0A96D;
+  color: #6D2932;
 }
 
 .card-example-remove {
@@ -1984,7 +1983,7 @@ details.hint summary,
 .card-variant-block {
   margin: 0.6rem 0 0.6rem 1rem;
   padding: 0.6rem;
-  border-left: 3px solid #221712;
+  border-left: 1px solid #561C24;
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.15);
 }
@@ -2013,7 +2012,7 @@ details.hint summary,
 }
 
 .card-classify-status a {
-  color: #ECE6D3;
+  color: #111111;
   font-size: 0.8rem;
   display: inline-block;
   margin-top: 0.3rem;
@@ -2026,11 +2025,11 @@ details.hint summary,
 }
 
 .card-classify-status.card-classify-ok {
-  border-left: 3px solid #7B4D35;
+  border-left: 1px solid #561C24;
 }
 
 .card-classify-status.card-classify-issue {
-  border-left: 3px solid #E0A96D;
+  border-left: 1px solid #E0A96D;
 }
 
 /* Structure-card note display (grammar-theme.html folder view) —
@@ -2038,19 +2037,19 @@ details.hint summary,
    deterministic hash so the same pattern always gets the same color. */
 
 .grammar-structure-card {
-  border-left: 4px solid var(--card-color, #221712);
+  border-left: 1px solid var(--card-color, #561C24);
 }
 
 .grammar-card-header {
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
   font-size: 1.15rem;
   font-weight: 600;
-  color: #000;
+  color: #111111;
 }
 
 .grammar-card-explanation {
   font-size: 0.92rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .grammar-card-examples {
@@ -2062,7 +2061,7 @@ details.hint summary,
 .grammar-card-example {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--card-color, #5F0D0E) 22%, #221712);
+  background: color-mix(in srgb, var(--card-color, #561C24) 22%, #561C24);
 }
 
 .grammar-card-example-target {
@@ -2073,14 +2072,14 @@ details.hint summary,
 
 .grammar-card-example-translation {
   font-size: 0.82rem;
-  color: #C0BFB2;
+  color: #5C4A44;
   margin: 0.25rem 0 0;
 }
 
 .grammar-card-variant {
   margin-left: 1rem;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid color-mix(in srgb, var(--card-color, #221712) 60%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--card-color, #561C24) 60%, transparent);
   background: rgba(0, 0, 0, 0.12);
   border-radius: 4px;
 }
@@ -2088,7 +2087,7 @@ details.hint summary,
 .grammar-card-variant-label {
   font-size: 0.85rem;
   font-style: italic;
-  color: #C0BFB2;
+  color: #5C4A44;
   margin: 0 0 0.4rem;
 }
 
@@ -2097,14 +2096,14 @@ details.hint summary,
   font-size: 0.78rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card-color, #7B4D35) 35%, #221712);
-  color: #ECE6D3;
+  background: color-mix(in srgb, var(--card-color, #561C24) 35%, #561C24);
+  color: #E8D8C4;
   margin: 0 0 0.5rem;
 }
 
 .grammar-card-label-badge.grammar-card-label-none {
   background: rgba(0, 0, 0, 0.2);
-  color: #C0BFB2;
+  color: #CCB093;
 }
 
 .card-practice-panel {
@@ -2119,7 +2118,7 @@ details.hint summary,
 
 .card-practice-score {
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .card-practice-prompt {
@@ -2140,7 +2139,7 @@ details.hint summary,
 
 .card-practice-answer {
   font-family: monospace;
-  background: color-mix(in srgb, var(--card-color, #5F0D0E) 22%, #221712);
+  background: color-mix(in srgb, var(--card-color, #561C24) 22%, #561C24);
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   margin: 0;
@@ -2160,7 +2159,7 @@ details.hint summary,
    picker and a "wrong answer" variant of .card-practice-answer. */
 .card-practice-direction-row {
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .card-practice-direction-row select {
@@ -2168,13 +2167,13 @@ details.hint summary,
 }
 
 .card-practice-answer.card-practice-wrong {
-  background: color-mix(in srgb, #8a2e2e 30%, #221712);
+  background: color-mix(in srgb, #6D2932 30%, #561C24);
 }
 
 /* grammar-conjugation-note.html — Explanation/Examples/Test me as three
    independent native <details>, inside the page's single red .panel. */
 .conj-note-section {
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 8px;
   padding: 0.75rem 1rem;
   margin-bottom: 0.75rem;
@@ -2187,10 +2186,10 @@ details.hint summary,
 
 .conj-note-section > summary {
   cursor: pointer;
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
   font-weight: 600;
   font-size: 1.05rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .conj-note-section[open] > summary {
@@ -2199,7 +2198,7 @@ details.hint summary,
 
 .conj-note-explanation {
   margin: 0;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .header-right-btn {
@@ -2236,7 +2235,7 @@ details.hint summary,
 
 .side-notes-heading {
   font-size: 0.9rem;
-  color: #6F635B;
+  color: #8A5257;
   margin: 1.25rem 0 0.5rem;
 }
 
@@ -2249,7 +2248,7 @@ details.hint summary,
 
 .split-divider:hover,
 .split-divider.dragging {
-  background: #6F635B;
+  background: #8A5257;
 }
 
 #reading-main.main-wide {
@@ -2259,27 +2258,27 @@ details.hint summary,
 /* Language hubs */
 
 .bubble.lang-es {
-  border-left: 4px solid #221712;
+  border-left: 1px solid #561C24;
 }
 
 .bubble.lang-ja {
-  border-left: 4px solid #221712;
+  border-left: 1px solid #561C24;
 }
 
 .bubble.lang-fr {
-  border-left: 4px solid #221712;
+  border-left: 1px solid #561C24;
 }
 
 .bubble.lang-es:hover {
-  border-color: #221712;
+  border-color: #561C24;
 }
 
 .bubble.lang-ja:hover {
-  border-color: #221712;
+  border-color: #561C24;
 }
 
 .bubble.lang-fr:hover {
-  border-color: #221712;
+  border-color: #561C24;
 }
 
 /* Speaking */
@@ -2288,15 +2287,15 @@ a.link-button {
   display: inline-block;
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  background: #221712;
-  color: #ECE6D3;
+  background: #561C24;
+  color: #E8D8C4;
   text-decoration: none;
   font-size: 0.9rem;
   margin-bottom: 1rem;
 }
 
 a.link-button:hover {
-  background: #1D140F;
+  background: #3D1219;
 }
 
 .recorder-controls {
@@ -2311,14 +2310,14 @@ a.link-button:hover {
 }
 
 #record-btn.recording {
-  background: #771011;
-  border-color: #771011;
+  background: #561C24;
+  border-color: #561C24;
 }
 
 .record-timer {
   font-variant-numeric: tabular-nums;
   font-size: 1.1rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 #playback-audio {
@@ -2332,11 +2331,11 @@ a.link-button:hover {
 }
 
 .entry-tab-content {
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 0 0 8px 8px;
   padding: 1rem;
   min-height: 120px;
-  background: #5F0D0E;
+  background: #E8D8C4;
 }
 
 .entry-tab-content h3 {
@@ -2390,7 +2389,7 @@ a.link-button:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 6px;
   flex-wrap: wrap;
 }
@@ -2407,8 +2406,8 @@ a.link-button:hover {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   white-space: nowrap;
-  background: #8B3435;
-  color: #ECE6D3;
+  background: #6D2932;
+  color: #E8D8C4;
 }
 
 .bulk-import-save-row {
@@ -2450,7 +2449,7 @@ main.writing-entry-layout {
 .helper-section {
   padding-top: 1rem;
   margin-top: 1rem;
-  border-top: 1px solid rgba(111, 99, 91, 0.35);
+  border-top: 1px solid rgba(204, 176, 147, 0.35);
 }
 
 .helper-section:first-of-type {
@@ -2494,8 +2493,8 @@ main.writing-entry-layout {
    NOT the surrounding panel's dark red, so a saturated red highlight
    on corrected words stays legible (red-on-red would not). */
 .writing-view-text-box {
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
   padding: 1rem;
   border-radius: 8px;
   white-space: pre-wrap;
@@ -2504,7 +2503,7 @@ main.writing-entry-layout {
 }
 
 .corrected-word {
-  color: #B3261E;
+  color: #561C24;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline dotted;
@@ -2512,7 +2511,7 @@ main.writing-entry-layout {
 }
 
 .corrected-word:hover {
-  color: #8A1D17;
+  color: #561C24;
 }
 
 /* Momentary highlight when a red word's click scrolls the Helper
@@ -2524,7 +2523,7 @@ main.writing-entry-layout {
 
 @keyframes helper-word-flash-fade {
   0% {
-    background: #F5D9B0;
+    background: #DCC8AE;
     border-radius: 6px;
   }
   100% {
@@ -2538,7 +2537,7 @@ main.writing-entry-layout {
    the familiar red-vs-blue spelling/grammar convention). */
 
 .grammar-corrected-word {
-  color: #48252F;
+  color: #6D2932;
   font-weight: 600;
 }
 
@@ -2567,7 +2566,7 @@ main.writing-entry-layout {
 }
 
 .grammar-sentence-check-item {
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 8px;
   padding: 0.75rem;
   display: flex;
@@ -2581,15 +2580,15 @@ main.writing-entry-layout {
 }
 
 .mistake-original {
-  color: #565538;
+  color: #561C24;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
 }
 
 .mistake-corrected {
-  background: #FFE066;
-  color: #221712;
+  background: #DCC8AE;
+  color: #111111;
   font-weight: 600;
   border-radius: 3px;
   padding: 0 0.15rem;
@@ -2610,7 +2609,7 @@ main.writing-entry-layout {
 }
 
 .grammar-sentence-correct .grammar-sentence-corrected {
-  color: #3E7A3E;
+  color: #111111;
   font-weight: 600;
 }
 
@@ -2620,7 +2619,7 @@ main.writing-entry-layout {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .grammar-sentence-original {
@@ -2643,7 +2642,7 @@ main.writing-entry-layout {
 
 .grammar-sentence-note-summary-btn {
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #CCB093;
   background: none;
   border: none;
   padding: 0;
@@ -2663,7 +2662,7 @@ main.writing-entry-layout {
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.5rem 0.65rem;
-  border-left: 2px solid #565538;
+  border-left: 1px solid #561C24;
   max-width: 100%;
 }
 
@@ -2676,7 +2675,7 @@ main.writing-entry-layout {
 .grammar-sentence-note-detail-explain {
   margin: 0;
   font-size: 0.85rem;
-  color: #C0BFB2;
+  color: #5C4A44;
   overflow-wrap: break-word;
 }
 
@@ -2693,7 +2692,7 @@ main.writing-entry-layout {
   font-size: 0.9rem;
   font-family: inherit;
   border-radius: 6px;
-  border: 1px solid rgba(34, 23, 18, 0.3);
+  border: 1px solid rgba(86, 28, 36, 0.3);
 }
 
 .add-mistake-flag-label {
@@ -2743,12 +2742,12 @@ main.writing-entry-layout {
 }
 
 .helper-word-furigana {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.76rem;
 }
 
 .helper-word-pending {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.76rem;
   font-style: italic;
 }
@@ -2769,7 +2768,7 @@ main.writing-entry-layout {
   flex-wrap: wrap;
   gap: 0.4rem;
   padding-top: 0.4rem;
-  border-top: 1px solid rgba(192, 191, 178, 0.15);
+  border-top: 1px solid rgba(204, 176, 147, 0.15);
 }
 
 .helper-word-actions button {
@@ -2777,7 +2776,7 @@ main.writing-entry-layout {
 }
 
 .helper-word-added {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.85rem;
   white-space: nowrap;
   align-self: center;
@@ -2795,7 +2794,7 @@ main.writing-entry-layout {
 }
 
 .helper-word-note-text {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.85rem;
   line-height: 1.4;
   white-space: pre-wrap;
@@ -2828,7 +2827,7 @@ main.writing-entry-layout {
 .edit-reference-block summary {
   cursor: pointer;
   font-size: 0.9rem;
-  color: #C0BFB2;
+  color: #5C4A44;
   margin-bottom: 0.4rem;
 }
 
@@ -2863,7 +2862,7 @@ main.writing-entry-layout {
 }
 
 .grammar-note-explanation {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-size: 0.85rem;
   line-height: 1.35;
 }
@@ -2888,7 +2887,7 @@ main.writing-entry-layout {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 /* A Grammar folder's "Practice this grammar point" CTA + inline
@@ -2904,9 +2903,9 @@ main.writing-entry-layout {
   gap: 1rem;
   padding: 0.85rem 1rem;
   margin: 1rem 0;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 8px;
-  background: #771011;
+  background: #561C24;
 }
 
 .grammar-practice-cta-title {
@@ -2917,9 +2916,9 @@ main.writing-entry-layout {
 .grammar-practice-panel {
   margin: 1rem 0;
   padding: 1rem;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 8px;
-  background: #771011;
+  background: #561C24;
 }
 
 .grammar-practice-header {
@@ -2930,8 +2929,8 @@ main.writing-entry-layout {
 }
 
 .grammar-practice-card {
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
   padding: 1rem;
   border-radius: 8px;
 }
@@ -2939,7 +2938,7 @@ main.writing-entry-layout {
 .grammar-practice-prompt-label {
   margin: 0 0 0.3rem;
   font-size: 0.8rem;
-  color: #6b6459;
+  color: #5C4A44;
 }
 
 .grammar-practice-given {
@@ -2950,7 +2949,7 @@ main.writing-entry-layout {
 
 .grammar-practice-given-furigana {
   margin: 0.15rem 0 0.4rem;
-  color: #6b6459;
+  color: #5C4A44;
 }
 
 .grammar-practice-answer-label {
@@ -2977,13 +2976,13 @@ main.writing-entry-layout {
 }
 
 .grammar-practice-correct {
-  background: #DCEBD8;
+  background: #DCC8AE;
   color: #2E5A32;
 }
 
 .grammar-practice-incorrect {
-  background: #F1D9D8;
-  color: #8B3435;
+  background: #E8D8C4;
+  color: #6D2932;
 }
 
 /* ===================================================================
@@ -2993,97 +2992,21 @@ main.writing-entry-layout {
    as a cover, not another content page.
    =================================================================== */
 
-.welcome-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #221712;
-  color: #ECE6D3;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-}
 
-.welcome-main {
-  position: relative;
-  min-height: 100vh;
-  box-sizing: border-box;
-  padding: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
-.welcome-spine {
-  position: absolute;
-  left: 2.5rem;
-  top: 3rem;
-  bottom: 3rem;
-  display: flex;
-  align-items: flex-end;
-  padding-bottom: 0.5rem;
-  border-left: 1px solid rgba(236, 230, 211, 0.35);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  padding-left: 0.85rem;
-  color: rgba(236, 230, 211, 0.55);
-}
 
-.welcome-content {
-  max-width: 560px;
-  text-align: center;
-}
 
-.welcome-title {
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: 3.25rem;
-  margin: 0 0 1.75rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
 
-.welcome-quote {
-  margin: 0;
-  font-size: 1.1rem;
-  font-style: italic;
-  line-height: 1.55;
-  color: rgba(236, 230, 211, 0.85);
-}
 
-.welcome-quote-author {
-  display: block;
-  margin-top: 0.6rem;
-  font-style: normal;
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  color: rgba(236, 230, 211, 0.55);
-}
 
-.welcome-about-link {
-  position: absolute;
-  right: 1.25rem;
-  top: 1.5rem;
-  display: inline-block;
-  padding: 0.55rem 1.3rem;
-  border: 1px solid rgba(236, 230, 211, 0.6);
-  border-radius: 999px;
-  color: #ECE6D3;
-  text-decoration: none;
-  font-size: 0.85rem;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
 
-.welcome-about-link:hover {
-  background: #ECE6D3;
-  color: #221712;
-  border-color: #ECE6D3;
-}
 
 .about-body {
   margin: 0;
   min-height: 100vh;
-  background: #771011;
-  color: #ECE6D3;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #561C24;
+  color: #E8D8C4;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
 }
 
 .about-main {
@@ -3099,33 +3022,33 @@ main.writing-entry-layout {
   display: inline-block;
   margin-bottom: 2.5rem;
   padding: 0.55rem 1.3rem;
-  border: 1px solid rgba(236, 230, 211, 0.6);
+  border: 1px solid rgba(232, 216, 196, 0.6);
   border-radius: 999px;
-  color: #ECE6D3;
+  color: #E8D8C4;
   text-decoration: none;
   font-size: 0.85rem;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .about-back-link:hover {
-  background: #ECE6D3;
-  color: #771011;
-  border-color: #ECE6D3;
+  background: #E8D8C4;
+  color: #561C24;
+  border-color: #E8D8C4;
 }
 
 .about-heading {
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
   font-size: 2.2rem;
   font-weight: 600;
   margin: 0 0 1.75rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .about-paragraph {
   font-size: 1.05rem;
   line-height: 1.7;
   margin: 0 0 1.4rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 @media (max-width: 640px) {
@@ -3142,69 +3065,17 @@ main.writing-entry-layout {
   }
 }
 
-.welcome-start-link {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 3rem;
-  display: inline-block;
-  padding: 0.7rem 1.6rem;
-  border: 1px solid rgba(236, 230, 211, 0.6);
-  border-radius: 999px;
-  color: #ECE6D3;
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
 
-.welcome-start-link:hover {
-  background: #ECE6D3;
-  color: #221712;
-  border-color: #ECE6D3;
-}
 
 /* A small dictionary-style credit at the bottom — the two words the
    app's name is drawn from, given the same treatment a real dictionary
    entry gets: the word, its part of speech, a short definition. */
-.welcome-definitions {
-  position: absolute;
-  left: 50%;
-  bottom: 2rem;
-  transform: translateX(-50%);
-  text-align: center;
-}
 
-.welcome-definitions p {
-  margin: 0.2rem 0;
-  font-size: 0.78rem;
-  color: rgba(236, 230, 211, 0.55);
-}
 
-.welcome-def-word {
-  font-style: italic;
-  color: rgba(236, 230, 211, 0.85);
-}
 
-.welcome-def-pos {
-  font-size: 0.7rem;
-}
 
-.welcome-def-lang {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.68rem;
-}
 
 @media (max-width: 640px) {
-  .welcome-spine {
-    display: none;
-  }
-  .welcome-title {
-    font-size: 2.4rem;
-  }
-  .welcome-start-link {
-    right: 1.5rem;
-    bottom: 1.5rem;
-  }
 }
 
 /* ===================================================================
@@ -3217,9 +3088,9 @@ main.writing-entry-layout {
 .picker-body {
   margin: 0;
   min-height: 100vh;
-  background: #ECE6D3;
-  color: #221712;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  background: #E8D8C4;
+  color: #111111;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
 }
 
 .picker-main {
@@ -3234,7 +3105,7 @@ main.writing-entry-layout {
 
 .picker-greeting {
   margin: 0 0 0.4rem;
-  color: #6f635b;
+  color: #8A5257;
   font-size: 0.95rem;
 }
 
@@ -3256,29 +3127,29 @@ main.writing-entry-layout {
   align-items: center;
   justify-content: center;
   padding: 2rem 1.5rem;
-  border: 2px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 16px;
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
   text-decoration: none;
   transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
 }
 
 .picker-option:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(34, 23, 18, 0.18);
+  box-shadow: 0 10px 22px rgba(86, 28, 36, 0.18);
 }
 
 .picker-option.lang-ja:hover {
-  background: #E4E7D6;
+  background: #DCC8AE;
 }
 
 .picker-option.lang-es:hover {
-  background: #F1DEDE;
+  background: #E8D8C4;
 }
 
 .picker-option.lang-fr:hover {
-  background: #DCE4EC;
+  background: #DCC8AE;
 }
 
 .picker-option-title {
@@ -3309,7 +3180,7 @@ main.writing-entry-layout {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #771011;
+  color: #561C24;
   cursor: pointer;
 }
 
@@ -3319,7 +3190,7 @@ main.writing-entry-layout {
 }
 
 .topbar-todo:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(232, 216, 196, 0.08);
 }
 
 .hub-todo-toggle-count {
@@ -3330,8 +3201,8 @@ main.writing-entry-layout {
   height: 16px;
   padding: 0 3px;
   border-radius: 999px;
-  background: #771011;
-  color: #ECE6D3;
+  background: #561C24;
+  color: #E8D8C4;
   font-size: 0.66rem;
   font-weight: 700;
   display: flex;
@@ -3352,9 +3223,9 @@ main.writing-entry-layout {
   overflow-y: auto;
   padding: 1rem;
   border-radius: 10px;
-  background: #ECE6D3;
-  color: #221712;
-  border: 1px solid #221712;
+  background: #E8D8C4;
+  color: #111111;
+  border: 1px solid #561C24;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -3381,7 +3252,7 @@ main.writing-entry-layout {
 .hub-todo-close {
   background: transparent;
   border: none;
-  color: #221712;
+  color: #111111;
   font-size: 1.2rem;
   line-height: 1;
   padding: 0.1rem 0.4rem;
@@ -3409,9 +3280,9 @@ main.writing-entry-layout {
   font-family: inherit;
   font-size: 0.82rem;
   border-radius: 6px;
-  border: 1px solid rgba(34, 23, 18, 0.3);
-  background: #fff;
-  color: #221712;
+  border: 1px solid rgba(86, 28, 36, 0.3);
+  background: #E8D8C4;
+  color: #111111;
 }
 
 .hub-todo-groups {
@@ -3431,7 +3302,7 @@ main.writing-entry-layout {
   padding: 0.3rem 0.15rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #452F29;
+  color: #111111;
 }
 
 .hub-todo-group-summary::-webkit-details-marker {
@@ -3442,7 +3313,7 @@ main.writing-entry-layout {
   content: "▸";
   margin-right: 0.4rem;
   font-size: 0.7rem;
-  color: #6f635b;
+  color: #8A5257;
 }
 
 details[open] > .hub-todo-group-summary::before {
@@ -3456,7 +3327,7 @@ details[open] > .hub-todo-group-summary::before {
 .hub-todo-folder-delete-btn {
   background: transparent;
   border: none;
-  color: #6f635b;
+  color: #8A5257;
   font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
@@ -3464,7 +3335,7 @@ details[open] > .hub-todo-group-summary::before {
 }
 
 .hub-todo-folder-delete-btn:hover {
-  color: #221712;
+  color: #111111;
 }
 
 .hub-todo-columns-label {
@@ -3474,7 +3345,7 @@ details[open] > .hub-todo-group-summary::before {
   font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  color: #6f635b;
+  color: #8A5257;
   padding: 0 0.15rem 0.35rem;
 }
 
@@ -3502,16 +3373,16 @@ details[open] > .hub-todo-group-summary::before {
   align-items: center;
   gap: 0.25rem;
   padding: 0.35rem 0.15rem;
-  border-bottom: 1px solid rgba(34, 23, 18, 0.15);
+  border-bottom: 1px solid rgba(86, 28, 36, 0.15);
 }
 
 .hub-todo-row-folder-select {
   font-size: 0.64rem;
   padding: 0.15rem 0.15rem;
   border-radius: 5px;
-  border: 1px solid rgba(34, 23, 18, 0.25);
-  background: #fff;
-  color: #221712;
+  border: 1px solid rgba(86, 28, 36, 0.25);
+  background: #E8D8C4;
+  color: #111111;
   max-width: 60px;
 }
 
@@ -3529,7 +3400,7 @@ details[open] > .hub-todo-group-summary::before {
 
 .hub-todo-row-completed .hub-todo-row-title {
   text-decoration: line-through;
-  color: #6f635b;
+  color: #8A5257;
 }
 
 .hub-todo-checkbox-label {
@@ -3547,7 +3418,7 @@ details[open] > .hub-todo-group-summary::before {
 .hub-todo-delete-btn {
   background: transparent;
   border: none;
-  color: #6f635b;
+  color: #8A5257;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -3556,7 +3427,7 @@ details[open] > .hub-todo-group-summary::before {
 }
 
 .hub-todo-delete-btn:hover {
-  color: #221712;
+  color: #111111;
 }
 
 .hub-todo-show-completed {
@@ -3564,7 +3435,7 @@ details[open] > .hub-todo-group-summary::before {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.82rem;
-  color: #6f635b;
+  color: #8A5257;
 }
 
 @media (max-width: 640px) {
@@ -3584,7 +3455,7 @@ details[open] > .hub-todo-group-summary::before {
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(236, 230, 211, 0.2);
+  border-bottom: 1px solid rgba(232, 216, 196, 0.2);
 }
 
 .helper-hub-reminder-label {
@@ -3633,14 +3504,14 @@ details[open] > .hub-todo-group-summary::before {
   justify-content: space-between;
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
-  background: rgba(236, 230, 211, 0.08);
+  background: rgba(232, 216, 196, 0.08);
   font-size: 0.9rem;
 }
 
 .helper-hub-reminder-delete-btn {
   background: transparent;
   border: none;
-  color: rgba(236, 230, 211, 0.65);
+  color: rgba(232, 216, 196, 0.65);
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -3648,7 +3519,7 @@ details[open] > .hub-todo-group-summary::before {
 }
 
 .helper-hub-reminder-delete-btn:hover {
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .helper-hub-notes-group {
@@ -3663,7 +3534,7 @@ details[open] > .hub-todo-group-summary::before {
   flex-direction: column;
   gap: 0.35rem;
   font-size: 0.85rem;
-  color: rgba(236, 230, 211, 0.85);
+  color: rgba(232, 216, 196, 0.85);
 }
 
 .helper-hub-note-label textarea {
@@ -3715,16 +3586,16 @@ details[open] > .hub-todo-group-summary::before {
 }
 
 .tenses-mood-section {
-  background: #771011;
-  border: 1px solid #221712;
+  background: #561C24;
+  border: 1px solid #561C24;
   border-radius: 10px;
   padding: 1rem 1.1rem;
 }
 
 .tenses-mood-heading {
   margin: 0 0 0.7rem;
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  color: #ECE6D3;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
+  color: #E8D8C4;
 }
 
 .tenses-mood-imperative .tenses-mood-heading {
@@ -3747,7 +3618,7 @@ details[open] > .hub-todo-group-summary::before {
   width: 84px;
   flex-shrink: 0;
   font-size: 0.78rem;
-  color: #C0BFB2;
+  color: #CCB093;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -3767,9 +3638,9 @@ details[open] > .hub-todo-group-summary::before {
   min-width: 96px;
   padding: 0.45rem 0.65rem;
   border-radius: 7px;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   background: rgba(0, 0, 0, 0.2);
-  color: #ECE6D3;
+  color: #E8D8C4;
   cursor: pointer;
   font-size: 0.78rem;
   text-align: left;
@@ -3787,7 +3658,7 @@ details[open] > .hub-todo-group-summary::before {
 
 .tenses-tile-preview {
   font-family: monospace;
-  color: #C0BFB2;
+  color: #CCB093;
 }
 
 /* Enlarged single-tense table, brought to front over everything else. */
@@ -3819,7 +3690,7 @@ details[open] > .hub-todo-group-summary::before {
 
 .tenses-overlay-head h2 {
   margin: 0;
-  font-family: "Fahkwang", "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
 }
 
 .tenses-overlay-table {
@@ -3831,12 +3702,12 @@ details[open] > .hub-todo-group-summary::before {
 .tenses-overlay-table td {
   text-align: left;
   padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(232, 216, 196, 0.12);
   font-size: 0.95rem;
 }
 
 .tenses-overlay-table th {
-  color: #C0BFB2;
+  color: #5C4A44;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -3863,7 +3734,7 @@ details[open] > .hub-todo-group-summary::before {
   margin: 0 0 0.3rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .tenses-test-checkbox {
@@ -3893,13 +3764,13 @@ details[open] > .hub-todo-group-summary::before {
   text-align: center;
   margin: 0.6rem 0;
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .tenses-test-section {
   margin: 0.9rem 0;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(232, 216, 196, 0.12);
 }
 
 .tenses-test-section-head {
@@ -3910,7 +3781,7 @@ details[open] > .hub-todo-group-summary::before {
   margin-bottom: 0.4rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: #ECE6D3;
+  color: #111111;
 }
 
 .tenses-test-section-head div {
@@ -3981,7 +3852,7 @@ button.secondary.tiny {
   margin: 0;
   font-family: monospace;
   font-size: 0.9rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 /* Sentence test's "loading your whole test" screen (batch generation —
@@ -4000,8 +3871,8 @@ button.secondary.tiny {
   width: 38px;
   height: 38px;
   margin: 1.5rem auto 1rem;
-  border: 4px solid rgba(255, 255, 255, 0.15);
-  border-top-color: #ECE6D3;
+  border: 1px solid rgba(232, 216, 196, 0.15);
+  border-top-color: #E8D8C4;
   border-radius: 50%;
   animation: tenses-test-spin 0.9s linear infinite;
 }
@@ -4033,7 +3904,7 @@ button.secondary.tiny {
 
 .tenses-test-question-card {
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(232, 216, 196, 0.15);
 }
 
 .tenses-test-question-card:first-child {
@@ -4046,7 +3917,7 @@ button.secondary.tiny {
   font-weight: 700;
   font-size: 0.78rem;
   letter-spacing: 0.02em;
-  color: #C0BFB2;
+  color: #5C4A44;
   text-transform: uppercase;
 }
 
@@ -4068,18 +3939,18 @@ button.secondary.tiny {
 
 .tenses-test-mark-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #ECE6D3;
+  border: 1px solid rgba(232, 216, 196, 0.3);
+  color: #E8D8C4;
 }
 
 .tenses-test-mark-btn.tenses-test-mark-correct.selected {
-  background: color-mix(in srgb, #3f7a4a 55%, #221712);
-  border-color: #3f7a4a;
+  background: color-mix(in srgb, #561C24 55%, #561C24);
+  border-color: #561C24;
 }
 
 .tenses-test-mark-btn.tenses-test-mark-wrong.selected {
-  background: color-mix(in srgb, #8a2e2e 55%, #221712);
-  border-color: #8a2e2e;
+  background: color-mix(in srgb, #6D2932 55%, #561C24);
+  border-color: #6D2932;
 }
 
 .tenses-test-note-wrap {
@@ -4108,16 +3979,16 @@ button.secondary.tiny {
 
 .mistake-clickable-word.mistake-word-flagged {
   background: #2A4D6E;
-  color: #ECE6D3;
+  color: #E8D8C4;
 }
 
 .mistake-clickable-word.mistake-word-flagged:hover {
   background: #35618A;
-  color: #ECE6D3;
+  color: #E8D8C4;
 }
 
 .mistake-clickable-word.mistake-word-saved {
-  box-shadow: inset 0 0 0 2px #4F9A5A;
+  box-shadow: inset 0 0 0 2px #561C24;
 }
 
 .mistake-panel-note {
@@ -4150,11 +4021,11 @@ button.secondary.tiny {
 }
 
 .tenses-test-saved-mark-correct {
-  color: #4F9A5A;
+  color: #561C24;
 }
 
 .tenses-test-saved-mark-wrong {
-  color: #D9534F;
+  color: #561C24;
 }
 
 /* Mistake panel's "Conjugation error" mini-form — a pure right-tense-
@@ -4171,7 +4042,7 @@ button.secondary.tiny {
   gap: 0.6rem;
   padding-top: 0.6rem;
   margin-top: 0.2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(232, 216, 196, 0.15);
 }
 
 .mistake-panel-conjugation-label {
@@ -4185,7 +4056,7 @@ button.secondary.tiny {
   flex-direction: column;
   gap: 0.15rem;
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .mistake-panel-conjugation-field input {
@@ -4219,8 +4090,8 @@ button.secondary.tiny {
   z-index: 41;
   width: 260px;
   max-width: calc(100vw - 2rem);
-  background: #221712;
-  color: #ECE6D3;
+  background: #E8D8C4;
+  color: #111111;
   border-radius: 8px 0 0 8px;
   padding: 1rem;
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.25);
@@ -4275,7 +4146,7 @@ button.secondary.tiny {
 }
 
 .auth-title {
-  font-family: "Fahkwang", sans-serif;
+  font-family: "Cormorant Garamond", serif;
   margin: 0 0 0.25rem;
 }
 
@@ -4302,7 +4173,7 @@ button.secondary.tiny {
   font-size: 1rem;
   font-family: inherit;
   border-radius: 6px;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
 }
 
 .auth-show-password {
@@ -4311,7 +4182,7 @@ button.secondary.tiny {
   gap: 0.4rem !important;
   margin-top: 0.35rem;
   font-size: 0.8rem;
-  color: #C0BFB2;
+  color: #5C4A44;
 }
 
 .auth-show-password input {
@@ -4319,13 +4190,13 @@ button.secondary.tiny {
 }
 
 .auth-error {
-  color: #FFD8D8;
+  color: #561C24;
   font-size: 0.85rem;
   margin: 0;
 }
 
 .auth-success {
-  color: #D8F5D8;
+  color: #561C24;
   font-size: 0.85rem;
   margin: 0;
 }
@@ -4354,7 +4225,7 @@ button.secondary.tiny {
    language options above it. */
 .topbar-menu-divider {
   height: 1px;
-  background: rgba(236, 230, 211, 0.25);
+  background: rgba(232, 216, 196, 0.25);
   margin: 0.4rem 0;
   border: none;
 }
@@ -4388,8 +4259,8 @@ button.secondary.tiny {
   display: inline-block;
   width: 34px;
   height: 18px;
-  background: rgba(236, 230, 211, 0.25);
-  border: 1px solid rgba(236, 230, 211, 0.6);
+  background: rgba(232, 216, 196, 0.25);
+  border: 1px solid rgba(232, 216, 196, 0.6);
   border-radius: 999px;
   transition: background 0.15s ease;
 }
@@ -4401,14 +4272,14 @@ button.secondary.tiny {
   left: 1px;
   width: 14px;
   height: 14px;
-  background: #ECE6D3;
+  background: #E8D8C4;
   border-radius: 50%;
   transition: transform 0.15s ease;
 }
 
 .topbar-immersion-toggle input:checked + .topbar-immersion-track {
-  background: #4CAF7D;
-  border-color: #4CAF7D;
+  background: #CCB093;
+  border-color: #CCB093;
 }
 
 .topbar-immersion-toggle input:checked + .topbar-immersion-track::before {
@@ -4418,7 +4289,7 @@ button.secondary.tiny {
 .immersion-text {
   text-decoration: underline dotted;
   text-underline-offset: 2px;
-  text-decoration-color: rgba(236, 230, 211, 0.5);
+  text-decoration-color: rgba(232, 216, 196, 0.5);
   cursor: text;
 }
 
@@ -4426,9 +4297,9 @@ button.secondary.tiny {
   position: absolute;
   z-index: 500;
   max-width: 260px;
-  background: #221712;
-  color: #ECE6D3;
-  border: 1px solid #ECE6D3;
+  background: #E8D8C4;
+  color: #111111;
+  border: 1px solid #E8D8C4;
   border-radius: 6px;
   padding: 0.4rem 0.6rem;
   font-size: 0.85rem;
@@ -4453,8 +4324,8 @@ button.secondary.tiny {
   align-items: center;
   gap: 0.6rem;
   padding: 0.75rem 1.25rem;
-  background: #ECE6D3;
-  color: #221712;
+  background: #E8D8C4;
+  color: #111111;
   border-radius: 10px;
   text-decoration: none;
   font-weight: 600;
@@ -4476,12 +4347,12 @@ button.secondary.tiny {
 .class-notebook-body {
   margin: 0;
   min-height: 100vh;
-  background: #771011;
-  color: #ECE6D3;
+  background: #561C24;
+  color: #E8D8C4;
 }
 
 .class-notebook-header .back-link {
-  color: #ECE6D3;
+  color: #111111;
   opacity: 0.85;
 }
 
@@ -4510,12 +4381,12 @@ button.secondary.tiny {
 }
 .practice-counter {
   text-align: center;
-  color: rgba(34, 23, 18, 0.6);
+  color: #5C4A44;
   font-size: 0.85rem;
   margin-bottom: 8px;
 }
 .practice-card-box {
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 10px;
   padding: 1.25rem;
   display: flex;
@@ -4530,8 +4401,8 @@ button.secondary.tiny {
   overflow-wrap: break-word;
 }
 .practice-card-back {
-  background: #FFE066;
-  color: #221712;
+  background: #DCC8AE;
+  color: #111111;
   font-weight: 600;
   border-radius: 6px;
   padding: 0.5rem 0.65rem;
@@ -4541,7 +4412,7 @@ button.secondary.tiny {
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
-  border: 1px solid #221712;
+  border: 1px solid #561C24;
   border-radius: 6px;
   font-family: inherit;
   font-size: 1rem;

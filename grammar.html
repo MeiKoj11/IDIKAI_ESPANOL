@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Grammar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/idikai-refresh.css" />
 </head>
-<body>
+<body class="wb">
   <div id="app-topbar" class="app-topbar">
     <button type="button" id="topbar-hamburger" class="topbar-hamburger" aria-label="Menu" aria-haspopup="true">
       <span></span><span></span><span></span>
@@ -78,23 +79,19 @@
       </div>
     </div>
   </div>
-  <main>
-    <div class="pagehead" id="grammar-header">
-      <div class="row-head">
-        <div class="grow">
-          <a href="index.html" class="back-link" id="grammar-back-link" data-immersion-key="backPlain">&larr; Back</a>
-          <div class="title-with-howto">
-            <h1 class="page-title" id="grammar-heading" data-immersion-key="sectionGrammar">Grammar</h1>
-            <button type="button" class="howto-btn" id="grammar-howto-btn" data-howto-trigger="grammar-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
-          </div>
-          <div class="meta-row">
-            <span class="dot"></span>
-            <span class="meta-text" id="grammar-meta-text"></span>
-          </div>
-        </div>
-        <button type="button" class="btn" id="grammar-new-section-btn" data-immersion-key="newSectionButton">New section</button>
+  <header class="sec-head" id="grammar-header">
+    <a href="index.html" class="back-link" id="grammar-back-link" data-immersion-key="backPlain">&larr; Back</a>
+    <div class="sec-head-row">
+      <div>
+        <h1 id="grammar-heading" data-immersion-key="sectionGrammar">Grammar</h1>
+        <p class="sec-sub" id="grammar-meta-text"></p>
+      </div>
+      <div class="sec-actions">
+        <button type="button" class="howto-btn" id="grammar-howto-btn" data-howto-trigger="grammar-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
+        <button type="button" class="wbtn" id="grammar-new-section-btn" aria-expanded="false" aria-controls="grammar-section-form" data-immersion-key="newSectionButton">New section</button>
       </div>
     </div>
+  </header>
     <div class="howto-overlay" id="grammar-howto-overlay" role="dialog" aria-modal="true" aria-labelledby="grammar-howto-title" hidden>
       <div class="howto-modal">
         <div class="howto-modal-head">
@@ -107,10 +104,22 @@
         </div>
       </div>
     </div>
-    <div class="grid-folders" id="grammar-theme-list" style="margin-top:22px"></div>
+  <main>
+    <form id="grammar-section-form" class="wform" hidden>
+      <label class="wfield" style="flex:0 1 400px"><span data-immersion-key="sectionNameLabel">Section name</span>
+        <input type="text" id="grammar-section-name" placeholder="e.g. Imperfect or preterite" required data-immersion-key="sectionNamePlaceholder" /></label>
+      <button type="submit" class="wbtn" data-immersion-key="addSectionLabel">Add section</button>
+      <button type="button" id="grammar-section-cancel" class="wbtn wbtn-line" data-immersion-key="tabPickerCancel">Cancel</button>
+    </form>
+    <div id="grammar-theme-list" class="sec-grid"></div>
+    <a href="#" id="grammar-flagged-link" class="flag-bub" hidden>
+      <h2 data-immersion-key="flaggedGrammarPointsTitle">Flagged grammar points</h2>
+      <span id="grammar-flagged-count"></span>
+    </a>
   </main>
   <script src="js/topbar.js"></script>
   <script src="js/immersion.js"></script>
+  <script src="js/immersion-phrases.js"></script>
   <script src="js/howto.js"></script>
   <script src="js/app-tabs.js"></script>
   <script src="js/storage.js"></script>

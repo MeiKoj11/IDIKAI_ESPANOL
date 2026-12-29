@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (backLink && readingSavedLang) backLink.href = `reading.html?lang=${readingSavedLang}`;
 
   const addBtn = document.getElementById("reading-saved-add-btn");
-  if (addBtn && readingSavedLang) addBtn.href = `reading.html?lang=${readingSavedLang}`;
+  if (addBtn && readingSavedLang) addBtn.href = `reading.html?lang=${readingSavedLang}&add=1`;
 
   const heading = document.getElementById("reading-saved-heading");
   if (heading && readingSavedLang) {

@@ -24,9 +24,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const lang = SUPPORTED_LANGUAGES.includes(langParam) ? langParam : "es";
   const langName = MAIN_HUB_LANGUAGE_NAMES[lang];
 
-  const eyebrow = document.getElementById("main-hub-eyebrow");
-  if (eyebrow) eyebrow.textContent = `${langName} · Main Hub`;
-
   const backLink = document.getElementById("personal-hub-back-link");
   if (backLink) backLink.href = `language-home.html?lang=${lang}`;
   const header = document.getElementById("personal-hub-header");
@@ -49,4 +46,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const bubblesTile = document.getElementById("main-hub-bubbles-tile");
   if (bubblesTile) bubblesTile.href = `bubbles.html?lang=${lang}`;
+
+  // A peek at what's really inside: the newest files and notes.
+  const newest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+  const fill = (id, tag, texts) => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    texts.forEach((text) => {
+      const el = document.createElement(tag);
+      el.className = "own-text";
+      el.textContent = text;
+      box.appendChild(el);
+    });
+  };
+  fill("main-hub-files", "li", Storage.getStorageLockerItems(lang).slice().sort(newest).map((i) => i.title || i.fileName).filter(Boolean).slice(0, 4));
+  fill("main-hub-notes", "span", Storage.getPersonalNotes(lang).slice().sort(newest).map((n) => n.title || n.content).filter(Boolean).slice(0, 3));
 });

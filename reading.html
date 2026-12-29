@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Reading</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/idikai-refresh.css" />
 </head>
-<body>
+<body class="wb">
   <div id="app-topbar" class="app-topbar">
     <button type="button" id="topbar-hamburger" class="topbar-hamburger" aria-label="Menu" aria-haspopup="true">
       <span></span><span></span><span></span>
@@ -78,11 +79,18 @@
       </div>
     </div>
   </div>
-  <header class="app-header" id="reading-header">
+  <header class="sec-head" id="reading-header">
     <a href="index.html" class="back-link" id="reading-back-link" data-immersion-key="backPlain">&larr; Back</a>
-    <h1 id="reading-heading" data-immersion-key="sectionReading">Reading</h1>
-    <button type="button" class="howto-btn" id="reading-howto-btn" data-howto-trigger="reading-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
-    <a href="reading-saved.html" id="saved-passages-link" class="howto-btn header-right-btn" data-immersion-key="savedPassagesButton">Saved passages</a>
+    <div class="sec-head-row">
+      <div>
+        <h1 id="reading-heading" data-immersion-key="sectionReading">Reading</h1>
+        <p class="sec-sub" id="passages-intro" data-immersion-key="readingHomeSub">Click any word as you read to look it up and save it.</p>
+      </div>
+      <div class="sec-actions">
+        <button type="button" class="howto-btn" id="reading-howto-btn" data-howto-trigger="reading-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
+        <button type="button" id="add-passage-toggle" class="wbtn" aria-expanded="false" aria-controls="new-passage-form" data-immersion-key="addPassageButton">Add a passage</button>
+      </div>
+    </div>
   </header>
   <div class="howto-overlay" id="reading-howto-overlay" role="dialog" aria-modal="true" aria-labelledby="reading-howto-title" hidden>
     <div class="howto-modal">
@@ -97,42 +105,45 @@
       </div>
     </div>
   </div>
-  <main>
-    <section class="panel" id="passages-section">
-      <h2 data-immersion-key="passagesHeading">Passages</h2>
-      <p class="hint" id="passages-intro" data-immersion-key="passagesIntro">Paste in a piece of text — a song, an article, whatever you're studying — and click any word while reading to look it up and save it straight to a Vocab Bank theme.</p>
-      <form id="new-passage-form" class="stacked-form">
-        <label>
-          <span data-immersion-key="folderOptionalLabel">Folder (optional, for organization)</span>
+  <main class="sec-stack">
+    <form id="new-passage-form" class="wform wform-card" hidden>
+      <div class="wform-col" style="flex:2 1 400px">
+        <label class="wfield"><span data-immersion-key="titleLabel">Title</span>
+          <input type="text" id="passage-title" placeholder="e.g. a song lyric, article name..." required data-immersion-key="passageTitlePlaceholder" /></label>
+        <label class="wfield"><span id="passage-text-label" data-immersion-key="passageTextLabel">Text</span>
+          <textarea id="passage-text" rows="9" placeholder="Paste the passage here..." required data-immersion-key="pastePassagePlaceholder"></textarea></label>
+      </div>
+      <div class="wform-col" style="flex:1 1 280px">
+        <div class="wfield"><label for="passage-folder-select" data-immersion-key="folderOptionalShort">Folder (optional)</label>
           <div class="select-with-button">
             <select id="passage-folder-select"></select>
-            <button type="button" id="passage-new-folder-btn" class="secondary" data-immersion-key="newButtonPlus">+ New</button>
-          </div>
-        </label>
-        <label>
-          <span data-immersion-key="titleLabel">Title</span>
-          <input type="text" id="passage-title" placeholder="e.g. a song lyric, article name..." required data-immersion-key="passageTitlePlaceholder" />
-        </label>
-        <label>
-          <span id="passage-text-label">Text</span>
-          <textarea id="passage-text" rows="8" placeholder="Paste the passage here..." required data-immersion-key="pastePassagePlaceholder"></textarea>
-        </label>
-        <label data-immersion-key="uploadScreenshotLabel">Or upload a screenshot to fill the text in automatically</label>
-        <p class="hint" data-immersion-key="ocrHint">Reads the image locally first (free, works on anything, including book pages). If it comes out messy you'll get the option to re-read it with Claude (more accurate, small cost, but can't reproduce copyrighted book text). Cropping to just the passage text helps either way.</p>
-        <div id="image-dropzone" class="image-dropzone">
-          <p class="dropzone-hint" data-immersion-key="dragDropImageHint">Drag and drop an image here</p>
-          <label for="passage-image-input" class="file-choose-label" data-immersion-key="chooseFileLabel">Choose File</label>
-          <input type="file" id="passage-image-input" accept="image/*" class="file-choose-input" />
+            <button type="button" id="passage-new-folder-btn" class="wbtn wbtn-line" data-immersion-key="newButtonPlus">+ New</button>
+          </div></div>
+        <div class="wfield"><span data-immersion-key="uploadScreenshotLabel">Or upload a screenshot to fill the text in automatically</span>
+          <div id="image-dropzone" class="image-dropzone">
+            <p class="dropzone-hint" data-immersion-key="dragDropImageHint">Drag and drop an image here</p>
+            <label for="passage-image-input" class="file-choose-label" data-immersion-key="chooseFileLabel">Choose File</label>
+            <input type="file" id="passage-image-input" accept="image/*" class="file-choose-input" />
+          </div></div>
+        <p class="wsmall" data-immersion-key="ocrHint">Reads the image locally first (free, works on anything, including book pages). If it comes out messy you'll get the option to re-read it with Claude (more accurate, small cost, but can't reproduce copyrighted book text). Cropping to just the passage text helps either way.</p>
+        <p id="image-extract-status" hidden></p>
+        <button type="button" id="escalate-to-claude-ocr" class="wbtn wbtn-line" style="white-space:normal" hidden data-immersion-key="tryClaudeReaderButton">Try Claude's more accurate reader</button>
+        <div class="side-actions" style="margin-top:auto">
+          <button type="submit" class="wbtn" data-immersion-key="saveStartReadingButton">Save &amp; start reading</button>
+          <button type="button" id="cancel-passage-btn" class="wbtn wbtn-line" data-immersion-key="tabPickerCancel">Cancel</button>
         </div>
-        <p id="image-extract-status" class="hint" hidden></p>
-        <button type="button" id="escalate-to-claude-ocr" class="secondary" hidden data-immersion-key="tryClaudeReaderButton">Try Claude's more accurate reader</button>
-        <button type="submit" data-immersion-key="saveStartReadingButton">Save &amp; start reading</button>
-      </form>
+      </div>
+    </form>
+    <section id="continue-reading" class="bub read-bub" hidden></section>
+    <section id="passages-section">
+      <div id="passage-folder-pills" class="wpills" role="group" aria-label="Folder"></div>
+      <div id="reading-home-list" class="wrows"></div>
     </section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/7.0.0/tesseract.min.js"></script>
   <script src="js/topbar.js"></script>
   <script src="js/immersion.js"></script>
+  <script src="js/immersion-phrases.js"></script>
   <script src="js/howto.js"></script>
   <script src="js/app-tabs.js"></script>
   <script src="js/storage.js"></script>

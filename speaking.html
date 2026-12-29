@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Speaking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/idikai-refresh.css" />
 </head>
-<body>
+<body class="wb">
   <div id="app-topbar" class="app-topbar">
     <button type="button" id="topbar-hamburger" class="topbar-hamburger" aria-label="Menu" aria-haspopup="true">
       <span></span><span></span><span></span>
@@ -78,31 +79,39 @@
       </div>
     </div>
   </div>
-  <header class="app-header" id="speaking-header">
+  <header class="sec-head" id="speaking-header">
     <a href="index.html" class="back-link" id="speaking-back-link" data-immersion-key="backPlain">&larr; Back</a>
-    <h1 id="speaking-heading" data-immersion-key="sectionSpeaking">Speaking</h1>
+    <div class="sec-head-row">
+      <div>
+        <h1 id="speaking-heading" data-immersion-key="sectionSpeaking">Speaking</h1>
+        <p class="sec-sub" id="entries-intro" data-immersion-key="speakingHomeSub">Read a passage aloud, or just talk.</p>
+      </div>
+      <div class="sec-actions">
+      </div>
+    </div>
   </header>
   <main>
-    <section class="panel" id="entries-section">
-      <h2 data-immersion-key="entriesHeading">Entries</h2>
-      <p class="hint" id="entries-intro" data-immersion-key="speakingEntriesIntro">
-        Record yourself speaking as a dated entry — optionally link it to a Reading passage
-        so you can pull that text up alongside the recorder and read it out loud.
-      </p>
-      <a href="#" id="new-entry-link" class="link-button" data-immersion-key="newEntryLink">+ New entry</a>
-      <ul id="entry-list" class="theme-list"></ul>
-    </section>
-    <section class="panel" id="teacher-activities-section">
-      <h2 data-immersion-key="teacherActivitiesHeading">Teacher-set activities</h2>
-      <p class="hint" data-immersion-key="speakingTeacherActivitiesComingSoon">
-        Coming soon — once teachers can set speaking activities, they'll show up here, and
-        entries you record for them will be visible to your teacher too. Everything above stays
-        private to you.
-      </p>
-    </section>
+    <div class="speak-cols">
+      <a href="#" id="new-entry-link" class="bub mic-bub">
+        <span class="mic-circle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"></path></svg></span>
+        <h2 data-immersion-key="newEntryPlain">New entry</h2>
+        <span class="bub-sub" data-immersion-key="speakingNewEntrySub">Link a passage and it stays on screen while you speak.</span>
+      </a>
+      <div class="speak-main sec-stack">
+        <section id="entries-section">
+          <h2 class="sec-h2" data-immersion-key="entriesHeading">Entries</h2>
+          <div id="entry-list"></div>
+        </section>
+        <section id="teacher-activities-section">
+          <h2 class="sec-h3" data-immersion-key="teacherActivitiesHeading">Teacher-set activities</h2>
+          <p class="sec-note" data-immersion-key="speakingTeacherActivitiesComingSoon">Coming soon — once teachers can set speaking activities, they'll show up here, and entries you record for them will be visible to your teacher too. Everything above stays private to you.</p>
+        </section>
+      </div>
+    </div>
   </main>
   <script src="js/topbar.js"></script>
   <script src="js/immersion.js"></script>
+  <script src="js/immersion-phrases.js"></script>
   <script src="js/app-tabs.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/verb-recognition.js"></script>

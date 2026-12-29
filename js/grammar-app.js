@@ -47,22 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const langParam = getQueryParam("lang");
   if (SUPPORTED_LANGUAGES.includes(langParam)) {
     activeGrammarLang = langParam;
-    // idikai-refresh.css scopes the --accent custom property (used by
-    // the folder cards' .dot) off body.lang-XX.
     document.body.classList.add(`lang-${langParam}`);
-    const heading = document.getElementById("grammar-heading");
-    if (heading) heading.textContent = `${GRAMMAR_LANGUAGE_NAMES[langParam]} Grammar`;
     const backLink = document.getElementById("grammar-back-link");
     if (backLink) backLink.href = `language-home.html?lang=${langParam}`;
     const header = document.getElementById("grammar-header");
     if (header) header.classList.add(`lang-${langParam}`);
-    const intro = document.getElementById("grammar-intro");
-    if (intro) {
-      intro.textContent =
-        langParam === "ja"
-          ? "Save sentence structures and patterns you notice while reading Japanese, in your own words — an AI hint is there if you want a nudge, but the note is yours."
-          : "Save sentence structures and patterns you notice while reading Spanish, in your own words — an AI hint is there if you want a nudge, but the note is yours.";
-    }
   }
 
   if (activeGrammarLang) {
@@ -86,8 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initTopbar(activeGrammarLang);
     if (typeof initHubTasks === "function") initHubTasks(activeGrammarLang);
     initAppTabs(null); // a folder list, not a single addressable unit
-    const newSectionBtn = document.getElementById("grammar-new-section-btn");
-    if (newSectionBtn) newSectionBtn.addEventListener("click", promptAddGrammarTheme);
+    initGrammarSectionForm();
   }
 });
 
@@ -95,13 +83,27 @@ document.addEventListener("DOMContentLoaded", () => {
 // grammar.html — folder list
 // ---------------------------------------------------------------------
 
-// Shared by both the pagehead "New section" button and the dashed
-// "Add section" tile at the end of the grid.
-function promptAddGrammarTheme() {
-  const name = (window.prompt("New folder name, e.g. Reflexive idioms") || "").trim();
-  if (!name) return;
-  Storage.addGrammarTheme(name, activeGrammarLang || "es");
-  renderGrammarThemeList();
+function initGrammarSectionForm() {
+  const form = document.getElementById("grammar-section-form");
+  const toggle = document.getElementById("grammar-new-section-btn");
+  const input = document.getElementById("grammar-section-name");
+  if (!form || !toggle) return;
+  const show = (open) => {
+    form.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    input.value = "";
+    (open ? input : toggle).focus();
+  };
+  toggle.addEventListener("click", () => show(form.hidden));
+  document.getElementById("grammar-section-cancel").addEventListener("click", () => show(false));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+    Storage.addGrammarTheme(name, activeGrammarLang || "es");
+    show(false);
+    renderGrammarThemeList();
+  });
 }
 
 function renderGrammarThemeList() {
@@ -121,34 +123,31 @@ function renderGrammarThemeList() {
   const totalNotes = themes.reduce((sum, t) => sum + Storage.getGrammarNotes(t.id).length, 0);
   const metaText = document.getElementById("grammar-meta-text");
   if (metaText) {
-    metaText.textContent = `${themes.length} section${themes.length === 1 ? "" : "s"} · ${totalNotes} note${totalNotes === 1 ? "" : "s"}`;
+    metaText.textContent = `${themes.length} section${themes.length === 1 ? "" : "s"}, ${totalNotes} note${totalNotes === 1 ? "" : "s"}`;
   }
 
   themes.forEach((theme) => {
     const count = Storage.getGrammarNotes(theme.id).length;
+    const cell = document.createElement("div");
+    cell.className = "sec-cell";
+
     const card = document.createElement("a");
     card.href = `grammar-theme.html?id=${encodeURIComponent(theme.id)}`;
-    card.className = "card card-ruled card-lift";
-    card.style.cssText = "display:flex; flex-direction:column; min-height:176px";
+    card.className = "bub bub-sm";
+    const name = document.createElement("h2");
+    name.textContent = theme.name;
+    const notes = document.createElement("span");
+    notes.className = "bub-sub";
+    notes.textContent = `${count} note${count === 1 ? "" : "s"}`;
+    card.append(name, notes);
 
-    const topRow = document.createElement("div");
-    topRow.style.cssText = "display:flex; align-items:flex-start";
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    topRow.appendChild(dot);
-
+    // Beside the link, not inside it, so deleting never opens the section.
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
-    deleteBtn.className = "pill-row-x";
-    deleteBtn.style.marginLeft = "auto";
+    deleteBtn.className = "sec-x";
     deleteBtn.setAttribute("aria-label", `Delete ${theme.name}`);
     deleteBtn.textContent = "×";
-    deleteBtn.addEventListener("click", (e) => {
-      // The tile itself is a click-to-open link — without this the
-      // click would both delete the folder AND navigate into a page
-      // for a folder that no longer exists.
-      e.preventDefault();
-      e.stopPropagation();
+    deleteBtn.addEventListener("click", () => {
       const warning =
         count > 0
           ? `Delete "${theme.name}"? This will also delete all ${count} note${count === 1 ? "" : "s"} saved in it. This can't be undone.`
@@ -157,93 +156,20 @@ function renderGrammarThemeList() {
       Storage.deleteGrammarTheme(theme.id);
       renderGrammarThemeList();
     });
-    topRow.appendChild(deleteBtn);
-    card.appendChild(topRow);
 
-    const nameEl = document.createElement("h2");
-    nameEl.className = "card-title";
-    nameEl.style.cssText = "font-size:22px; margin-top:12px";
-    nameEl.textContent = theme.name;
-    card.appendChild(nameEl);
-
-    const bottomRow = document.createElement("div");
-    bottomRow.style.cssText = "display:flex; align-items:center; margin-top:auto; padding-top:14px";
-    const countBadge = document.createElement("span");
-    countBadge.className = "pill-tag";
-    countBadge.textContent = `${count} note${count === 1 ? "" : "s"}`;
-    bottomRow.appendChild(countBadge);
-    const arrow = document.createElement("span");
-    arrow.className = "arrow";
-    arrow.style.marginLeft = "auto";
-    arrow.textContent = "→";
-    bottomRow.appendChild(arrow);
-    card.appendChild(bottomRow);
-
-    list.appendChild(card);
+    cell.append(card, deleteBtn);
+    list.appendChild(cell);
   });
 
-  // A static, non-deletable tile linking out to the flagged-for-later
-  // notes saved from the Writing section's Grammar check (see
-  // Storage.getWritingMistakes / mistakes.html). These are independent
-  // research pointers, not auto-tagged grammar concepts, so they live
-  // here as a simple counted link rather than a real Grammar theme.
-  if (activeGrammarLang) {
-    const flaggedCount = Storage.getWritingMistakes(activeGrammarLang).filter((m) => m.flagged).length;
-    const flagCard = document.createElement("a");
-    flagCard.href = `mistakes.html?lang=${encodeURIComponent(activeGrammarLang)}&flagged=1`;
-    flagCard.className = "card card-ruled card-lift";
-    flagCard.style.cssText = "display:flex; flex-direction:column; min-height:176px";
-
-    const flagTopRow = document.createElement("div");
-    flagTopRow.style.cssText = "display:flex; align-items:flex-start";
-    const flagDot = document.createElement("span");
-    flagDot.className = "dot";
-    flagTopRow.appendChild(flagDot);
-    flagCard.appendChild(flagTopRow);
-
-    const flagNameEl = document.createElement("h2");
-    flagNameEl.className = "card-title";
-    flagNameEl.style.cssText = "font-size:22px; margin-top:12px";
-    flagNameEl.textContent = "Flagged grammar points";
-    flagNameEl.dataset.immersionKey = "flaggedGrammarPointsTitle";
-    flagCard.appendChild(flagNameEl);
-
-    const flagBottomRow = document.createElement("div");
-    flagBottomRow.style.cssText = "display:flex; align-items:center; margin-top:auto; padding-top:14px";
-    const flagBadge = document.createElement("span");
-    flagBadge.className = "pill-tag";
-    flagBadge.textContent = `${flaggedCount} point${flaggedCount === 1 ? "" : "s"}`;
-    flagBottomRow.appendChild(flagBadge);
-    const flagArrow = document.createElement("span");
-    flagArrow.className = "arrow";
-    flagArrow.style.marginLeft = "auto";
-    flagArrow.textContent = "\u2192";
-    flagBottomRow.appendChild(flagArrow);
-    flagCard.appendChild(flagBottomRow);
-
-    list.appendChild(flagCard);
+  // Notes flagged for later from Writing's Grammar check (mistakes.html).
+  // Independent pointers, not a real section, so just a counted link.
+  const flagged = document.getElementById("grammar-flagged-link");
+  if (flagged && activeGrammarLang) {
+    const n = Storage.getWritingMistakes(activeGrammarLang).filter((m) => m.flagged).length;
+    flagged.href = `mistakes.html?lang=${encodeURIComponent(activeGrammarLang)}&flagged=1`;
+    flagged.hidden = false;
+    document.getElementById("grammar-flagged-count").textContent = `${n} point${n === 1 ? "" : "s"} saved from your writing`;
   }
-
-  // The "add a new folder" control is its own dashed tile inside the
-  // grid, sitting alongside the folder tiles rather than a form above
-  // them.
-  const addCard = document.createElement("button");
-  addCard.type = "button";
-  addCard.className = "card card-dashed";
-  addCard.style.cssText =
-    "display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:176px; color:rgba(34,23,18,0.62)";
-  addCard.setAttribute("aria-label", "Add section");
-  const plus = document.createElement("span");
-  plus.style.cssText = "font-size:26px; line-height:1";
-  plus.textContent = "+";
-  addCard.appendChild(plus);
-  const label = document.createElement("span");
-  label.style.cssText = "font-size:13px; letter-spacing:0.1em; text-transform:uppercase";
-  label.textContent = "Add section";
-  label.dataset.immersionKey = "addSectionLabel";
-  addCard.appendChild(label);
-  addCard.addEventListener("click", promptAddGrammarTheme);
-  list.appendChild(addCard);
 }
 
 // ---------------------------------------------------------------------
@@ -735,7 +661,7 @@ function renderGrammarNoteList(themeId) {
 }
 
 // A single fixed accent color for every structure card.
-const GRAMMAR_CARD_ACCENT_COLOR = "#7B4D35";
+const GRAMMAR_CARD_ACCENT_COLOR = "#561C24";
 
 function grammarCardColorFor() {
   return GRAMMAR_CARD_ACCENT_COLOR;

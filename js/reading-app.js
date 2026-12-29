@@ -47,34 +47,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const langParam = new URLSearchParams(window.location.search).get("lang");
   if (SUPPORTED_LANGUAGES.includes(langParam)) {
     activeReadingLang = langParam;
-    const heading = document.getElementById("reading-heading");
-    if (heading) heading.textContent = `${READING_LANGUAGE_NAMES[langParam]} Reading`;
     const backLink = document.getElementById("reading-back-link");
     if (backLink) backLink.href = `language-home.html?lang=${langParam}`;
     const header = document.getElementById("reading-header");
     if (header) header.classList.add(`lang-${langParam}`);
-    // The "Saved passages" button must carry the current language through,
-    // otherwise reading-saved.js has no ?lang= to filter on and shows
-    // every language's passages lumped together.
-    const savedPassagesLink = document.getElementById("saved-passages-link");
-    if (savedPassagesLink) savedPassagesLink.href = `reading-saved.html?lang=${langParam}`;
-    const textLabel = document.getElementById("passage-text-label");
-    if (textLabel) textLabel.textContent = `Text (${READING_LANGUAGE_NAMES[langParam]})`;
-    const intro = document.getElementById("passages-intro");
-    if (intro) {
-      intro.textContent =
-        langParam === "ja"
-          ? "Paste in a piece of Japanese text — a song, an article, whatever you're studying — and click any kanji while reading to look it up and save it straight to a Vocab Bank theme."
-          : `Paste in a piece of ${READING_LANGUAGE_NAMES[langParam]} text — a song, an article, whatever you're studying — and click any word while reading to look it up and save it straight to a Vocab Bank theme.`;
-    }
   }
 
-  renderPassageFolderFilter();
   renderPassageFolderSelect();
-  renderPassageList();
-
-  const folderFilterSelect = document.getElementById("passage-folder-filter");
-  if (folderFilterSelect) folderFilterSelect.addEventListener("change", handlePassageFolderFilterChange);
+  initReadingHome();
 
   const folderSelect = document.getElementById("passage-folder-select");
   if (folderSelect) folderSelect.addEventListener("change", handlePassageFolderSelectChange);
@@ -119,7 +99,7 @@ function initReadingProgressTracking(passage) {
   function computeAndSave() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const pct = scrollable > 4 ? Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100))) : 100;
-    const updates = { readProgress: pct };
+    const updates = { readProgress: pct, lastReadAt: Date.now() };
     if (pct >= 97 && !passage.finishedAt) {
       updates.finishedAt = Date.now();
     }
@@ -312,113 +292,133 @@ function initReadingProgressTracking(passage) {
 // ---------------------------------------------------------------------
 
 // Whitespace word-counting doesn't mean much for Japanese (no spaces),
-// so that badge shows a character count there instead.
+// so that shows a character count instead.
 function wordCount(text, lang) {
   if (lang === "ja") return text.replace(/\s+/g, "").length;
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
-function renderPassageList() {
-  const list = document.getElementById("passage-list");
-  if (!list) return;
-  const allPassages = Storage.getPassages();
-  let passages = activeReadingLang ? allPassages.filter((p) => p.language === activeReadingLang) : allPassages;
-  if (activeFolderFilter === READING_FILTER_NO_FOLDER_VALUE) {
-    passages = passages.filter((p) => !p.folderId);
-  } else if (activeFolderFilter) {
-    passages = passages.filter((p) => p.folderId === activeFolderFilter);
-  }
-  list.innerHTML = "";
+const readingPassages = () =>
+  Storage.getPassages().filter((p) => !activeReadingLang || p.language === activeReadingLang);
 
-  if (passages.length === 0) {
-    const li = document.createElement("li");
-    li.className = "empty-hint";
-    if (activeFolderFilter && activeFolderFilter !== READING_FILTER_ALL_VALUE) {
-      li.textContent = "No passages in this folder yet.";
-      li.dataset.immersionKey = "noPassagesInFolderYetText";
-    } else if (activeReadingLang) {
-      // Mixes a static hint with the language name — too many interpolated
-      // combinations to give a fixed translation key, so this one variant
-      // is left in English by design (matches the pattern used for other
-      // dynamic/interpolated messages across the app).
-      li.textContent = `No ${READING_LANGUAGE_NAMES[activeReadingLang]} passages yet — paste some text below to get started.`;
-    } else {
-      li.textContent = "No passages yet — paste some text below to get started.";
-      li.dataset.immersionKey = "noPassagesYetText";
-    }
-    list.appendChild(li);
+const passageHref = (p) => `passage.html?id=${encodeURIComponent(p.id)}`;
+
+function readingEl(tag, className, text, key) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  if (key) el.dataset.immersionKey = key;
+  return el;
+}
+
+function initReadingHome() {
+  const form = document.getElementById("new-passage-form");
+  if (!form) return; // passage.html
+  const toggle = document.getElementById("add-passage-toggle");
+  const show = (open) => {
+    form.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) document.getElementById("passage-title").focus();
+  };
+  toggle.addEventListener("click", () => show(form.hidden));
+  document.getElementById("cancel-passage-btn").addEventListener("click", () => {
+    show(false);
+    toggle.focus();
+  });
+  if (new URLSearchParams(window.location.search).get("add")) show(true);
+  renderContinueReading();
+  renderPassageFolderPills();
+  renderPassageList();
+}
+
+// The bubble at the top: whichever passage was read last and isn't finished
+// yet, or the newest one if everything is finished.
+function renderContinueReading() {
+  const box = document.getElementById("continue-reading");
+  const newest = (a, b) => (b.lastReadAt || b.createdAt || 0) - (a.lastReadAt || a.createdAt || 0);
+  const all = readingPassages().sort(newest);
+  const passage = all.find((p) => !p.finishedAt) || all[0];
+  box.hidden = !passage;
+  if (!passage) return;
+  box.innerHTML = "";
+  const text = readingEl("div", "read-bub-text");
+  text.appendChild(readingEl("h2", "", passage.title));
+  const plain = (passage.text || "").replace(/\s+/g, " ").trim();
+  let excerpt = plain.slice(0, 160);
+  if (plain.length > 160) excerpt = `${passage.language === "ja" ? excerpt : excerpt.replace(/\s+\S*$/, "")}…`;
+  const p = readingEl("p", "own-text", excerpt);
+  p.lang = passage.language;
+  text.appendChild(p);
+  const [label, key] = passage.finishedAt
+    ? ["Re-read", "reReadButton"]
+    : passage.readProgress > 0
+      ? ["Continue reading", "continueReadingHome"]
+      : ["Start reading", "startReadingHome"];
+  const link = readingEl("a", "wbtn", label, key);
+  link.href = passageHref(passage);
+  box.append(text, link);
+}
+
+// Folder filter: All, each real folder, then No folder. Hidden until there
+// is at least one folder to choose between.
+function renderPassageFolderPills() {
+  const box = document.getElementById("passage-folder-pills");
+  if (!box) return;
+  const folders = Storage.getReadingFolders(activeReadingLang || undefined);
+  box.hidden = folders.length === 0;
+  box.innerHTML = "";
+  const add = (value, label, key) => {
+    const pill = readingEl("button", "wpill", label, key);
+    pill.type = "button";
+    pill.setAttribute("aria-pressed", String(value === activeFolderFilter));
+    pill.addEventListener("click", () => {
+      activeFolderFilter = value;
+      box.querySelectorAll(".wpill").forEach((b) => b.setAttribute("aria-pressed", String(b === pill)));
+      renderPassageList();
+    });
+    box.appendChild(pill);
+  };
+  add(READING_FILTER_ALL_VALUE, "All", "allFilter");
+  folders.forEach((f) => add(f.id, f.name));
+  add(READING_FILTER_NO_FOLDER_VALUE, "No folder", "todoNoFolder");
+}
+
+function renderPassageList() {
+  const list = document.getElementById("reading-home-list");
+  if (!list) return;
+  list.innerHTML = "";
+  const passages = readingPassages()
+    .filter((p) => {
+      if (activeFolderFilter === READING_FILTER_NO_FOLDER_VALUE) return !p.folderId;
+      return !activeFolderFilter || p.folderId === activeFolderFilter;
+    })
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!passages.length) {
+    list.appendChild(readingEl("p", "wempty", "No saved passages yet.", "noSavedPassagesYetText"));
     return;
   }
-
   passages.forEach((p) => {
-    const li = document.createElement("li");
-    li.className = `theme-item lang-${p.language}`; // reuse the same card look as theme cards
-    li.addEventListener("click", () => {
-      window.location.href = `passage.html?id=${encodeURIComponent(p.id)}`;
-    });
-
-    const nameEl = document.createElement("span");
-    nameEl.className = "theme-name";
-    nameEl.textContent = p.title;
-    li.appendChild(nameEl);
-
-    const meta = document.createElement("span");
-    meta.className = "theme-meta";
-
+    const row = readingEl("a", "wrow");
+    row.href = passageHref(p);
+    const title = readingEl("h3", "", p.title);
+    title.lang = p.language;
     const folder = p.folderId ? Storage.getReadingFolder(p.folderId) : null;
-    if (folder) {
-      const folderBadge = document.createElement("span");
-      folderBadge.className = "folder-badge";
-      folderBadge.textContent = folder.name;
-      meta.appendChild(folderBadge);
-    }
-
-    const countBadge = document.createElement("span");
-    countBadge.className = "word-count-badge";
-    const count = wordCount(p.text, p.language);
-    countBadge.textContent = p.language === "ja" ? `${count} characters` : `${count} words`;
-    meta.appendChild(countBadge);
-    li.appendChild(meta);
-
-    list.appendChild(li);
+    const count = wordCount(p.text || "", p.language);
+    const progress = p.finishedAt
+      ? readingEl("span", "wrow-meta read-progress", "Finished", "finishedStatus")
+      : p.readProgress > 0
+        ? readingEl("span", "wrow-meta read-progress", `${p.readProgress}% read`)
+        : readingEl("span", "wrow-meta read-progress", "Not started", "notStartedStatus");
+    row.append(
+      title,
+      folder
+        ? readingEl("span", "wrow-meta read-folder own-text", folder.name)
+        : readingEl("span", "wrow-meta read-folder", "No folder", "todoNoFolder"),
+      readingEl("span", "wrow-meta read-count", p.language === "ja" ? `${count} characters` : `${count} words`),
+      progress
+    );
+    list.appendChild(row);
   });
-}
-
-// The folder FILTER above the passage list — "All folders", "No folder"
-// (uncategorized passages), then each real folder. Purely a view
-// filter, so it never offers "+ New folder" — that's only on the create
-// form below.
-function renderPassageFolderFilter() {
-  const select = document.getElementById("passage-folder-filter");
-  if (!select) return;
-  select.innerHTML = "";
-
-  const allOpt = document.createElement("option");
-  allOpt.value = READING_FILTER_ALL_VALUE;
-  allOpt.textContent = "All folders";
-  allOpt.dataset.immersionKey = "allFoldersOption";
-  select.appendChild(allOpt);
-
-  const noneOpt = document.createElement("option");
-  noneOpt.value = READING_FILTER_NO_FOLDER_VALUE;
-  noneOpt.textContent = "No folder (random passages)";
-  noneOpt.dataset.immersionKey = "noFolderRandomPassagesOption";
-  select.appendChild(noneOpt);
-
-  const folders = Storage.getReadingFolders(activeReadingLang || undefined);
-  folders.forEach((folder) => {
-    const opt = document.createElement("option");
-    opt.value = folder.id;
-    opt.textContent = folder.name;
-    select.appendChild(opt);
-  });
-
-  select.value = activeFolderFilter;
-}
-
-function handlePassageFolderFilterChange(e) {
-  activeFolderFilter = e.target.value;
-  renderPassageList();
 }
 
 // The folder select on the CREATE form — "No folder (random passage)" is
@@ -471,7 +471,7 @@ function createPassageFolder() {
 
   const folder = Storage.addReadingFolder(name.trim(), activeReadingLang || "es");
   renderPassageFolderSelect(folder.id);
-  renderPassageFolderFilter();
+  renderPassageFolderPills();
 }
 
 function handlePassageFolderSelectChange(e) {

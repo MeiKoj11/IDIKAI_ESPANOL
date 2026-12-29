@@ -502,13 +502,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (activeTheme && typeof initSectionLinks === "function") {
     initSectionLinks(document.getElementById("theme-links"), { type: "vocabTheme", id: activeTheme.id, language: activeTheme.language });
   }
-  // Vocab Bank pages are already scoped to one language by construction
-  // (a Japanese vocab page only ever holds Japanese vocab) -- the shared
-  // topbar's language label is just redundant chrome here, so blank it
-  // out on these pages specifically without touching the topbar script
-  // itself (still shown normally everywhere else in the app).
-  const topbarLangLabel = document.getElementById("topbar-lang-label");
-  if (topbarLangLabel) topbarLangLabel.textContent = "";
   if (typeof initHubTasks === "function") {
     initHubTasks(activeTheme ? activeTheme.language : activeLangFilter);
   }
@@ -1037,7 +1030,7 @@ function renderVocabSummary() {
     const themes = Storage.getThemes().filter((t) => !activeLangFilter || t.language === activeLangFilter);
     const words = themes.reduce((total, t) => total + Storage.getWords(t.id).length, 0);
     const top = themes.filter((t) => !t.parentId).length;
-    summary.textContent = `${countLabel(words, "word")} in ${countLabel(top, "theme")}`;
+    summary.textContent = `${countLabel(top, "theme")}, ${countLabel(words, "word")}`;
   }
   const detail = document.getElementById("theme-detail");
   if (detail && activeTheme) {

@@ -36,8 +36,20 @@ needing to re-read past chat history.
 
 ## Design system: idikai-refresh.css
 
-A single shared stylesheet applying a redesigned visual language (paper/ink/
-red palette, Fahkwang+Nunito type, card/pill-based components) on top of the
+**Look since December 2026: wine and beige.** Page `#E8D8C4`, wine `#561C24`
+(headings, outlines, buttons, bubbles, tall top banner), hover `#6D2932`, tan
+`#CCB093` (hairlines, small text on wine only -- too faint on beige), text
+`#111111`, muted `#5C4A44`. No white anywhere, no per-section colours, no hard
+offset shadows, no uppercase labels. Cormorant Garamond for display, EB Garamond
+for the rest. The "Wine and beige (December 2026)" block at the end of
+`idikai-refresh.css` holds the banner, buttons and the section home pages, whose
+classes are scoped to `<body class="wb">` (language home, Reading, Writing,
+Speaking, Grammar, Vocab Bank, Main Hub); `welcome.html` is styled at the very
+end. The banner scrolls away with the page. The passages list now lives on the
+Reading home itself (`reading-saved.html` still works but nothing links to it).
+
+A single shared stylesheet applying a redesigned visual language
+(card/pill-based components) on top of the
 legacy `style.css`, loaded on every page via:
 ```html
 <link rel="stylesheet" href="css/style.css" />
@@ -238,6 +250,16 @@ this file and `git log` are the project's shared memory across sessions.
   Not every existing key has translations for every page yet — this is a
   known, pre-existing gap, not something to silently "fix" as a side effect
   of an unrelated task unless asked.
+- `js/immersion-phrases.js` (loaded right after immersion.js on every page) is the
+  safety net for Spanish immersion: it matches the app's own English wording
+  (text, placeholders, tooltips, alert/confirm/prompt) and swaps in Spanish, so
+  text without a `data-immersion-key`, or with a key missing from the dictionary,
+  is still translated. **New UI text: add a key, or one "English => Spanish" line
+  there.** The learner's own words must never match: see OWN_CONTENT / OWN_NAMES
+  (one-word phrases only count on buttons, labels and headings). Pages without
+  the banner use `<div id="immersion-slot">` for the switch.
+- Never put an element a script needs (e.g. a count `<span id>`) inside a
+  `data-immersion-key` element: translating it replaces everything inside.
 - Shared chrome markup (topbar, app-tab-strip, hub-todo panel) is duplicated
   literally into every page's `<body>` rather than templated — when adding a
   new page, copy it from an existing similar page rather than writing fresh.

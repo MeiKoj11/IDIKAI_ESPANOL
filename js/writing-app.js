@@ -147,9 +147,6 @@ function initWritingListPage() {
   const lang = SUPPORTED_LANGUAGES.includes(langParam) ? langParam : null;
 
   if (lang) {
-    // The H1 stays the generic "Entries" — which language you're in is
-    // shown by the topbar's language label + "WRITING" section label
-    // instead (see the redesigned pagehead), matching the mockup.
     const backLink = document.getElementById("writing-back-link");
     if (backLink) backLink.href = `language-home.html?lang=${lang}`;
     const header = document.getElementById("writing-header");
@@ -161,6 +158,7 @@ function initWritingListPage() {
     if (mistakesLink) mistakesLink.href = `mistakes.html?lang=${lang}`;
   }
 
+  renderTodayEntry(lang || "es");
   renderEntryList(lang);
   initTopbar(lang);
   if (typeof initHubTasks === "function") initHubTasks(lang);
@@ -176,17 +174,18 @@ function initWritingListPage() {
   }
 }
 
-const ENTRY_DATE_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const ENTRY_DATE_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 // entry.date is stored as a plain "YYYY-MM-DD" (from <input type=date>) —
-// formatted by hand rather than via toLocaleDateString so the "12 SEP
-// 2026" shape matches the mockup regardless of the browser's locale.
+// formatted by hand so it reads the same in every browser. The year only
+// shows when it isn't this one.
 function formatEntryDate(dateStr) {
   const parts = (dateStr || "").split("-");
   if (parts.length !== 3) return dateStr || "";
   const [y, m, d] = parts;
   const month = ENTRY_DATE_MONTHS[parseInt(m, 10) - 1] || m;
-  return `${parseInt(d, 10)} ${month} ${y}`;
+  const day = `${parseInt(d, 10)} ${month}`;
+  return Number(y) === new Date().getFullYear() ? day : `${day} ${y}`;
 }
 
 // A short plain-text preview of the entry, collapsed to one line —
@@ -219,7 +218,7 @@ function renderEntryList(lang) {
 
   if (entries.length === 0) {
     const empty = document.createElement("p");
-    empty.className = "page-sub";
+    empty.className = "wempty";
     empty.textContent = lang
       ? `No ${WRITING_LANGUAGE_NAMES[lang]} entries yet — write your first one above.`
       : "No entries yet — write your first one above.";
@@ -227,58 +226,82 @@ function renderEntryList(lang) {
     return;
   }
 
+  const span = (className, text) => {
+    const el = document.createElement("span");
+    if (className) el.className = className;
+    el.textContent = text;
+    return el;
+  };
+
   entries.forEach((entry) => {
-    const card = document.createElement("a");
-    card.className = "card card-lift entry-card";
-    card.dataset.entryId = entry.id;
-    card.href = `writing-entry.html?id=${encodeURIComponent(entry.id)}`;
+    const row = document.createElement("a");
+    row.className = "wrow entry-row entry-card"; // .entry-card: writing-books.js ticks these
+    row.dataset.entryId = entry.id;
+    row.href = `writing-entry.html?id=${encodeURIComponent(entry.id)}`;
 
     const top = document.createElement("div");
-    top.className = "entry-card-top";
-    const dateChip = document.createElement("span");
-    dateChip.className = "chip";
-    dateChip.textContent = formatEntryDate(entry.date);
-    top.appendChild(dateChip);
-    const statusPill = document.createElement("span");
+    top.className = "entry-row-top";
+    const title = document.createElement("h3");
+    title.lang = entry.language || "";
+    title.textContent = entry.title || "Untitled entry";
     const checked = isEntryChecked(entry);
-    statusPill.className = checked ? "pill-tag" : "pill-tag pill-tag-outline";
-    statusPill.textContent = checked ? "CHECKED" : "DRAFT";
-    top.appendChild(statusPill);
-    card.appendChild(top);
-
-    const titleEl = document.createElement("h3");
-    titleEl.className = "card-title";
-    titleEl.style.marginTop = "12px";
-    titleEl.textContent = entry.title || "Untitled entry";
-    card.appendChild(titleEl);
+    const meta = span(checked ? "wrow-meta" : "wrow-draft", "");
+    const status = span("", checked ? "Checked" : "Draft");
+    status.dataset.immersionKey = checked ? "entryChecked" : "entryDraft";
+    meta.append(status, ", ", span("", formatEntryDate(entry.date)));
+    top.append(title, meta);
+    row.appendChild(top);
 
     const snippet = entrySnippet(entry.text);
     if (snippet) {
-      const snippetEl = document.createElement("p");
-      snippetEl.className = "card-text";
-      snippetEl.textContent = snippet;
-      card.appendChild(snippetEl);
+      const text = document.createElement("p");
+      text.className = "entry-row-text own-text";
+      text.lang = entry.language || "";
+      text.textContent = snippet;
+      row.appendChild(text);
     }
 
     const stats = document.createElement("div");
-    stats.className = "entry-card-stats";
-
-    const wordsEl = document.createElement("span");
-    wordsEl.textContent = `${countWords(entry.text)} words`;
-    stats.appendChild(wordsEl);
-
-    const bracketedCount = extractBracketWords(entry.text).length;
-    const bracketedEl = document.createElement("span");
-    bracketedEl.textContent = bracketedCount === 0 ? "None left" : `${bracketedCount} bracketed`;
-    stats.appendChild(bracketedEl);
-
-    const linkEl = document.createElement("span");
-    linkEl.textContent = entry.linkedPassageId && Storage.getPassage(entry.linkedPassageId) ? "Linked passage" : "No link";
-    stats.appendChild(linkEl);
-
-    card.appendChild(stats);
-    list.appendChild(card);
+    stats.className = "entry-row-stats";
+    const words = countWords(entry.text);
+    stats.appendChild(span("", `${words} word${words === 1 ? "" : "s"}`));
+    const toLookUp = extractBracketWords(entry.text).length;
+    if (toLookUp) stats.appendChild(span("", `${toLookUp} word${toLookUp === 1 ? "" : "s"} to look up`));
+    if (entry.linkedPassageId && Storage.getPassage(entry.linkedPassageId)) {
+      stats.appendChild(span("", "Linked passage"));
+    }
+    row.appendChild(stats);
+    list.appendChild(row);
   });
+}
+
+// The bubble at the top: carries on with today's entry if there is one,
+// otherwise starts it.
+const TODAY_WORD = { es: "Hoy", ja: "今日", fr: "Aujourd'hui" };
+
+function renderTodayEntry(lang) {
+  const bubble = document.getElementById("today-entry");
+  if (!bubble) return;
+  const existing = Storage.getWritingEntries(lang)
+    .filter((e) => e.date === todayStr())
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  bubble.href = existing
+    ? `writing-entry.html?id=${encodeURIComponent(existing.id)}`
+    : `writing-entry.html?lang=${lang}`;
+  bubble.innerHTML = "";
+  const date = document.createElement("em");
+  date.className = "bub-sub";
+  const now = new Date();
+  date.textContent = `${now.toLocaleDateString("en-GB", { weekday: "long" })} ${now.getDate()} ${now.toLocaleDateString("en-GB", { month: "long" })}`;
+  const word = document.createElement("span");
+  word.className = `today-word own-text${existing ? "" : " has-cursor"}`;
+  word.lang = lang;
+  word.textContent = (existing && (existing.title || entrySnippet(existing.text))) || TODAY_WORD[lang];
+  const action = document.createElement("span");
+  action.className = "bub-sub";
+  action.textContent = existing ? "Continue today's entry" : "Start today's entry";
+  action.dataset.immersionKey = existing ? "continueTodayEntry" : "startTodayEntry";
+  bubble.append(date, word, action);
 }
 
 // ---------------------------------------------------------------------

@@ -32,6 +32,39 @@ const IMMERSION_ENABLED_KEY = "immersion.enabled";
 // phrasing in each language rather than a stiff word-for-word gloss,
 // same spirit as everything else hand-written in this app.
 const IMMERSION_STRINGS = {
+  // ---- Opening page, language home and the six section homes ----
+  homeListeningSoon: { es: "La escucha llegará pronto", ja: "リスニングは近日公開", fr: "L'écoute arrive bientôt" },
+  homeReadingSub: { es: "Textos, con cada palabra a un clic", ja: "どの単語もワンクリックで調べられる文章", fr: "Des textes, chaque mot à portée de clic" },
+  homeWritingSub: { es: "Tu diario, un poco cada día", ja: "毎日少しずつ書く日記", fr: "Votre journal, un peu chaque jour" },
+  homeSpeakingSub: { es: "Grábate hablando", ja: "自分の声を録音", fr: "Enregistrez-vous" },
+  homeGrammarSub: { es: "Tus propias notas", ja: "自分だけのノート", fr: "Vos propres notes" },
+  homeVocabSub: { es: "Temas y pruebas", ja: "テーマとテスト", fr: "Thèmes et tests" },
+  homeMainHubSub: { es: "Cuaderno y archivos", ja: "ノートとファイル", fr: "Cahier et fichiers" },
+  readingHomeSub: { es: "Pulsa cualquier palabra al leer para buscarla y guardarla.", ja: "読みながら単語をクリックすると、調べて保存できます。", fr: "Cliquez sur un mot en lisant pour le chercher et l'enregistrer." },
+  addPassageButton: { es: "Añadir un texto", ja: "文章を追加", fr: "Ajouter un texte" },
+  passageTextLabel: { es: "Texto", ja: "本文", fr: "Texte" },
+  folderOptionalShort: { es: "Carpeta (opcional)", ja: "フォルダ（任意）", fr: "Dossier (facultatif)" },
+  continueReadingHome: { es: "Seguir leyendo", ja: "続きを読む", fr: "Continuer la lecture" },
+  startReadingHome: { es: "Empezar a leer", ja: "読み始める", fr: "Commencer à lire" },
+  allFilter: { es: "Todo", ja: "すべて", fr: "Tout" },
+  writingHomeSub: { es: "Entradas con fecha, como un diario, con tus propias palabras.", ja: "自分の言葉で書く、日付つきの日記。", fr: "Des entrées datées, comme un journal, avec vos propres mots." },
+  newEntryPlain: { es: "Nueva entrada", ja: "新しい記録", fr: "Nouvelle entrée" },
+  startTodayEntry: { es: "Empezar la entrada de hoy", ja: "今日の日記を書き始める", fr: "Commencer l'entrée du jour" },
+  continueTodayEntry: { es: "Seguir con la entrada de hoy", ja: "今日の日記の続きを書く", fr: "Continuer l'entrée du jour" },
+  collectionsHeading: { es: "Colecciones", ja: "コレクション", fr: "Collections" },
+  entryChecked: { es: "Revisada", ja: "確認済み", fr: "Vérifiée" },
+  entryDraft: { es: "Borrador", ja: "下書き", fr: "Brouillon" },
+  speakingHomeSub: { es: "Lee un texto en voz alta, o simplemente habla.", ja: "文章を音読するか、自由に話してみましょう。", fr: "Lisez un texte à voix haute, ou parlez librement." },
+  speakingNewEntrySub: { es: "Enlaza un texto y lo tendrás en pantalla mientras hablas.", ja: "文章をリンクすると、話している間も表示されます。", fr: "Liez un texte et il reste à l'écran pendant que vous parlez." },
+  speakingNoEntries: { es: "Todavía no hay entradas. Graba la primera.", ja: "まだ記録がありません。最初の録音をしてみましょう。", fr: "Pas encore d'entrées. Enregistrez la première." },
+  sectionNameLabel: { es: "Nombre de la sección", ja: "セクション名", fr: "Nom de la section" },
+  sectionNamePlaceholder: { es: "p. ej. Imperfecto o indefinido", ja: "例：線過去と点過去", fr: "ex. Imparfait ou passé simple" },
+  moreButton: { es: "Más", ja: "その他", fr: "Plus" },
+  newThemePlain: { es: "Tema nuevo", ja: "新しいテーマ", fr: "Nouveau thème" },
+  recentlyRemovedButton: { es: "Eliminado hace poco", ja: "最近削除した項目", fr: "Supprimés récemment" },
+  mistakesLink: { es: "Errores", ja: "間違い", fr: "Erreurs" },
+  mainHubNotebookSub: { es: "Notas de clase, con tu libro de texto al lado.", ja: "教科書を横に置いて書ける授業ノート。", fr: "Notes de cours, avec votre manuel à côté." },
+
   changeLanguageHeading: { es: "Cambiar idioma", ja: "言語を変更", fr: "Changer de langue" },
   langNameEs: { es: "Español", ja: "スペイン語", fr: "Espagnol" },
   langNameJa: { es: "Japonés", ja: "日本語", fr: "Japonais" },
@@ -66,7 +99,7 @@ const IMMERSION_STRINGS = {
   backToWelcome: { es: "Volver al inicio", ja: "トップに戻る", fr: "Retour à l'accueil" },
   mainHubHeroBadge: { es: "Cuaderno y archivos", ja: "ノート＆ファイル", fr: "Cahier et fichiers" },
   mainHubHeroDesc: {
-    es: "Cuaderno de clase, Casillero de almacenamiento, Cuaderno de ayuda y tus propias burbujas de notas — todo lo que no es un ejercicio.",
+    es: "Cuaderno de clase, Taquilla, Cuaderno de ayuda y tus propias burbujas de notas — todo lo que no es un ejercicio.",
     ja: "クラスノート、保管庫、ヘルパーノート、自分だけのメモバブル — ドリル以外のすべて。",
     fr: "Cahier de classe, Casier de stockage, Cahier d'aide et tes propres bulles de notes — tout ce qui n'est pas un exercice.",
   },
@@ -122,7 +155,7 @@ const IMMERSION_STRINGS = {
   },
   addBubbleButton: { es: "+ Añadir burbuja", ja: "+ バブルを追加", fr: "+ Ajouter une bulle" },
   personalNoteTitlePlaceholder: { es: "p. ej. Lista de tareas", ja: "例：やることリスト", fr: "p. ex. Liste de tâches" },
-  storageLockerHeading: { es: "Casillero de almacenamiento", ja: "保管庫", fr: "Casier de stockage" },
+  storageLockerHeading: { es: "Taquilla", ja: "保管庫", fr: "Casier de stockage" },
   storageLockerIntro: {
     es: "Guarda un enlace a un PDF, documento de Word o cualquier otra cosa útil — ponle un título, pega el enlace, y se abrirá en una pestaña nueva cuando lo necesites.",
     ja: "PDFやWord文書、その他役立つもののリンクを保存しましょう — タイトルを付けてリンクを貼れば、必要なときに新しいタブで開きます。",
@@ -158,7 +191,7 @@ const IMMERSION_STRINGS = {
   subVocab: { es: "Temas, palabras, conjugación de verbos, tarjetas", ja: "テーマ、単語、動詞の活用、単語カード", fr: "Thèmes, mots, conjugaison, cartes mémo" },
   subGrammar: { es: "Tus propias notas sobre estructuras y patrones", ja: "文の構造やパターンに関する自分のメモ", fr: "Tes propres notes sur les structures et les tournures" },
   subWriting: { es: "Entradas tipo diario con fecha, vinculadas a un texto de referencia", ja: "日付付きの日記形式のエントリー、参照用の文章にリンク", fr: "Entrées façon journal datées, liées à un texte de référence" },
-  subPersonalHub: { es: "Casillero de almacenamiento, notas, listas de tareas, lo que sea", ja: "保管庫、メモ、やることリスト、何でも", fr: "Casier de stockage, notes, listes de tâches, n'importe quoi" },
+  subPersonalHub: { es: "Taquilla, notas, listas de tareas, lo que sea", ja: "保管庫、メモ、やることリスト、何でも", fr: "Casier de stockage, notes, listes de tâches, n'importe quoi" },
   subReading: { es: "Textos con búsqueda de palabras al hacer clic", ja: "クリックで単語を調べられる文章", fr: "Textes avec recherche de mots en un clic" },
   subSpeaking: { es: "Grábate hablando, vinculado a un texto para leer en voz alta", ja: "音読するための文章にリンクした自分の発話の録音", fr: "Enregistre-toi en train de parler, lié à un texte à lire à voix haute" },
   comingSoon: { es: "Próximamente", ja: "近日公開", fr: "Bientôt disponible" },
@@ -218,7 +251,7 @@ const IMMERSION_STRINGS = {
   acceptAllButton: { es: "Aceptar todo", ja: "すべて採用", fr: "Tout accepter" },
   ignoreAllButton: { es: "Ignorar todo", ja: "すべて無視", fr: "Tout ignorer" },
   accentBarHint: { es: "Mayúsculas: Mayús + clic", ja: "大文字はShift＋クリック", fr: "Majuscules : Maj + clic" },
-  referenceWhileWritingHint2: { es: "Abre aquí un texto de Lectura, el Armario, tu propio texto pegado o una pestaña de notas para consultarlos mientras escribes.", ja: "読解の文章、ストレージロッカー、貼り付けた自分のテキスト、メモタブをここで開いて、書きながら参照できます。", fr: "Ouvre ici un texte de Lecture, le casier, ton propre texte collé ou un onglet de notes pour t'y référer en écrivant." },
+  referenceWhileWritingHint2: { es: "Abre aquí un texto de Lectura, un archivo de la Taquilla, tu propio texto pegado o una pestaña de notas para consultarlos mientras escribes.", ja: "読解の文章、ストレージロッカー、貼り付けた自分のテキスト、メモタブをここで開いて、書きながら参照できます。", fr: "Ouvre ici un texte de Lecture, le casier, ton propre texte collé ou un onglet de notes pour t'y référer en écrivant." },
   myNotesTabLabel: { es: "Mis notas", ja: "メモ", fr: "Mes notes" },
   pastedTextTabLabel: { es: "Texto pegado", ja: "貼り付けたテキスト", fr: "Texte collé" },
   pasteOwnTextOption: { es: "+ Pegar tu propio texto…", ja: "+ 自分のテキストを貼り付け…", fr: "+ Coller ton propre texte…" },
@@ -307,7 +340,7 @@ const IMMERSION_STRINGS = {
   confirmStructureHint: { es: "Ejecuta la detección por IA arriba al menos una vez para activar esto.", ja: "これを有効にするには、上のAI検出を少なくとも1回実行してください。", fr: "Exécutez la détection IA ci-dessus au moins une fois pour activer ceci." },
   generateMoreExamplesButton: { es: "Generar 3 ejemplos más", ja: "例文をあと3つ生成", fr: "Générer 3 exemples de plus" },
   quickConjugationTestHeading: { es: "Prueba rápida de conjugación", ja: "クイック活用テスト", fr: "Test de conjugaison rapide" },
-  sentenceTestHeading: { es: "Prueba de oraciones", ja: "文章テスト", fr: "Test de phrases" },
+  sentenceTestHeading: { es: "Prueba de frases", ja: "文章テスト", fr: "Test de phrases" },
   unlockAfterConfirmHint: { es: "Confirma la detección por IA de la plantilla de estructura arriba para desbloquear esto.", ja: "これを解除するには、上の構造テンプレートのAI検出を確定してください。", fr: "Confirmez la détection IA du modèle de structure ci-dessus pour débloquer ceci." },
   showExampleButton: { es: "Ver ejemplo", ja: "例を見る", fr: "Voir un exemple" },
   exampleOverlayTitle: { es: "Ejemplo: nota completa", ja: "例：記入済みのノート", fr: "Exemple : note remplie" },
@@ -519,7 +552,7 @@ const IMMERSION_STRINGS = {
   vocabFromBracketsHeading: { es: "Vocabulario de los paréntesis", ja: "山括弧からの語彙", fr: "Vocabulaire entre chevrons" },
   vocabFromBracketsHint: { es: "Palabras que has puesto entre paréntesis mientras escribías, esperando ser aprendidas. Ejecuta la revisión de vocabulario para completarlas.", ja: "書いている間に山括弧で囲んだ、まだ学習していない単語です。語彙チェックを実行すると埋められます。", fr: "Mots que tu as mis entre chevrons en écrivant, en attente d'être appris. Lance la vérification de vocabulaire pour les compléter." },
   notesForYourselfHeading: { es: "Notas para ti mismo/a", ja: "自分へのメモ", fr: "Notes pour toi-même" },
-  notesForYourselfHint: { es: "Privado — solo para ti. (Las mismas notas que el Cuaderno de ayuda del Espacio personal.)", ja: "非公開 — あなただけのものです。（パーソナルハブのヘルパーノートと同じメモです。）", fr: "Privé — juste pour toi. (Les mêmes notes que le Cahier d'aide de l'Espace personnel.)" },
+  notesForYourselfHint: { es: "Privado — solo para ti. (Las mismas notas que el Cuaderno de ayuda del Centro principal.)", ja: "非公開 — あなただけのものです。（パーソナルハブのヘルパーノートと同じメモです。）", fr: "Privé — juste pour toi. (Les mêmes notes que le Cahier d'aide de l'Espace personnel.)" },
   anythingToRememberPlaceholder: { es: "Cualquier cosa que quieras recordar…", ja: "覚えておきたいことを何でも…", fr: "N'importe quoi que tu veuilles te rappeler…" },
   questionsForTeacherHeading: { es: "Preguntas para tu profesor", ja: "先生への質問", fr: "Questions pour ton professeur" },
   questionsForTeacherHint: { es: "No privado — en cuanto exista una conexión con un profesor, podrá ver esto (pero nunca tus notas personales de arriba).", ja: "非公開ではありません — 先生とのつながりができると、これは見られるようになります（ただし上の個人的なメモは見られません）。", fr: "Pas privé — dès qu'une connexion avec un professeur existera, il pourra voir ceci (mais jamais tes notes personnelles ci-dessus)." },
@@ -615,7 +648,7 @@ const IMMERSION_STRINGS = {
   noBubblesYetText: { es: "Todavía no hay burbujas — añade una arriba.", ja: "まだバブルがありません — 上で追加してください。", fr: "Pas encore de bulles — ajoutes-en une ci-dessus." },
 
   // ---- Main Hub tiles (new 3-tile landing page) ----
-  mainHubTitle: { es: "Todo lo que no es un simulacro", ja: "これは訓練ではない、すべて", fr: "Tout ce qui n'est pas un exercice" },
+  mainHubTitle: { es: "Todo lo que no es un ejercicio", ja: "これは訓練ではない、すべて", fr: "Tout ce qui n'est pas un exercice" },
   makeYourOwnBubbleHeading: { es: "Crea tu propia burbuja", ja: "自分のバブルを作る", fr: "Crée ta propre bulle" },
   mainHubNotebookDesc: { es: "Notas de clase, escritas a mano sobre la marcha.", ja: "授業のメモを、その場で手書きで。", fr: "Notes de cours, écrites à la main au fur et à mesure." },
   mainHubStorageDesc: { es: "Documentos y archivos guardados de clase.", ja: "授業で配られた資料やファイル。", fr: "Documents et fichiers conservés du cours." },
@@ -834,7 +867,9 @@ function startImmersionObserver() {
 }
 
 function applyImmersion(lang) {
-  const enabled = isImmersionEnabled() && SUPPORTED_LANGUAGES.includes(lang);
+  // The opening pages don't load storage.js, where the language list lives.
+  const known = typeof SUPPORTED_LANGUAGES === "undefined" ? ["es"] : SUPPORTED_LANGUAGES;
+  const enabled = isImmersionEnabled() && known.includes(lang);
   document.body.dataset.immersionLang = enabled ? lang : "";
 
   applyImmersionToTree(document.body, lang, enabled);
@@ -851,6 +886,9 @@ function applyImmersion(lang) {
     if (enabled) setImmersionText(labelEl, nativeNameKey, lang);
     else revertImmersionText(labelEl);
   }
+
+  // Everything without a key (immersion-phrases.js).
+  if (typeof applyImmersionPhrases === "function") applyImmersionPhrases();
 }
 
 // ---- Highlight-to-translate popup ----
@@ -930,7 +968,10 @@ function addImmersionToggle(bar) {
   if (!bar || bar.querySelector(".topbar-immersion-toggle")) return;
   const label = document.getElementById("topbar-lang-label");
   if (!label) return;
+  label.insertAdjacentElement("afterend", buildImmersionToggle());
+}
 
+function buildImmersionToggle() {
   const wrapper = document.createElement("label");
   wrapper.className = "topbar-immersion-toggle";
   wrapper.title = "Immersion mode — show menus and the language name in the language you're learning";
@@ -950,8 +991,17 @@ function addImmersionToggle(bar) {
 
   wrapper.appendChild(checkbox);
   wrapper.appendChild(track);
-  label.insertAdjacentElement("afterend", wrapper);
+  return wrapper;
 }
+
+// For pages with no banner (opening page, language picker, About, account):
+// an element with id="immersion-slot" gets the same switch.
+document.addEventListener("DOMContentLoaded", () => {
+  const slot = document.getElementById("immersion-slot");
+  if (!slot) return;
+  slot.appendChild(buildImmersionToggle());
+  initImmersion("es");
+});
 
 // initTopbar(lang) (topbar.js) calls this — keeping a module-level
 // fallback of the last-seen language so the toggle button's own click

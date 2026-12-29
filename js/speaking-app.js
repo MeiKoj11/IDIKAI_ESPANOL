@@ -46,8 +46,6 @@ function initSpeakingListPage() {
   const lang = SUPPORTED_LANGUAGES.includes(langParam) ? langParam : null;
 
   if (lang) {
-    const heading = document.getElementById("speaking-heading");
-    if (heading) heading.textContent = `${SPEAKING_LANGUAGE_NAMES[lang]} Speaking`;
     const backLink = document.getElementById("speaking-back-link");
     if (backLink) backLink.href = `language-home.html?lang=${lang}`;
     const header = document.getElementById("speaking-header");
@@ -82,48 +80,42 @@ function renderEntryList(lang) {
   list.innerHTML = "";
 
   if (entries.length === 0) {
-    const li = document.createElement("li");
-    li.className = "empty-hint";
-    li.textContent = lang
-      ? `No ${SPEAKING_LANGUAGE_NAMES[lang]} entries yet — record your first one above.`
-      : "No entries yet — record your first one above.";
-    list.appendChild(li);
+    const empty = document.createElement("p");
+    empty.className = "wempty";
+    empty.textContent = "No entries yet — record your first one.";
+    empty.dataset.immersionKey = "speakingNoEntries";
+    list.appendChild(empty);
     return;
   }
 
   entries.forEach((entry) => {
-    const li = document.createElement("li");
-    li.className = `theme-item lang-${entry.language}`;
-    li.addEventListener("click", () => {
-      window.location.href = `speaking-entry.html?id=${encodeURIComponent(entry.id)}`;
-    });
-
-    const nameEl = document.createElement("span");
-    nameEl.className = "theme-name";
-    nameEl.textContent = entry.title || "Untitled entry";
-    li.appendChild(nameEl);
-
-    const meta = document.createElement("span");
-    meta.className = "theme-meta";
-
-    const dateBadge = document.createElement("span");
-    dateBadge.className = "folder-badge";
-    dateBadge.textContent = entry.date || "";
-    meta.appendChild(dateBadge);
-
-    if (entry.linkedPassageId) {
-      const passage = Storage.getPassage(entry.linkedPassageId);
-      if (passage) {
-        const linkBadge = document.createElement("span");
-        linkBadge.className = `lang-badge lang-badge-${entry.language}`;
-        linkBadge.textContent = `Linked: ${passage.title}`;
-        meta.appendChild(linkBadge);
-      }
+    const row = document.createElement("a");
+    row.className = "wrow";
+    row.href = `speaking-entry.html?id=${encodeURIComponent(entry.id)}`;
+    const title = document.createElement("h3");
+    title.lang = entry.language || "";
+    title.textContent = entry.title || "Untitled entry";
+    const date = document.createElement("span");
+    date.className = "wrow-meta";
+    date.textContent = formatSpeakingDate(entry.date);
+    row.append(title, date);
+    const passage = entry.linkedPassageId ? Storage.getPassage(entry.linkedPassageId) : null;
+    if (passage) {
+      const linked = document.createElement("span");
+      linked.className = "wrow-line2";
+      linked.textContent = `Linked: ${passage.title}`;
+      row.appendChild(linked);
     }
-
-    li.appendChild(meta);
-    list.appendChild(li);
+    list.appendChild(row);
   });
+}
+
+// "2026-12-26" -> "26 December" (with the year when it isn't this one).
+function formatSpeakingDate(dateStr) {
+  const [y, m, d] = (dateStr || "").split("-").map(Number);
+  if (!y || !m || !d) return dateStr || "";
+  const month = new Date(y, m - 1, d).toLocaleDateString("en-GB", { month: "long" });
+  return y === new Date().getFullYear() ? `${d} ${month}` : `${d} ${month} ${y}`;
 }
 
 // ---------------------------------------------------------------------
