@@ -226,6 +226,22 @@ this file and `git log` are the project's shared memory across sessions.
 - `.app-tab-strip` must not scroll or clip: only `.app-tab-strip-tabs` does,
   otherwise the "+" picker disappears.
 
+## Quick add and words to practise (first steps of a phone widget)
+
+- `quick-add.html` + `js/quick-add.js`: one word at a time, made for a phone (it
+  can be put on the iPhone Home Screen from Safari). Saves through
+  `POST /api/quick-add`, by default into a theme called "On the go".
+- **Stale pages:** every page loads all data once and saves whole lists back, so
+  an old open page would erase a quick add. `/api/data` therefore sends
+  `X-Loaded-At`, storage.js returns it as `loadedAt` with each save, and
+  `db.setUserDataFromPage` puts back quick adds that page can't have seen (table
+  `quick_adds`). Anything else that adds items outside Storage must use
+  `appendQuickItem` in `server/db.js`.
+- `Srs.pickPractice` (js/srs.js, also loadable from Node) picks missed and nearly
+  learnt words from the vocab test's results.
+- Planned next, for Mei only at first: a Claude iPhone widget that reads these
+  words through a secure connection to Idikai (never a password in the widget).
+
 ## Accounts for friends
 
 - Sign-up is by single-use invite code only (`signup.html`, `/api/signup`;

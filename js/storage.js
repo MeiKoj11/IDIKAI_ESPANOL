@@ -30,6 +30,9 @@
 */
 
 let _dataCache = {};
+// When the server handed over that data. Sent back with every save, so the
+// server can keep words added elsewhere since (see quick-add.html).
+let _dataLoadedAt = null;
 
 // Set to true only if every load attempt below fails. This is the
 // single most important safety flag in the whole sync system: it used
@@ -64,6 +67,7 @@ let _dataLoadFailed = false;
 
       if (xhr.status >= 200 && xhr.status < 300) {
         _dataCache = JSON.parse(xhr.responseText || "{}");
+        _dataLoadedAt = Number(xhr.getResponseHeader("X-Loaded-At")) || null;
         return; // success — nothing more to do
       }
 
@@ -162,7 +166,7 @@ function writeJSON(key, value, isRetry) {
   fetch("/api/data", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ key, value }),
+    body: JSON.stringify({ key, value, loadedAt: _dataLoadedAt }),
   })
     .then((res) => {
       if (res.ok && _pendingWrites[key] === value) delete _pendingWrites[key];
@@ -184,7 +188,7 @@ function flushPendingWrites() {
   Object.keys(_pendingWrites).forEach((key) => {
     const value = _pendingWrites[key];
     try {
-      const blob = new Blob([JSON.stringify({ key, value })], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ key, value, loadedAt: _dataLoadedAt })], { type: "application/json" });
       navigator.sendBeacon("/api/data", blob);
     } catch (e) {
       // Nothing more we can do at this point — the retry-on-fetch-
@@ -661,6 +665,10 @@ function saveConjugationTable(newTable) {
 function getSrsStats(cardId) {
   const all = readJSON(STORAGE_KEYS.srs, {});
   return all[cardId] || null;
+}
+
+function getAllSrsStats() {
+  return readJSON(STORAGE_KEYS.srs, {});
 }
 
 function saveSrsStats(cardId, stats) {
@@ -1830,6 +1838,7 @@ const Storage = {
   getConjugationTable,
   saveConjugationTable,
   getSrsStats,
+  getAllSrsStats,
   saveSrsStats,
   getPassages,
   getPassage,

@@ -159,6 +159,15 @@ db.exec(`
     PRIMARY KEY (user_id, month)
   );
 
+  CREATE TABLE IF NOT EXISTS quick_adds (
+    user_id INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    item TEXT NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, key, item_id)
+  );
+
   CREATE TABLE IF NOT EXISTS user_data (
     user_id INTEGER NOT NULL,
     key TEXT NOT NULL,
@@ -409,7 +418,75 @@ function importUserData(userId, blob, overwrite) {
   return { imported, skipped };
 }
 
+// ---- Quick add (one word at a time, straight into the saved list) ----
+// Pages load everything once and later save whole lists back, so a page
+// opened before a quick add would erase it with its next save. Quick adds
+// are therefore also noted here, and setUserDataFromPage() puts back any
+// the page can't have known about. Notes are dropped after 60 days.
+const QUICK_THEME_NAME = "On the go";
+const QUICK_KEEP_MS = 60 * 24 * 60 * 60 * 1000;
+
+function readUserList(userId, key) {
+  const row = db.prepare("SELECT value FROM user_data WHERE user_id = ? AND key = ?").get(userId, key);
+  const list = row ? JSON.parse(row.value) : [];
+  // Never build on something unreadable: that would overwrite it.
+  if (!Array.isArray(list)) throw new Error("Couldn't read your saved words.");
+  return list;
+}
+
+function appendQuickItem(userId, key, item) {
+  setUserData(userId, key, [...readUserList(userId, key), item]);
+  db.prepare("INSERT INTO quick_adds (user_id, key, item_id, item, added_at) VALUES (?, ?, ?, ?, ?)").run(
+    userId, key, item.id, JSON.stringify(item), Date.now()
+  );
+}
+
+// `word` has english and targetLang plus optional verb details. Saved in
+// the chosen Spanish theme, or in "On the go" (made when first needed).
+function quickAddWord(userId, word, themeId) {
+  const newId = () => Date.now().toString(36) + crypto.randomBytes(4).toString("hex");
+  const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM quick_adds WHERE added_at < ?").run(Date.now() - QUICK_KEEP_MS);
+    const themes = readUserList(userId, "vocabBank.themes").filter(
+      (t) => (t.language || "es") === "es" && t.type !== "folder"
+    );
+    let theme = themes.find((t) => t.id === themeId) || themes.find((t) => same(t.name, QUICK_THEME_NAME));
+    if (!theme) {
+      const orders = readUserList(userId, "vocabBank.themes").map((t) => (typeof t.order === "number" ? t.order : 0));
+      theme = { id: newId(), name: QUICK_THEME_NAME, language: "es", parentId: null, type: "theme", order: Math.max(-1, ...orders) + 1 };
+      appendQuickItem(userId, "vocabBank.themes", theme);
+    }
+    const duplicate = readUserList(userId, "vocabBank.words").some(
+      (w) => w.themeId === theme.id && same(w.english, word.english) && same(w.targetLang, word.targetLang)
+    );
+    const saved = { id: newId(), createdAt: Date.now(), themeId: theme.id, ...word };
+    if (!duplicate) appendQuickItem(userId, "vocabBank.words", saved);
+    db.exec("COMMIT");
+    return { theme: { id: theme.id, name: theme.name }, word: duplicate ? null : saved, duplicate };
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+// `loadedAt`: when the page doing the saving fetched its data.
+function setUserDataFromPage(userId, key, value, loadedAt) {
+  if (Array.isArray(value) && Number.isFinite(loadedAt)) {
+    const known = new Set(value.map((item) => item && item.id));
+    const missed = db
+      .prepare("SELECT item_id, item FROM quick_adds WHERE user_id = ? AND key = ? AND added_at >= ?")
+      .all(userId, key, loadedAt)
+      .filter((row) => !known.has(row.item_id));
+    if (missed.length) value = [...value, ...missed.map((row) => JSON.parse(row.item))];
+  }
+  setUserData(userId, key, value);
+}
+
 module.exports = {
+  quickAddWord,
+  setUserDataFromPage,
   createUser,
   setPassword,
   createInviteCode,

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Quick add — Idikai</title>
+  <!-- Saved to the Home Screen from Safari, this opens like an app. -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Idikai" />
+  <link rel="apple-touch-icon" href="icons/idikai-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/idikai-refresh.css" />
+</head>
+<body class="wb qa-body">
+  <main class="qa-main">
+    <div class="qa-top">
+      <a href="vocab.html?lang=es" class="wlink" data-immersion-key="sectionVocab">Vocab Bank</a>
+      <span id="immersion-slot"></span>
+    </div>
+    <h1 data-immersion-key="quickAddHeading">Add a word</h1>
+
+    <form id="qa-form" class="qa-form" autocomplete="off">
+      <fieldset class="qa-sides">
+        <legend class="sr-only" data-immersion-key="quickAddWhich">Which language is your word in?</legend>
+        <label><input type="radio" name="qa-side" value="es" checked /><span data-immersion-key="quickAddSpanish">Spanish word</span></label>
+        <label><input type="radio" name="qa-side" value="en" /><span data-immersion-key="quickAddEnglish">English word</span></label>
+      </fieldset>
+      <input type="text" id="qa-word" class="qa-input" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Your word" placeholder="Your word" required />
+      <div id="qa-meaning-wrap" hidden>
+        <label for="qa-meaning" id="qa-meaning-label">Meaning in English</label>
+        <input type="text" id="qa-meaning" class="qa-input" maxlength="300" autocapitalize="none" spellcheck="false" enterkeyhint="done" />
+        <label for="qa-theme" data-immersion-key="quickAddTheme">Save in</label>
+        <select id="qa-theme"></select>
+      </div>
+      <button type="submit" id="qa-submit" class="wbtn">Find the meaning</button>
+      <p id="qa-status" class="qa-status" role="status"></p>
+    </form>
+
+    <section class="qa-practice" aria-labelledby="qa-practice-title">
+      <h2 id="qa-practice-title" data-immersion-key="quickAddPractice">Words to practise</h2>
+      <ul id="qa-practice-list"></ul>
+      <p id="qa-practice-empty" class="sec-sub" hidden data-immersion-key="quickAddPracticeEmpty">Words you miss, or have nearly learnt, show up here after a vocab test.</p>
+    </section>
+  </main>
+  <script src="js/immersion.js"></script>
+  <script src="js/immersion-phrases.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/translate.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="js/quick-add.js"></script>
+</body>
+</html>

@@ -1849,7 +1849,30 @@ function handleApiRoute(req, res, url) {
   if (url.pathname === "/api/data" && req.method === "GET") {
     const user = getSessionUser(req);
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
+    // The page sends this back with each save (see db.setUserDataFromPage).
+    res.setHeader("X-Loaded-At", String(Date.now()));
     sendJSON(res, 200, db.getAllUserData(user.id));
+    return true;
+  }
+
+  // ---- POST /api/quick-add { english, targetLang, themeId?, ... } ----
+  // Adds one Spanish word without the caller loading or saving the list.
+  if (url.pathname === "/api/quick-add" && req.method === "POST") {
+    const user = getSessionUser(req);
+    if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
+    readJSONBody(req, 20 * 1024)
+      .then((body) => {
+        const text = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, 300) : "");
+        const word = { english: text(body.english), targetLang: text(body.targetLang), furigana: "", exampleSentence: "" };
+        if (!word.english || !word.targetLang) {
+          return sendJSON(res, 400, { error: "Write the word and its meaning." });
+        }
+        ["partOfSpeech", "verbType", "infinitive"].forEach((field) => {
+          if (text(body[field])) word[field] = text(body[field]);
+        });
+        sendJSON(res, 200, db.quickAddWord(user.id, word, text(body.themeId)));
+      })
+      .catch((err) => sendJSON(res, 400, { error: err.message }));
     return true;
   }
 
@@ -1858,9 +1881,9 @@ function handleApiRoute(req, res, url) {
     const user = getSessionUser(req);
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     readJSONBody(req, 5 * 1024 * 1024)
-      .then(({ key, value }) => {
+      .then(({ key, value, loadedAt }) => {
         if (!key) return sendJSON(res, 400, { error: "Missing key." });
-        db.setUserData(user.id, key, value);
+        db.setUserDataFromPage(user.id, key, value, loadedAt);
         sendJSON(res, 200, { ok: true });
       })
       .catch((err) => sendJSON(res, 400, { error: err.message }));

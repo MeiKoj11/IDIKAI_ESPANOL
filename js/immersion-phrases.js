@@ -550,6 +550,15 @@ What page number is printed on the page you're looking at? => ¿Qué número est
 That textbook is no longer in your Storage Locker => Ese libro ya no está en tu taquilla
 That textbook isn't in your Storage Locker any more. => Ese libro ya no está en tu taquilla.
 Open a book to link a page => Abre un libro para enlazar una página
+Your word => Tu palabra
+Find the meaning => Buscar el significado
+Meaning in English => Significado en inglés
+In Spanish => En español
+Check it, then save. => Compruébalo y guarda.
+No meaning found. Write it yourself. => No se ha encontrado el significado. Escríbelo tú.
+Couldn't save. Check your connection and try again. => No se ha podido guardar. Comprueba tu conexión e inténtalo de nuevo.
+Missed before => Fallada antes
+Nearly learnt => Casi aprendida
 Spanish sentence test => Prueba de frases
 Past perfect => Pluscuamperfecto
 Imperfect (-ra) => Imperfecto (-ra)
@@ -692,6 +701,7 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
     [/^(Moved|Copied) (\d+) words? to "(.+?)"\.(.*)$/, (m) => `${m[1] === "Moved" ? "Movidas" : "Copiadas"} a «${m[3]}»: ${m[2]}.${m[4].replace(/(\d+) (?:left behind|skipped) \(already in ".+"\)\./, "Ya estaban allí: $1.")}`],
     [/^Copied to "(.+)"\.$/, "Copiado a «$1»."],
     [/^Saved: (.+)$/, "Guardado: $1"],
+    [/^Already saved: (.+)$/, "Ya estaba guardada: $1"],
     [/^(.+) — added\.$/, "$1: añadida."],
     [/^(.+) — already in your deck\.$/, "$1: ya la tienes."],
     [/^(.+) \(already in that theme\)\.$/, "$1 (ya está en ese tema)."],

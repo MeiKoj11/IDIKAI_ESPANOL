@@ -4253,3 +4253,34 @@ body.about-body { background: var(--beige); color: #111111; }
 .card-practice-answer.card-practice-wrong { background: var(--wine); color: var(--beige); }
 .tenses-tile .tenses-tile-title { color: #111111; }
 .tenses-tile .tenses-tile-preview { color: var(--wine); font-family: var(--body); font-size: 16px; }
+
+/* ---------- Quick add (quick-add.html): one word at a time, phone first ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.wb .qa-main { max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 20px 48px; box-sizing: border-box; }
+.qa-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.qa-top .topbar-immersion-toggle, body[data-immersion-lang] .qa-top .topbar-immersion-toggle::after { color: var(--wine); }
+.qa-top .topbar-immersion-track { border-color: var(--wine); }
+.qa-top .topbar-immersion-track::before { background: var(--wine); }
+.qa-top input:checked + .topbar-immersion-track { background: var(--wine); }
+.qa-top input:checked + .topbar-immersion-track::before { background: var(--beige); }
+body.wb .qa-main h1 { margin: 14px 0 20px; color: var(--wine); font-size: 46px; font-weight: 500; line-height: 1; }
+.qa-form, #qa-meaning-wrap:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+.qa-form label { font-size: 18px; }
+.qa-sides { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; }
+.qa-sides label { position: relative; flex: 1; }
+.qa-sides input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.qa-sides span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 8px; border: 1px solid var(--wine); border-radius: 99px; color: var(--wine); text-align: center; line-height: 1.1; }
+.qa-sides input:checked + span { background: var(--wine); color: var(--beige); }
+.qa-sides input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 2px; }
+.qa-form .qa-input, .qa-form #qa-theme { width: 100%; box-sizing: border-box; min-height: 56px; padding: 0 20px; background-color: var(--beige); color: #111111; border: 1px solid var(--wine); border-radius: 28px; font-family: var(--body); font-size: 22px; }
+.qa-form #qa-theme { min-height: 48px; font-size: 18px; }
+.qa-form #qa-submit { justify-content: center; width: 100%; min-height: 54px; font-size: 20px; }
+.qa-status { min-height: 26px; margin: 0; color: var(--muted); font-size: 18px; }
+.qa-status.is-saved { color: var(--wine); font-weight: 600; }
+.qa-practice { margin-top: 26px; }
+.qa-practice h2 { margin: 0 0 8px; color: var(--wine); font-size: 30px; font-weight: 500; }
+#qa-practice-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--tan); }
+#qa-practice-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--tan); }
+#qa-practice-list strong { display: block; color: var(--wine); font-family: var(--disp); font-size: 25px; font-weight: 600; line-height: 1.15; }
+#qa-practice-list .own-text span { color: #111111; font-size: 18px; }
+#qa-practice-list em { flex: none; color: var(--muted); font-size: 16px; }

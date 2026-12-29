@@ -56,7 +56,32 @@
     return !stats || !stats.dueDate || stats.dueDate <= Date.now();
   }
 
-  const Srs = { QUALITY, defaultStats, nextReviewState, isDue };
+  // Which words deserve another look, from the vocab test's own results:
+  //   "missed": wrong last time, or wrong often and not yet steady again
+  //   "nearly": right two or three times running, not quite learnt
+  // Words never tested, and words known well, are left out. `stats` is the
+  // whole saved { wordId: stats } object.
+  function practiceKind(s) {
+    if (!s) return null;
+    if (s.repetitions === 0 || (s.easeFactor < 2.1 && s.repetitions < 3)) return "missed";
+    return s.repetitions === 2 || s.repetitions === 3 ? "nearly" : null;
+  }
+
+  function pickPractice(words, stats, count) {
+    const pick = (kind, order) =>
+      words
+        .filter((word) => practiceKind(stats[word.id]) === kind)
+        .sort((a, b) => order(stats[a.id]) - order(stats[b.id]))
+        .map((word) => ({ word, kind }));
+    const missed = pick("missed", (s) => s.easeFactor); // hardest first
+    const nearly = pick("nearly", (s) => s.dueDate); // soonest due first
+    // Mostly missed words, but always room for some nearly learnt ones.
+    const room = Math.max(Math.ceil(count * 0.6), count - nearly.length);
+    const chosen = missed.slice(0, room);
+    return chosen.concat(nearly.slice(0, count - chosen.length));
+  }
+
+  const Srs = { QUALITY, defaultStats, nextReviewState, isDue, practiceKind, pickPractice };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = Srs;
