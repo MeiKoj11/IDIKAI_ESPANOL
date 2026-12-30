@@ -2813,16 +2813,7 @@ function initMistakesPage() {
   renderMistakesList(lang);
   initTopbar(lang);
   if (typeof initHubTasks === "function") initHubTasks(lang);
-  if (lang) {
-    initAppTabs({
-      section: "writing",
-      language: lang,
-      label: `${WRITING_LANGUAGE_NAMES[lang]} Writing`,
-      href: `writing.html?lang=${lang}`,
-    });
-  } else {
-    initAppTabs(null);
-  }
+  initAppTabs(null);
 
   list.addEventListener("click", handleMistakesListClick);
 

@@ -120,12 +120,6 @@ const THEME_ICON =
 // saved is still the same word that was looked up.
 let pendingVerbInfo = null;
 
-// Quiz state
-let quizQueue = [];
-let currentCard = null;
-let conjugationQuizQueue = [];
-let currentConjugationCard = null;
-
 // The Vocab Bank is split across several pages (vocab.html -> theme.html
 // -> quiz.html / add-vocab.html), but they all load this one script for
 // simplicity. Every render/wiring function below is written to be a
@@ -477,22 +471,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   on("start-quiz", "click", handleStartQuiz);
-  on("show-answer", "click", handleShowAnswer);
-  on("quiz-got-it", "click", handleQuizGotIt);
-  on("quiz-review-again", "click", handleQuizReviewAgain);
-  on("restart-quiz", "click", handleRestartQuiz);
-
-  on("check-conjugation-answer", "click", handleCheckConjugationAnswer);
-  on("conjugation-next", "click", handleConjugationNext);
-  on("conjugation-override", "click", handleConjugationOverride);
-
-  const conjugationInput = document.getElementById("conjugation-answer-input");
-  if (conjugationInput) {
-    conjugationInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleCheckConjugationAnswer();
-    });
-  }
-
   // Global topbar (hamburger + current language) — covers vocab.html,
   // theme.html, quiz.html, and add-vocab.html, all of which share this
   // one script. A specific theme's language wins when there is one
@@ -506,20 +484,19 @@ document.addEventListener("DOMContentLoaded", () => {
     initHubTasks(activeTheme ? activeTheme.language : activeLangFilter);
   }
 
-  // Global tab strip — only add-vocab.html is a specific addressable
-  // "unit" (one theme) worth pinning as a tab; vocab.html's list,
-  // theme.html's hub, and quiz.html are transient/picker pages that just
-  // show whatever's already open without adding themselves.
-  if (document.getElementById("add-word-form") && activeTheme) {
-    initAppTabs({
-      section: "vocab",
-      language: activeTheme.language,
-      label: activeTheme.name,
-      href: `add-vocab.html?id=${encodeURIComponent(activeTheme.id)}`,
-    });
+  // The tab says which theme you are in; lists and tests use the page's title.
+  if (activeTheme && !document.getElementById("quiz-setup")) {
+    initAppTabs({ section: "vocab", language: activeTheme.language, label: activeTheme.name });
   } else {
     initAppTabs(null);
   }
+
+  // A word saved from the banner's "V" shows up straight away.
+  window.addEventListener("idikai:word-added", () => {
+    renderThemeList();
+    renderThemeTree();
+    renderWordList();
+  });
 
   // Closes any open per-card edit-icon popover (and theme.html's own
   // header edit menu) on a genuine outside click -- the popovers/menu
@@ -568,15 +545,8 @@ function performThemeRename(theme, { onDone } = {}) {
   if (theme.id === (activeTheme && activeTheme.id)) {
     activeTheme = updated;
     applyActiveThemeToUI();
-    // Keep the global app tab's label in sync too, on add-vocab.html.
-    if (document.getElementById("add-word-form")) {
-      initAppTabs({
-        section: "vocab",
-        language: activeTheme.language,
-        label: activeTheme.name,
-        href: `add-vocab.html?id=${encodeURIComponent(activeTheme.id)}`,
-      });
-    }
+    // Keep the tab's label in step too.
+    initAppTabs({ section: "vocab", language: activeTheme.language, label: activeTheme.name });
   }
   if (onDone) onDone();
 }
@@ -2784,7 +2754,7 @@ function handleStartQuiz() {
     Storage.getWords(themeId).forEach((word) => {
       const card =
         direction === "en-tl"
-          ? { prompt: word.english, answer: word.targetLang + (word.furigana ? ` (${word.furigana})` : "") }
+          ? { prompt: word.english, answer: word.targetLang + (word.furigana ? ` (${word.furigana})` : ""), accepted: word.furigana ? [word.furigana] : [] }
           : { prompt: word.targetLang, answer: word.english };
       card.id = word.id;
       cards.push(card);
@@ -2815,65 +2785,74 @@ function handleStartQuiz() {
   // Spaced repetition: cards that are due (or brand new) go first, cards
   // you've reviewed recently and aren't due yet go last — each group
   // shuffled internally so it's not always the same order.
-  quizQueue = orderAndLimit(cards);
+  const target = (activeTheme && activeTheme.language) || activeLangFilter || "es";
+  const picked = orderAndLimit(cards);
+  // Two saved words can mean the same ("ser" and "estar" for "to be"): either
+  // is right when that meaning is asked for.
+  const sameWord = (a, b) => a.prompt.trim().toLowerCase() === b.prompt.trim().toLowerCase();
+  startVocabTest(
+    picked.map((card) => ({
+      ...card,
+      lang: direction === "en-tl" || card.id.startsWith("verb:") ? target : "en",
+      accepted: cards.filter((c) => sameWord(c, card)).flatMap((c) => [c.answer, ...(c.accepted || [])]),
+    })),
+    async (card, typed) => ({ right: card.accepted.some((a) => TestRun.matches(typed, a)), correct: card.answer })
+  );
+}
+
+// Both modes of the vocab test: everything is answered first, then all the
+// answers are shown (see test-run.js). `mark(card, typed)` gives
+// { right, correct, why }; it is only asked about answers that aren't blank.
+function startVocabTest(cards, mark) {
+  const host = document.getElementById("quiz-run");
   document.getElementById("quiz-setup").hidden = true;
-  document.getElementById("quiz-done").hidden = true;
-  document.getElementById("quiz-card").hidden = false;
-  showNextCard();
-}
-
-function showNextCard() {
-  if (quizQueue.length === 0) {
-    document.getElementById("quiz-card").hidden = true;
-    document.getElementById("quiz-done").hidden = false;
-    return;
-  }
-  currentCard = quizQueue.shift();
-  document.getElementById("quiz-prompt").textContent = currentCard.prompt;
-  document.getElementById("quiz-answer").hidden = true;
-  document.getElementById("quiz-buttons").hidden = true;
-  document.getElementById("show-answer").hidden = false;
-}
-
-function handleShowAnswer() {
-  document.getElementById("quiz-answer").textContent = currentCard.answer;
-  document.getElementById("quiz-answer").hidden = false;
-  document.getElementById("quiz-buttons").hidden = false;
-  document.getElementById("show-answer").hidden = true;
-}
-
-function recordReview(quality) {
-  if (!currentCard || !currentCard.id) return;
-  const stats = Storage.getSrsStats(currentCard.id);
-  const next = Srs.nextReviewState(stats, quality);
-  Storage.saveSrsStats(currentCard.id, next);
-}
-
-function handleQuizGotIt() {
-  recordReview(Srs.QUALITY.GOOD);
-  showNextCard();
-}
-
-function handleQuizReviewAgain() {
-  recordReview(Srs.QUALITY.AGAIN);
-  // Also put it back a few cards later in THIS session, so it doesn't
-  // just repeat immediately next (separate from the SRS due date,
-  // which schedules it for a future session).
-  const insertAt = Math.min(3, quizQueue.length);
-  quizQueue.splice(insertAt, 0, currentCard);
-  showNextCard();
+  host.hidden = false;
+  const placeholder = { es: "Type it in Spanish…", ja: "Type it in Japanese…", fr: "Type it in French…", en: "Type it in English…" };
+  TestRun.ask(host, cards.map((c) => ({ prompt: c.prompt, lang: c.lang, placeholder: placeholder[c.lang] })), {
+    async onDone(answers) {
+      TestRun.wait(host, "Marking…");
+      const items = await TestRun.mapFew(cards, async (card, i) => ({
+        prompt: card.prompt,
+        lang: card.lang,
+        answer: answers[i],
+        ...(answers[i] ? await mark(card, answers[i]) : { right: false, correct: card.answer }),
+      }));
+      // Each review is worked out from how the word stood before the test, so
+      // changing a mark replaces the review instead of adding a second one.
+      const before = cards.map((c) => Storage.getSrsStats(c.id));
+      const review = (i, right) => Storage.saveSrsStats(cards[i].id, Srs.nextReviewState(before[i], right ? Srs.QUALITY.GOOD : Srs.QUALITY.AGAIN));
+      const marks = items.map((item) => item.right);
+      items.forEach((item, i) => review(i, item.right));
+      TestRun.results(host, items, {
+        onMark: (i, right) => {
+          marks[i] = right;
+          review(i, right);
+        },
+        actions: [
+          {
+            label: "Test the ones I missed",
+            line: true,
+            onClick: () => {
+              const missed = cards.filter((c, i) => !marks[i]);
+              if (missed.length) startVocabTest(missed, mark);
+              else alert("You didn't miss any.");
+            },
+          },
+          { label: "Set up another quiz", onClick: handleRestartQuiz },
+        ],
+      });
+    },
+  });
 }
 
 function handleRestartQuiz() {
-  document.getElementById("quiz-done").hidden = true;
-  document.getElementById("quiz-card").hidden = true;
-  document.getElementById("conjugation-quiz-card").hidden = true;
+  document.getElementById("quiz-run").hidden = true;
   document.getElementById("quiz-setup").hidden = false;
   renderQuizThemeCheckboxes();
 }
 
 // ---------------------------------------------------------------------
-// Verb conjugation quiz (typed answer, checked, override available)
+// Verb conjugation quiz (the test's other mode)
 // ---------------------------------------------------------------------
 
 function handleStartConjugationQuiz() {
@@ -2911,89 +2890,21 @@ function handleStartConjugationQuiz() {
     });
   });
 
-  conjugationQuizQueue = orderAndLimit(cards);
-  document.getElementById("quiz-setup").hidden = true;
-  document.getElementById("quiz-done").hidden = true;
-  document.getElementById("conjugation-quiz-card").hidden = false;
-  showNextConjugationCard();
+  startVocabTest(
+    orderAndLimit(cards).map((c) => ({
+      ...c,
+      lang: "es",
+      prompt: `Conjugate "${c.infinitive}" (${c.english}) — ${SpanishConjugator.TENSE_LABELS[c.tense]}, ${SpanishConjugator.PERSON_LABELS[c.person]}`,
+    })),
+    markConjugation
+  );
 }
 
-function showNextConjugationCard() {
-  if (conjugationQuizQueue.length === 0) {
-    document.getElementById("conjugation-quiz-card").hidden = true;
-    document.getElementById("quiz-done").hidden = false;
-    return;
-  }
-  currentConjugationCard = conjugationQuizQueue.shift();
-  const c = currentConjugationCard;
-  document.getElementById("conjugation-quiz-prompt").textContent =
-    `Conjugate "${c.infinitive}" (${c.english}) — ${SpanishConjugator.TENSE_LABELS[c.tense]}, ${SpanishConjugator.PERSON_LABELS[c.person]}`;
-
-  const input = document.getElementById("conjugation-answer-input");
-  input.value = "";
-  input.hidden = false;
-  input.disabled = false;
-  document.getElementById("check-conjugation-answer").hidden = false;
-  document.getElementById("conjugation-result").hidden = true;
-}
-
-async function handleCheckConjugationAnswer() {
-  const input = document.getElementById("conjugation-answer-input");
-  const userAnswer = input.value.trim();
-  if (!userAnswer || !currentConjugationCard) return;
-
-  const c = currentConjugationCard;
-  const isLocalMatch = SpanishConjugator.normalizeForMatch(userAnswer) === SpanishConjugator.normalizeForMatch(c.answer);
-
-  if (isLocalMatch) {
-    showConjugationResult(true, "Correct!", c.answer);
-    return;
-  }
-
-  // Not an exact/accent-insensitive match — ask Claude for a second
-  // opinion rather than failing it outright (could be a valid regional
-  // variant, or a subtler issue worth explaining rather than just
-  // "wrong").
-  document.getElementById("check-conjugation-answer").disabled = true;
-  const result = await Translate.checkConjugation(c.infinitive, c.tense, c.person, c.answer, userAnswer);
-  document.getElementById("check-conjugation-answer").disabled = false;
-
-  if (result) {
-    showConjugationResult(result.correct, result.feedback, c.answer);
-  } else {
-    showConjugationResult(
-      false,
-      "Not quite — and the grammar-check server isn't reachable for a second opinion (is it running?).",
-      c.answer
-    );
-  }
-}
-
-function showConjugationResult(correct, feedback, expectedAnswer) {
-  document.getElementById("conjugation-answer-input").hidden = true;
-  document.getElementById("check-conjugation-answer").hidden = true;
-
-  document.getElementById("conjugation-result").hidden = false;
-  document.getElementById("conjugation-result-text").textContent = correct
-    ? feedback
-    : `${feedback} Expected: "${expectedAnswer}".`;
-  document.getElementById("conjugation-override").hidden = correct;
-
-  recordConjugationReview(correct ? Srs.QUALITY.GOOD : Srs.QUALITY.AGAIN);
-}
-
-function recordConjugationReview(quality) {
-  if (!currentConjugationCard) return;
-  const stats = Storage.getSrsStats(currentConjugationCard.id);
-  Storage.saveSrsStats(currentConjugationCard.id, Srs.nextReviewState(stats, quality));
-}
-
-function handleConjugationOverride() {
-  recordConjugationReview(Srs.QUALITY.GOOD);
-  document.getElementById("conjugation-result-text").textContent = "Marked correct (overridden).";
-  document.getElementById("conjugation-override").hidden = true;
-}
-
-function handleConjugationNext() {
-  showNextConjugationCard();
+async function markConjugation(c, typed) {
+  const said = SpanishConjugator.normalizeForMatch(typed);
+  if (said === SpanishConjugator.normalizeForMatch(c.answer)) return { right: true, correct: c.answer };
+  // Not a match: ask Claude for a second opinion rather than failing it
+  // outright (it could be a valid regional variant).
+  const result = await Translate.checkConjugation(c.infinitive, c.tense, c.person, c.answer, typed);
+  return result ? { right: !!result.correct, correct: c.answer, why: result.feedback } : { right: false, correct: c.answer, why: "Couldn't get a second opinion on this one, so check it yourself." };
 }

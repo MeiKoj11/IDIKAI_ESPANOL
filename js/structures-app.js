@@ -38,6 +38,7 @@
     link.href = backHref;
     document.getElementById("gs-top-actions").replaceChildren(...(actions || []));
     document.title = title;
+    refreshAppTabBackLinks();
   }
 
   // ---- The list ----
@@ -630,82 +631,49 @@
     // Same sentence, whatever the capitals, spacing and end punctuation.
     const plain = (s) => s.normalize("NFC").toLowerCase().replace(/[¿?¡!.,;:"“”«»…]/g, " ").replace(/\s+/g, " ").trim();
 
+    // Everything is answered first; then it is all marked and shown at once.
     function run(questions) {
-      const results = [];
-      const ask = (i) => {
-        if (i >= questions.length) return finish(questions, results);
-        const q = questions[i];
-        const answer = el("textarea", { id: "gt-answer", rows: 2, maxlength: 600, class: "own-text", lang, autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
-        const msg = status();
-        const verdictBox = el("div", { role: "status" });
-        const actions = el("div", { class: "gs-actions" });
-
-        const next = (right) => {
-          results.push({ q, answer: answer.value.trim(), right });
-          Structures.recordAnswer(lang, q.structure.id, q.pattern.id, right);
-          ask(i + 1);
-        };
-        const reveal = ({ verdict, corrected, why }) => {
-          answer.readOnly = true;
-          msg.textContent = "";
-          const words = { right: "Right", nearly: "Nearly", wrong: "Not quite", shown: "The answer" };
-          verdictBox.replaceChildren(
-            el("div", { class: "gverdict" }, el("strong", {}, words[verdict]), own(corrected, "p"), why && own(why, "p"),
-              el("p", {}, el("span", {}, "Pattern:"), " ", own(show(q.pattern, "form"))))
-          );
-          const go = button(i + 1 < questions.length ? "Next" : "See your score", () => next(verdict === "right"));
-          actions.replaceChildren(go);
-          if (verdict === "nearly" || verdict === "wrong") actions.append(button("Mine was right too", () => next(true), "gb gb-line"));
-          go.focus();
-        };
-        const check = async () => {
-          const said = plain(answer.value);
-          if (!said) return answer.focus();
-          const good = [q.spanish, ...q.alternatives].find((s) => plain(s) === said);
-          if (good) return reveal({ verdict: "right", corrected: good });
-          actions.querySelectorAll("button").forEach((b) => (b.disabled = true));
-          answer.readOnly = true;
-          msg.textContent = "Marking…";
-          const out = await Structures.ask("/structure-mark", { form: q.pattern.form, meaning: q.pattern.meaning, english: q.english, spanish: q.spanish, answer: answer.value, explainIn: Structures.inSpanish() ? "es" : "en" });
-          if (!out.error) return reveal(out);
-          answer.readOnly = false;
-          actions.querySelectorAll("button").forEach((b) => (b.disabled = false));
-          msg.textContent = out.error;
-        };
-        actions.append(button("Check", check), button("I don't know", () => reveal({ verdict: "shown", corrected: q.spanish }), "gb gb-line"));
-        answer.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-            e.preventDefault();
-            if (!answer.readOnly) check();
-          }
-        });
-        root.replaceChildren(
-          el("section", { class: "gbox gq" }, el("p", { class: "gmuted" }, `Question ${i + 1} of ${questions.length}`), own(q.english, "h2"), el("label", { class: "gfield", for: "gt-answer" }, "Your Spanish", answer), verdictBox, msg, actions)
-        );
-        answer.focus();
-      };
-      ask(0);
+      const host = el("div", { class: "gbox gq" });
+      root.replaceChildren(host);
+      TestRun.ask(host, questions.map((q) => ({ prompt: q.english, label: "Your Spanish", lang, rows: 2 })), {
+        async onDone(answers) {
+          TestRun.wait(host, "Marking…");
+          finish(host, questions, await TestRun.mapFew(questions, (q, i) => check(q, answers[i])));
+        },
+      });
     }
 
-    function finish(questions, results) {
-      const right = results.filter((r) => r.right).length;
-      const missed = results.filter((r) => !r.right);
-      new Set(questions.map((q) => q.structure.id)).forEach((id) => {
-        const mine = results.filter((r) => r.q.structure.id === id);
-        Structures.recordTest(lang, id, mine.filter((r) => r.right).length, mine.length);
+    async function check(q, answer) {
+      const item = { prompt: q.english, label: `${show(q.structure, "name")}: ${show(q.pattern, "form")}`, answer, correct: q.spanish, lang };
+      if (!answer) return { ...item, right: false };
+      const good = [q.spanish, ...q.alternatives].find((s) => plain(s) === plain(answer));
+      if (good) return { ...item, right: true, correct: good };
+      const out = await Structures.ask("/structure-mark", { form: q.pattern.form, meaning: q.pattern.meaning, english: q.english, spanish: q.spanish, answer, explainIn: Structures.inSpanish() ? "es" : "en" });
+      if (out.error) return { ...item, right: null, why: "This one couldn't be marked, so compare it yourself." };
+      return { ...item, right: out.verdict === "right", correct: out.corrected || q.spanish, why: out.why };
+    }
+
+    function finish(host, questions, items) {
+      const marks = items.map((item) => item.right);
+      // How each pattern stood before this test, so a changed mark is counted
+      // instead of the first one, not as well as it.
+      const before = new Map(questions.map((q) => [q.structure.id, Structures.recentOf(lang, q.structure.id)]));
+      const record = () =>
+        before.forEach((recent, id) => {
+          const mine = questions.map((q, i) => ({ q, right: marks[i] })).filter((r) => r.q.structure.id === id && r.right !== null);
+          if (mine.length) Structures.recordTest(lang, id, recent, mine.map((r) => ({ patternId: r.q.pattern.id, right: r.right })));
+        });
+      record();
+      TestRun.results(host, items, {
+        onMark(i, right) {
+          marks[i] = right;
+          record();
+        },
+        actions: [
+          { label: "Test again", onClick: () => renderTest(which) },
+          { label: "Finish", line: true, onClick: () => (window.location.href = one ? idUrl(one.id) : url()) },
+        ],
       });
-      const again = button("Test again", () => renderTest(which));
-      root.replaceChildren(
-        el(
-          "div",
-          { class: "gs-stack gq" },
-          el("section", { class: "gbox gbox-wine gfeature" }, el("h2", {}, `${right} out of ${results.length}`), el("div", { class: "gs-actions" }, again, linkButton("Finish", one ? idUrl(one.id) : url(), "gb gb-line"))),
-          missed.length > 0 &&
-            el("section", { class: "gbox" }, el("h2", {}, "To look at again"), missed.map(({ q, answer }) =>
-              el("div", { class: "gex" }, el("p", {}, own(q.english, "span", "gmuted"), el("br"), answer && own(`${answer} → `), own(q.spanish, "strong"), el("br"), own(`${show(q.structure, "name")}: ${show(q.pattern, "form")}`, "span", "gmuted")))))
-        )
-      );
-      again.focus();
     }
 
     setup();
@@ -727,7 +695,7 @@
 
   initTopbar(lang);
   if (typeof initHubTasks === "function") initHubTasks(lang);
-  initAppTabs(screen.keep ? { section: "grammar", language: lang, label: screen.label, href: url(screen.query) } : null);
+  initAppTabs({ section: "grammar", language: lang, label: screen.label, href: screen.keep ? url(screen.query) : undefined });
   screen.draw();
   if (screen.redraw) {
     window.addEventListener("idikai:immersion", screen.draw);

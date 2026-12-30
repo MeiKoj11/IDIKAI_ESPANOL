@@ -49,11 +49,6 @@ let gacDetecting = false;
 let gacDetectError = null;
 let gacStructureConfirmed = false;
 
-// One self-graded practice session per gated box ("word" = quick
-// conjugation test, "sentence" = sentence test) — same session shape
-// and reveal-answer UI as renderCardPracticePanel elsewhere in the app.
-const gacPracticeSessions = { word: null, sentence: null };
-
 function makeGacAnchorExample() {
   return { id: Storage.uid(), target: "", translation: "", checked: false, corrected: "", note: "", checking: false, checkError: null, lastCheckedText: "" };
 }
@@ -297,209 +292,45 @@ function toggleGacPractice(style) {
     return;
   }
   panelEl.hidden = false;
-  if (!gacPracticeSessions[style]) {
-    startGacPractice(style, panelEl);
-  } else {
-    renderGacPracticePanel(style, panelEl);
-  }
+  if (!panelEl.childElementCount) startGacPractice(style, panelEl);
 }
 
-async function startGacPractice(style, panelEl) {
-  gacPracticeSessions[style] = {
-    direction: "enToJa", // "enToJa" | "jaToEn"
-    items: [],
-    usedTargets: [],
-    index: 0,
-    revealed: false,
-    correct: 0,
-    total: 0,
-    loading: true,
-    error: null,
-  };
-  renderGacPracticePanel(style, panelEl);
-  await fetchMoreGacPracticeItems(style);
-  renderGacPracticePanel(style, panelEl);
-}
-
-async function fetchMoreGacPracticeItems(style) {
-  const session = gacPracticeSessions[style];
-  if (!session) return;
-  session.loading = true;
-  session.error = null;
-
-  const name = (document.getElementById("gac-name").value || "").trim();
-  const structureTemplate = (document.getElementById("gac-structure-template").value || "").trim();
-  const anchor = gacExamples[0];
-
-  const result = await Translate.generateConjugationPractice(
-    name,
-    structureTemplate,
-    gacStructureRule,
-    anchor.target || "",
-    anchor.translation || "",
-    "ja",
-    style,
-    session.usedTargets,
-    5
-  );
-
-  session.loading = false;
-  if (result.error) {
-    session.error = result.error;
-    return;
-  }
-  result.items.forEach((item) => {
-    if (!item || !item.promptEnglish || !item.answerTarget) return;
-    session.items.push(item);
-    session.usedTargets.push(item.answerTarget);
-  });
-}
-
-function renderGacPracticePanel(style, panelEl) {
-  const session = gacPracticeSessions[style];
-  panelEl.innerHTML = "";
-  if (!session) return;
-
-  const directionRow = document.createElement("div");
-  directionRow.className = "card-practice-direction-row";
-  const directionLabel = document.createElement("label");
-  directionLabel.textContent = "Direction: ";
-  const directionSelect = document.createElement("select");
-  [
+// Rounds of five, answered in one go and then compared (grammar-app.js).
+function startGacPractice(style, panelEl) {
+  const usedTargets = [];
+  const host = document.createElement("div");
+  const select = buildPracticeDirectionRow(panelEl, [
     ["enToJa", "English → Japanese"],
     ["jaToEn", "Japanese → English"],
-  ].forEach(([value, label]) => {
-    const opt = document.createElement("option");
-    opt.value = value;
-    opt.textContent = label;
-    if (value === session.direction) opt.selected = true;
-    directionSelect.appendChild(opt);
-  });
-  directionSelect.addEventListener("click", (e) => e.stopPropagation());
-  directionSelect.addEventListener("change", () => {
-    session.direction = directionSelect.value;
-    session.revealed = false;
-    renderGacPracticePanel(style, panelEl);
-  });
-  directionLabel.appendChild(directionSelect);
-  directionRow.appendChild(directionLabel);
-  panelEl.appendChild(directionRow);
+  ], round);
+  panelEl.appendChild(host);
 
-  const scoreEl = document.createElement("div");
-  scoreEl.className = "card-practice-score";
-  scoreEl.textContent = session.total > 0 ? `${session.correct} / ${session.total} self-marked correct` : "";
-  panelEl.appendChild(scoreEl);
-
-  if (session.loading) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.textContent = "Generating practice…";
-    panelEl.appendChild(p);
-    return;
-  }
-
-  if (session.error) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.textContent = session.error;
-    panelEl.appendChild(p);
-
-    const retryBtn = document.createElement("button");
-    retryBtn.type = "button";
-    retryBtn.className = "secondary";
-    retryBtn.textContent = "Try again";
-    retryBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      await fetchMoreGacPracticeItems(style);
-      renderGacPracticePanel(style, panelEl);
+  function round() {
+    const toJa = select.value === "enToJa";
+    runSelfMarkedRound(host, {
+      lang: toJa ? "ja" : "en",
+      placeholder: toJa ? "答えを入力…" : "Your answer in English…",
+      async fetchItems() {
+        const anchor = gacExamples[0];
+        const result = await Translate.generateConjugationPractice(
+          (document.getElementById("gac-name").value || "").trim(),
+          (document.getElementById("gac-structure-template").value || "").trim(),
+          gacStructureRule,
+          anchor.target || "",
+          anchor.translation || "",
+          "ja",
+          style,
+          usedTargets,
+          5
+        );
+        if (result.error) return { error: result.error };
+        const items = result.items.filter((item) => item && item.promptEnglish && item.answerTarget);
+        usedTargets.push(...items.map((item) => item.answerTarget));
+        return { items: items.map((item) => (toJa ? { prompt: item.promptEnglish, answer: item.answerTarget } : { prompt: item.answerTarget, answer: item.promptEnglish })) };
+      },
     });
-    panelEl.appendChild(retryBtn);
-    return;
   }
-
-  if (session.index >= session.items.length) {
-    fetchMoreGacPracticeItems(style).then(() => renderGacPracticePanel(style, panelEl));
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.textContent = "Generating more practice…";
-    panelEl.appendChild(p);
-    return;
-  }
-
-  const item = session.items[session.index];
-  const isEnToJa = session.direction === "enToJa";
-  const promptText = isEnToJa ? item.promptEnglish : item.answerTarget;
-  const answerText = isEnToJa ? item.answerTarget : item.promptEnglish;
-
-  const promptEl = document.createElement("p");
-  promptEl.className = "card-practice-prompt";
-  promptEl.textContent = promptText;
-  panelEl.appendChild(promptEl);
-
-  const answerInput = document.createElement("textarea");
-  answerInput.rows = 2;
-  answerInput.placeholder = isEnToJa ? "答えを入力…" : "Your answer in English…";
-  answerInput.className = "card-practice-input";
-  answerInput.addEventListener("click", (e) => e.stopPropagation());
-  panelEl.appendChild(answerInput);
-
-  if (!session.revealed) {
-    const revealBtn = document.createElement("button");
-    revealBtn.type = "button";
-    revealBtn.textContent = "Show answer";
-    revealBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.revealed = true;
-      renderGacPracticePanel(style, panelEl);
-    });
-    panelEl.appendChild(revealBtn);
-  } else {
-    const answerEl = document.createElement("p");
-    answerEl.className = "card-practice-answer";
-    answerEl.textContent = `Model answer: ${answerText}`;
-    panelEl.appendChild(answerEl);
-
-    const judgeRow = document.createElement("div");
-    judgeRow.className = "card-practice-judge-row";
-
-    const gotItBtn = document.createElement("button");
-    gotItBtn.type = "button";
-    gotItBtn.textContent = "Got it";
-    gotItBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.total += 1;
-      session.correct += 1;
-      session.index += 1;
-      session.revealed = false;
-      renderGacPracticePanel(style, panelEl);
-    });
-    judgeRow.appendChild(gotItBtn);
-
-    const missedBtn = document.createElement("button");
-    missedBtn.type = "button";
-    missedBtn.className = "secondary";
-    missedBtn.textContent = "Missed it";
-    missedBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.total += 1;
-      session.index += 1;
-      session.revealed = false;
-      renderGacPracticePanel(style, panelEl);
-    });
-    judgeRow.appendChild(missedBtn);
-
-    panelEl.appendChild(judgeRow);
-  }
-
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.className = "secondary card-practice-close";
-  closeBtn.textContent = "Close practice";
-  closeBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    panelEl.hidden = true;
-  });
-  panelEl.appendChild(closeBtn);
+  round();
 }
 
 // ---------------------------------------------------------------------
@@ -557,8 +388,11 @@ function initGrammarAddConjugationNotePage() {
   gacPendingRuleSuggestion = null;
   gacDetecting = false;
   gacDetectError = null;
-  gacPracticeSessions.word = null;
-  gacPracticeSessions.sentence = null;
+  // The practice was for the old structure, so it starts again when opened.
+  ["word", "sentence"].forEach((style) => {
+    const panel = document.getElementById(gacPracticePanelId(style));
+    if (panel) panel.replaceChildren();
+  });
 
   const anchor = gacExamples[0];
   document.getElementById("gac-example-target").value = anchor.target || "";

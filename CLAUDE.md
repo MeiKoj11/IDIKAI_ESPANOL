@@ -81,7 +81,7 @@ inside). Styles are the "Vocab Bank: slim list and side-by-side view" block at
 the end of `idikai-refresh.css` (`.vbtn`, `#theme-list.slim-list`, `.vtree-*`,
 `.vwords`). Both lists are built by `js/vocab-app.js` (`renderThemeList`,
 `renderThemeTree`); drag-sorting only combines neighbours (same parent). The
-app tab strip is now plain underline tabs on every page.
+app tab strip is now plain underline tabs on every page (see "Tabs" below).
 
 ### The recurring CSS bug — READ THIS BEFORE ADDING A NEW BUTTON-BASED CLASS
 
@@ -278,6 +278,21 @@ this file and `git log` are the project's shared memory across sessions.
   script does both: Lock Screen shows a word, Home Screen opens an "Add a word" box
   (iOS allows no typing inside a widget). The key lives in the iPhone Keychain,
   never in this file.
+
+## Tabs, the V box and test screens
+
+- `js/app-tabs.js`: tabs work like Safari's. Following a link stays in the tab; only "+"
+  and right-click > Duplicate make one. A tab is `{id, language, stack, pos}`; `a.back-link`
+  steps back through `stack` (and says "← Back"), or uses its own address when nothing came
+  before. Every page with the strip must call `initAppTabs` (null = own address and title);
+  never pass another page's address, or Back skips a step. The browser's own back arrow
+  can't follow one tab; it switches tab to match.
+- `js/vocab-box.js`: the "V" in the banner, started by `initTopbar`, on every page with the
+  banner (needs `translate.js`). Fires `idikai:word-added`.
+- `js/test-run.js` (`TestRun.ask` / `TestRun.results`): every test answers everything first
+  and shows all the answers at the end (Mei's rule: no answer is shown mid-test). Use it for
+  any new test. Work marks out from the state BEFORE the test, since a mark can be changed.
+  Typed vocab answers: `TestRun.matches`, checked by `node scripts/check-test-run.js`.
 
 ## Accounts for friends
 

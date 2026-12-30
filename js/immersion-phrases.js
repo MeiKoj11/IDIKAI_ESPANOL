@@ -123,6 +123,29 @@ Choose at least one structure. => Elige al menos una estructura.
 Writing your questions… => Escribiendo tus preguntas…
 This can take up to a minute. => Puede tardar hasta un minuto.
 Your Spanish => Tu español
+Duplicate tab => Duplicar pestaña
+Close tab => Cerrar pestaña
+English word => Palabra en inglés
+Which language is your word in? => ¿En qué idioma está tu palabra?
+In Spanish => En español
+How many questions? => ¿Cuántas preguntas?
+Questions => Preguntas
+Finish and see answers => Terminar y ver las respuestas
+You left 1 question blank. Finish anyway? => Has dejado 1 pregunta en blanco. ¿Terminar de todos modos?
+Compare each answer with yours, then mark it. => Compara cada respuesta con la tuya y márcala.
+You: => Tú:
+Answer: => Respuesta:
+Left blank => En blanco
+I was right => La tenía bien
+Another round => Otra ronda
+Change setup => Cambiar opciones
+Test the ones I missed => Repetir las que fallé
+You didn't miss any. => No has fallado ninguna.
+Set up another quiz => Preparar otra prueba
+Vocab test => Prueba de vocabulario
+Type it in French… => Escríbelo en francés…
+Type it in Japanese… => Escríbelo en japonés…
+The ones you got right are cleared from your saved mistakes. => Las que has acertado se quitan de tus errores guardados.
 Marking… => Corrigiendo…
 I don't know => No lo sé
 Right => Correcto
@@ -838,6 +861,7 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
     [/^Add to pattern (\d+)$/, "Añadir al patrón $1"],
     [/^Question (\d+) of (\d+)$/, "Pregunta $1 de $2"],
     [/^(\d+) out of (\d+)$/, "$1 de $2"],
+    [/^You left (\d+) questions blank\. Finish anyway\?$/, "Has dejado $1 preguntas en blanco. ¿Terminar de todos modos?"],
     [/^(\d+)% read$/, "$1 % leído"],
     [/^(\d+) (?:found|selected)$/, "$1 seleccionadas"],
     [/^Undo \((\d+)\)$/, "Deshacer ($1)"],

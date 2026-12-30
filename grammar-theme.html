@@ -108,21 +108,7 @@
             <button type="button" id="grammar-practice-close-btn" class="secondary" data-immersion-key="closePracticeButton">Close practice</button>
           </div>
           <div id="grammar-practice-loading" class="hint" hidden data-immersion-key="generatingPracticePairs">Generating practice pairs…</div>
-          <div id="grammar-practice-card" class="grammar-practice-card" hidden>
-            <p id="grammar-practice-prompt-label" class="grammar-practice-prompt-label"></p>
-            <p id="grammar-practice-given" class="grammar-practice-given"></p>
-            <p id="grammar-practice-given-furigana" class="grammar-practice-given-furigana"></p>
-            <p id="grammar-practice-meaning" class="hint"></p>
-            <label class="grammar-practice-answer-label">
-              <span id="grammar-practice-answer-ask"></span>
-              <input type="text" id="grammar-practice-answer-input" autocomplete="off" />
-            </label>
-            <div id="grammar-practice-feedback" class="grammar-practice-feedback" hidden></div>
-            <div class="detection-actions">
-              <button type="button" id="grammar-practice-check-btn" data-immersion-key="checkButton">Check</button>
-              <button type="button" id="grammar-practice-next-btn" hidden data-immersion-key="nextButton">Next</button>
-            </div>
-          </div>
+          <div id="grammar-practice-card" class="grammar-practice-card" hidden></div>
         </div>
 
         <ul id="grammar-note-list" class="stack" style="margin:0; padding:0; list-style:none;"></ul>
@@ -166,6 +152,8 @@
     </div>
   </main>
   <script src="js/topbar.js"></script>
+  <script src="js/vocab-box.js"></script>
+  <script src="js/test-run.js"></script>
   <script src="js/immersion.js"></script>
   <script src="js/immersion-phrases.js"></script>
   <script src="js/app-tabs.js"></script>

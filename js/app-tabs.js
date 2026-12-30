@@ -1,57 +1,39 @@
 /*
   app-tabs.js
   -----------
-  A site-wide tab strip that sits just under the topbar, on every page
-  that has one. Lets you keep several corners of the app open at once —
-  one tab pinned to a Vocab theme, another to a Writing entry, another
-  to a Grammar folder — and jump between them without losing your place.
-  This is real page navigation on click (window.location.href), not an
-  in-page content swap, so browser back/forward and cmd-click still work
-  normally.
+  The tab strip under the topbar. It works like Safari's tabs:
+    - following links stays in the tab you are in, whatever the page;
+    - only "+" and right-click > Duplicate make another tab;
+    - every tab remembers the pages it has been through, and the page's own
+      "Back" link steps back through them. A duplicate gets its own copy.
 
-  This REPLACES Vocab Bank's own add-vocab.html-only tab strip, which
-  did the same job but only within that one page.
+  Each tab is { id, language, stack: [{ href, label, section }], pos }, where
+  stack[pos] is the page it shows. Tabs live in sessionStorage: they survive
+  reloads and clear when the browser tab closes. Addresses are kept relative
+  to the site root ("theme.html?id=1", "Grammer_New/grammar-note.html?...").
 
-  State (which tabs are open, which one is active) lives in
-  sessionStorage — same tradeoff Vocab Bank's own tabs already made:
-  survives reloads and in-app navigation, clears when the browser tab
-  closes.
+  Clicking a tab is a real page load. What it was meant to do (which tab, which
+  page of its history, or "a new tab") is left in APP_TABS_GOTO_KEY for the
+  page that opens; with nothing there, the page is an ordinary step onwards in
+  the active tab.
 
-  The strip only ever DISPLAYS tabs matching the "active language" (see
-  getActiveAppTabLanguage/setActiveAppTabLanguage) — everything else you
-  had open in another language stays saved, right where you left it,
-  just hidden until you switch back. The active language itself is set
-  from initTopbar(lang) on every single page load (see topbar.js), so
-  simply navigating to a page in a different language — via the
-  topbar's "Change language" menu, a hub tile, or any other link — is
-  what does the switching; there's no separate toggle to manage here.
+  Every page calls initAppTabs(current) once it knows its language and title:
+    - { section, language, label, href } names the page;
+    - null uses the page's own address and title.
+  Calling it again on the same page (a rename, a first save) only relabels it.
 
-  Every page that has the #app-tab-strip markup calls initAppTabs(current)
-  once, after it has resolved its own language/title — mirroring the
-  established initTopbar(lang) pattern. `current` is either:
-    - null/undefined  — this page isn't a addressable "unit" worth
-      pinning (a list/hub/picker page like theme.html or quiz.html) —
-      the strip still renders whatever's already open, just doesn't add
-      a new tab for the page itself.
-    - { section, language, label, href } — this page IS a unit worth
-      remembering (e.g. one specific Writing entry) — it's added to the
-      open tabs (or brought to the front / relabeled if already open)
-      and marked active.
+  Only tabs in the current language are shown (set by initTopbar on each page);
+  the others are kept.
 
-  section is one of: "vocab", "grammar", "writing", "speaking",
-  "reading", "personal-hub", "listening" (listening has no content page
-  yet, it only ever appears as a "coming soon" option in the picker).
+  section is one of: "vocab", "grammar", "writing", "speaking", "reading",
+  "personal-hub", "listening" (not built yet, only a "coming soon" choice).
 */
 
-const APP_TABS_SESSION_KEY = "appTabs.open";
-const APP_TABS_ACTIVE_SESSION_KEY = "appTabs.activeHref";
+const APP_TABS_SESSION_KEY = "appTabs.tabs";
+const APP_TABS_ACTIVE_SESSION_KEY = "appTabs.activeId";
 const APP_TABS_ACTIVE_LANG_KEY = "appTabs.activeLanguage";
-// Set by the "+" picker just before it navigates, so the page it lands
-// on opens as a NEW tab even when that page isn't an addressable unit
-// (e.g. "+ New entry", a list page) — without this, the landing page
-// re-pointed the tab you were already in, so "+" looked like it did
-// nothing / replaced your current tab.
-const APP_TABS_OPEN_NEW_KEY = "appTabs.openNew";
+const APP_TABS_GOTO_KEY = "appTabs.goto";
+const APP_TABS_MAX_HISTORY = 50;
 const APP_TAB_LANGUAGE_NAMES = { es: "Spanish", ja: "Japanese", fr: "French" };
 
 const APP_TAB_SECTION_LABELS = {
@@ -89,8 +71,7 @@ function setActiveAppTabLanguage(lang) {
 
 function getOpenAppTabs() {
   try {
-    const raw = sessionStorage.getItem(APP_TABS_SESSION_KEY);
-    const tabs = raw ? JSON.parse(raw) : [];
+    const tabs = JSON.parse(sessionStorage.getItem(APP_TABS_SESSION_KEY) || "[]");
     return Array.isArray(tabs) ? tabs : [];
   } catch (e) {
     return [];
@@ -103,7 +84,7 @@ function saveOpenAppTabs(tabs) {
   } catch (e) {}
 }
 
-function getActiveAppTabHref() {
+function getActiveAppTabId() {
   try {
     return sessionStorage.getItem(APP_TABS_ACTIVE_SESSION_KEY);
   } catch (e) {
@@ -111,231 +92,378 @@ function getActiveAppTabHref() {
   }
 }
 
-function setActiveAppTabHref(href) {
+function setActiveAppTabId(id) {
   try {
-    if (href) sessionStorage.setItem(APP_TABS_ACTIVE_SESSION_KEY, href);
+    if (id) sessionStorage.setItem(APP_TABS_ACTIVE_SESSION_KEY, id);
     else sessionStorage.removeItem(APP_TABS_ACTIVE_SESSION_KEY);
   } catch (e) {}
 }
 
-// A page that isn't an addressable "unit" (current === null, e.g. a
-// hub/list/picker page) still has its own real URL — used below so
-// navigating there re-points whichever tab you were in, rather than
-// leaving that tab stuck on the page you clicked away from. Only ever
-// the bare filename + query string (no directory), matching how every
-// other tab's href is already built by hand elsewhere in the app.
-function currentPageHref() {
-  const file = window.location.pathname.split("/").pop() || "index.html";
-  return file + window.location.search;
+function setAppTabGoto(goto) {
+  try {
+    if (goto) sessionStorage.setItem(APP_TABS_GOTO_KEY, JSON.stringify(goto));
+    else sessionStorage.removeItem(APP_TABS_GOTO_KEY);
+  } catch (e) {}
 }
 
-// The single entry point every page calls once. See file header for
-// what `current` should be.
-function initAppTabs(current) {
-  const strip = document.getElementById("app-tab-strip");
-  if (!strip) return; // this page doesn't have the tab-strip markup
+function takeAppTabGoto() {
+  try {
+    const goto = JSON.parse(sessionStorage.getItem(APP_TABS_GOTO_KEY) || "null");
+    sessionStorage.removeItem(APP_TABS_GOTO_KEY);
+    return goto;
+  } catch (e) {
+    return null;
+  }
+}
 
+function newAppTabId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+// Any address -> relative to the site root, without a "#...".
+function appTabHref(href) {
+  const url = new URL(href, `${window.location.origin}/`);
+  return url.pathname.slice(1) + url.search;
+}
+
+function currentPageHref() {
+  return appTabHref(window.location.pathname + window.location.search) || "index.html";
+}
+
+function currentAppTabPage(tab) {
+  return tab.stack[tab.pos];
+}
+
+// The tab this page is shown in, fixed once the page has opened. Autosave can
+// call initAppTabs while the page is being left, when another tab may already
+// be the active one.
+let appTabOfThisPage = null;
+
+// The single entry point every page calls. See the top of the file.
+function initAppTabs(current) {
+  if (!document.getElementById("app-tab-strip")) return; // no tab strip here
   if (current && current.language) setActiveAppTabLanguage(current.language);
 
-  let tabs = getOpenAppTabs();
-  let activeHref = getActiveAppTabHref();
-  let openNew = false;
-  try {
-    openNew = sessionStorage.getItem(APP_TABS_OPEN_NEW_KEY) === "1";
-    sessionStorage.removeItem(APP_TABS_OPEN_NEW_KEY);
-  } catch (e) {}
+  const page = {
+    href: current && current.href ? appTabHref(current.href) : currentPageHref(),
+    label: (current && current.label) || document.title.split(" — ")[0] || "Idikai",
+    section: (current && current.section) || null,
+  };
+  const language = getActiveAppTabLanguage();
+  const tabs = getOpenAppTabs();
 
-  if (openNew && !(current && current.href)) {
-    const here = currentPageHref();
-    if (!tabs.some((t) => t.href === here)) {
-      tabs = tabs.concat([{ href: here, label: document.title || here, language: getActiveAppTabLanguage(), section: null }]);
-      saveOpenAppTabs(tabs);
-    }
-    activeHref = here;
-    setActiveAppTabHref(activeHref);
-  } else if (current && current.href) {
-    const existingIdx = tabs.findIndex((t) => t.href === current.href);
-    const tabRecord = {
-      href: current.href,
-      label: current.label || current.href,
-      language: current.language || null,
-      section: current.section || null,
-    };
-    // The tab you're in points at this very page under its old URL
-    // (e.g. a "+ New entry" tab that has just been saved and now has a
-    // real id) — turn that tab into this one instead of adding a twin.
-    const sameTabIdx = tabs.findIndex((t) => t.href === activeHref && activeHref === currentPageHref());
-    if (existingIdx === -1 && sameTabIdx !== -1) {
-      tabs = tabs.slice();
-      tabs[sameTabIdx] = tabRecord;
-    } else if (existingIdx === -1) {
-      tabs = tabs.concat([tabRecord]);
-    } else {
-      // Keep the label fresh — a theme/entry may have been renamed
-      // since this tab was first opened.
-      tabs = tabs.slice();
-      tabs[existingIdx] = tabRecord;
-    }
+  if (appTabOfThisPage) {
+    const mine = tabs.find((t) => t.id === appTabOfThisPage);
+    if (!mine) return; // it has just been closed
+    mine.stack[mine.pos] = page;
     saveOpenAppTabs(tabs);
-    activeHref = current.href;
-    setActiveAppTabHref(activeHref);
-  } else if (activeHref) {
-    // Landed on a non-addressable page (hub/list/picker) — e.g. via a
-    // Grammar/Vocab folder's "Back" link — while some tab was active.
-    // Re-point THAT tab at here instead of leaving it referencing the
-    // page you just navigated away from, so switching tabs away and
-    // back returns you to where you actually are now, not somewhere
-    // stale. Only touches the tab you were already in; every other
-    // open tab is untouched.
-    const existingIdx = tabs.findIndex((t) => t.href === activeHref);
-    if (existingIdx !== -1) {
-      const here = currentPageHref();
-      if (tabs[existingIdx].href !== here) {
-        tabs = tabs.slice();
-        tabs[existingIdx] = { ...tabs[existingIdx], href: here, label: document.title || here };
-        saveOpenAppTabs(tabs);
-        activeHref = here;
-        setActiveAppTabHref(activeHref);
-      }
+  } else {
+    const tab = enterAppTab(tabs, page, language);
+    tab.language = language;
+    appTabOfThisPage = tab.id;
+    saveOpenAppTabs(tabs);
+    setActiveAppTabId(tab.id);
+    rememberAppTabInHistory(tab);
+  }
+
+  renderAppTabStrip();
+  wireAppTabPicker();
+  // Pages set their back link's address around now, so look once they have.
+  setTimeout(refreshAppTabBackLinks, 0);
+}
+
+// Works out which tab the page that just opened belongs to, and where in its
+// history. Changes `tabs` in place and returns the tab.
+function enterAppTab(tabs, page, language) {
+  const goto = takeAppTabGoto();
+  const open = () => {
+    const tab = { id: newAppTabId(), language, stack: [page], pos: 0 };
+    tabs.push(tab);
+    return tab;
+  };
+  if (goto && goto.newTab) return open();
+
+  if (goto) {
+    const tab = tabs.find((t) => t.id === goto.id);
+    if (tab) {
+      tab.pos = Math.max(0, Math.min(goto.pos, tab.stack.length - 1));
+      // Replaced, not added: if the page was deleted and sent us elsewhere,
+      // Back would otherwise lead to it again and again.
+      tab.stack[tab.pos] = page;
+      return tab;
     }
   }
 
-  renderAppTabStrip(tabs, activeHref);
-  wireAppTabPicker();
+  // The browser's own back and forward arrows: return to the tab, and the
+  // place in it, that the page was shown in.
+  const nav = performance.getEntriesByType("navigation")[0];
+  const was = history.state && history.state.appTab;
+  if (nav && nav.type === "back_forward" && was) {
+    const tab = tabs.find((t) => t.id === was.id);
+    const at = !tab ? -1 : tab.stack[was.pos] && tab.stack[was.pos].href === page.href ? was.pos : tab.stack.findIndex((p) => p.href === page.href);
+    if (at !== -1) {
+      tab.pos = at;
+      tab.stack[at] = page;
+      return tab;
+    }
+  }
+
+  const active = tabs.find((t) => t.id === getActiveAppTabId());
+  if (!active) return open();
+  if (currentAppTabPage(active).href !== page.href) {
+    active.stack = active.stack.slice(0, active.pos + 1).concat([page]).slice(-APP_TABS_MAX_HISTORY);
+    active.pos = active.stack.length - 1;
+  } else {
+    active.stack[active.pos] = page;
+  }
+  return active;
 }
 
-// Reordering open tabs (drag one onto another to swap its place, same
-// gesture as Safari/Chrome's own browser tabs) — native HTML5 drag and
-// drop rather than a pointer-tracking implementation, since these are
-// plain flex-row siblings and the browser already knows how to do this.
-let draggedAppTabHref = null;
+function rememberAppTabInHistory(tab) {
+  history.replaceState({ ...(history.state || {}), appTab: { id: tab.id, pos: tab.pos } }, "");
+}
 
-function buildAppTabElement(tab, activeHref) {
+// A page the browser kept whole and shows again doesn't run its scripts anew.
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted || !appTabOfThisPage) return;
+  const tabs = getOpenAppTabs();
+  const tab = tabs.find((t) => t.id === appTabOfThisPage);
+  if (!tab) return window.location.reload(); // its tab was closed since
+  const was = history.state && history.state.appTab;
+  if (was && tab.stack[was.pos] && tab.stack[was.pos].href === currentPageHref()) tab.pos = was.pos;
+  setAppTabGoto(null);
+  saveOpenAppTabs(tabs);
+  setActiveAppTabId(tab.id);
+  renderAppTabStrip();
+});
+
+// Opens a tab at one of the pages in its history.
+function goToAppTab(tab, pos) {
+  setAppTabGoto({ id: tab.id, pos });
+  window.location.href = `/${tab.stack[pos].href}`;
+}
+
+const isPlainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+// If leaving was cancelled ("stay on this page"), what it was for is dropped
+// at the next click.
+document.addEventListener("click", () => setAppTabGoto(null), true);
+
+// ---- Back links: the page you were on before in this tab ----
+
+function previousAppTabPage() {
+  const tab = getOpenAppTabs().find((t) => t.id === appTabOfThisPage);
+  return tab && tab.pos > 0 ? { tab, page: tab.stack[tab.pos - 1] } : null;
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest && e.target.closest("a.back-link");
+  if (!link || e.defaultPrevented || !isPlainClick(e)) return;
+  const previous = previousAppTabPage();
+  if (!previous) return; // nothing before this: the link goes up a level
+  e.preventDefault();
+  goToAppTab(previous.tab, previous.tab.pos - 1);
+});
+
+// "Back to Grammar" would be wrong when Back leads somewhere else.
+function refreshAppTabBackLinks() {
+  const previous = previousAppTabPage();
+  if (!previous) return;
+  document.querySelectorAll("a.back-link").forEach((link) => {
+    if (appTabHref(link.href) === previous.page.href || link.dataset.immersionKey === "backPlain") return;
+    link.textContent = "← Back";
+    link.dataset.immersionKey = "backPlain";
+    if (typeof retranslateImmersionElement === "function") retranslateImmersionElement(link);
+  });
+}
+
+// ---- The strip ----
+
+let draggedAppTabId = null;
+
+function buildAppTabElement(tab) {
+  const page = currentAppTabPage(tab);
+  const isActive = tab.id === appTabOfThisPage;
   const a = document.createElement("a");
-  a.href = tab.href;
-  a.className = "app-tab" + (tab.language ? ` lang-${tab.language}` : "") + (tab.href === activeHref ? " active" : "");
-  a.title = tab.label;
+  a.href = `/${page.href}`;
+  a.className = "app-tab" + (tab.language ? ` lang-${tab.language}` : "") + (isActive ? " active" : "");
+  if (isActive) a.setAttribute("aria-current", "page");
+  a.title = page.label;
   a.draggable = true;
 
   const label = document.createElement("span");
   label.className = "app-tab-label";
-  label.textContent = tab.label;
+  label.textContent = page.label;
   a.appendChild(label);
 
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "app-tab-close";
   closeBtn.textContent = "×";
-  closeBtn.setAttribute("aria-label", `Close ${tab.label} tab`);
+  closeBtn.setAttribute("aria-label", `Close ${page.label} tab`);
   closeBtn.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    closeAppTab(tab.href);
+    closeAppTab(tab.id);
   });
   a.appendChild(closeBtn);
 
+  a.addEventListener("click", (e) => {
+    if (!isPlainClick(e)) return;
+    e.preventDefault();
+    if (!isActive) goToAppTab(tab, tab.pos);
+  });
+  a.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    openAppTabMenu(tab, a, e);
+  });
+
   a.addEventListener("dragstart", (e) => {
-    draggedAppTabHref = tab.href;
+    draggedAppTabId = tab.id;
     a.classList.add("app-tab-dragging");
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = "move";
-      // Some browsers (Firefox) require data to be set for the drag to
-      // actually start — the value itself isn't used, reordering reads
-      // draggedAppTabHref instead.
-      e.dataTransfer.setData("text/plain", tab.href);
+      e.dataTransfer.setData("text/plain", page.label); // Firefox needs some data to start a drag
     }
   });
-
   a.addEventListener("dragover", (e) => {
-    if (!draggedAppTabHref || draggedAppTabHref === tab.href) return;
+    if (!draggedAppTabId || draggedAppTabId === tab.id) return;
     e.preventDefault(); // required to allow a drop
     if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
   });
-
   a.addEventListener("drop", (e) => {
-    if (!draggedAppTabHref || draggedAppTabHref === tab.href) return;
+    if (!draggedAppTabId || draggedAppTabId === tab.id) return;
     e.preventDefault();
-    reorderAppTabs(draggedAppTabHref, tab.href);
+    reorderAppTabs(draggedAppTabId, tab.id);
   });
-
   a.addEventListener("dragend", () => {
-    draggedAppTabHref = null;
+    draggedAppTabId = null;
     a.classList.remove("app-tab-dragging");
   });
 
   return a;
 }
 
-// Only tabs matching the currently active language are shown — every
-// other open tab stays exactly as it was in sessionStorage (still
-// there, in order, with whatever page it was left on), just filtered
-// out of THIS render. A tab with no language (shouldn't normally
-// happen — every call site always passes one — but kept as a safe
-// fallback) is never hidden, rather than silently disappearing.
+// Tabs in another language stay saved, just not shown.
 function visibleAppTabs(tabs) {
   const activeLang = getActiveAppTabLanguage();
   if (!activeLang) return tabs;
   return tabs.filter((t) => !t.language || t.language === activeLang);
 }
 
-function renderAppTabStrip(tabs, activeHref) {
+function renderAppTabStrip() {
   const tabsContainer = document.getElementById("app-tab-strip-tabs");
   if (!tabsContainer) return;
-  tabsContainer.innerHTML = "";
-  visibleAppTabs(tabs).forEach((tab) => tabsContainer.appendChild(buildAppTabElement(tab, activeHref)));
+  closeAppTabMenu();
+  tabsContainer.replaceChildren(...visibleAppTabs(getOpenAppTabs()).map(buildAppTabElement));
 }
 
-// Moves the dragged tab to sit where the target tab currently is,
-// shifting the rest over — a plain array move, not a swap.
-function reorderAppTabs(draggedHref, targetHref) {
+// Moves the dragged tab to where the other one is, shifting the rest over.
+function reorderAppTabs(draggedId, targetId) {
   const tabs = getOpenAppTabs();
-  const fromIdx = tabs.findIndex((t) => t.href === draggedHref);
-  const toIdx = tabs.findIndex((t) => t.href === targetHref);
+  const fromIdx = tabs.findIndex((t) => t.id === draggedId);
+  const toIdx = tabs.findIndex((t) => t.id === targetId);
   if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
-
   const [moved] = tabs.splice(fromIdx, 1);
   tabs.splice(toIdx, 0, moved);
   saveOpenAppTabs(tabs);
-  renderAppTabStrip(tabs, getActiveAppTabHref());
+  renderAppTabStrip();
 }
 
-// A page can opt in to being asked before its own tab is closed by
-// setting these two globals (writing-app.js does, for its edit-mode
-// autosave): appTabDirtyCheck() reports whether there's anything not
-// yet saved, appTabDirtySave() saves it. Only relevant for the tab
-// matching the page you're actually looking at right now — a
-// background tab is a different page load with its own autosave
-// already keeping itself safe independently.
-function currentAppTabHref() {
-  return window.location.pathname.split("/").pop() + window.location.search;
+// ---- Right-click on a tab: Duplicate, Close ----
+
+function closeAppTabMenu() {
+  const menu = document.getElementById("app-tab-menu");
+  if (menu) menu.remove();
 }
 
-function closeAppTab(href) {
-  const wasActive = getActiveAppTabHref() === href;
-  const isCurrentPage = href === currentAppTabHref();
+function openAppTabMenu(tab, tabEl, e) {
+  closeAppTabMenu();
+  const menu = document.createElement("div");
+  menu.id = "app-tab-menu";
+  menu.className = "app-tab-menu";
+  menu.setAttribute("role", "menu");
+  [
+    ["Duplicate tab", () => duplicateAppTab(tab.id)],
+    ["Close tab", () => closeAppTab(tab.id)],
+  ].forEach(([label, action]) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.textContent = label;
+    item.addEventListener("click", () => {
+      closeAppTabMenu();
+      action();
+    });
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
 
-  if (isCurrentPage && typeof window.appTabDirtyCheck === "function" && window.appTabDirtyCheck()) {
+  // Opened from the keyboard there is no pointer, so use the tab itself.
+  const box = tabEl.getBoundingClientRect();
+  const x = e.clientX || box.left;
+  const y = e.clientY || box.bottom;
+  menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8))}px`;
+
+  const items = [...menu.children];
+  items[0].focus();
+  menu.addEventListener("keydown", (k) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[k.key];
+    if (step) {
+      k.preventDefault();
+      items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+    } else if (k.key === "Escape") {
+      closeAppTabMenu();
+      tabEl.focus();
+    }
+  });
+}
+
+document.addEventListener("pointerdown", (e) => {
+  if (!(e.target.closest && e.target.closest("#app-tab-menu"))) closeAppTabMenu();
+});
+window.addEventListener("scroll", closeAppTabMenu, { passive: true });
+
+// The copy sits beside the original, on the same page, with the same pages
+// behind it, and becomes the tab you are in.
+function duplicateAppTab(id) {
+  const tabs = getOpenAppTabs();
+  const at = tabs.findIndex((t) => t.id === id);
+  if (at === -1) return;
+  const copy = { ...tabs[at], id: newAppTabId(), stack: tabs[at].stack.map((p) => ({ ...p })) };
+  tabs.splice(at + 1, 0, copy);
+  saveOpenAppTabs(tabs);
+  if (id !== appTabOfThisPage) return goToAppTab(copy, copy.pos);
+  // Already looking at this very page, so nothing needs to load.
+  appTabOfThisPage = copy.id;
+  setActiveAppTabId(copy.id);
+  rememberAppTabInHistory(copy);
+  renderAppTabStrip();
+}
+
+// A page can ask to be checked before its own tab is closed by setting
+// appTabDirtyCheck() (anything unsaved?) and appTabDirtySave() (save it), as
+// writing-app.js does. Other tabs saved themselves when they were left.
+function closeAppTab(id) {
+  const isThisPage = id === appTabOfThisPage;
+  if (isThisPage && typeof window.appTabDirtyCheck === "function" && window.appTabDirtyCheck()) {
     const save = confirm("You have unsaved changes here. Click OK to save before closing this tab, or Cancel to keep editing.");
     if (!save) return; // stay put — nothing closed, nothing lost
     if (typeof window.appTabDirtySave === "function") window.appTabDirtySave();
   }
 
-  let tabs = getOpenAppTabs();
-  tabs = tabs.filter((t) => t.href !== href);
-  saveOpenAppTabs(tabs);
+  const before = getOpenAppTabs();
+  const shown = visibleAppTabs(before);
+  const at = shown.findIndex((t) => t.id === id);
+  saveOpenAppTabs(before.filter((t) => t.id !== id));
+  if (!isThisPage) return renderAppTabStrip();
 
-  if (wasActive) {
-    // Land on another tab in the SAME language, not just whichever tab
-    // happens to be last overall — jumping into a different language's
-    // tab here would be exactly the cross-language mixing this filter
-    // exists to avoid.
-    const candidates = visibleAppTabs(tabs);
-    const next = candidates[candidates.length - 1];
-    setActiveAppTabHref(next ? next.href : null);
-    window.location.href = next ? next.href : "index.html";
-    return;
-  }
-  renderAppTabStrip(tabs, getActiveAppTabHref());
+  // Like Safari: the neighbour on the right, or else on the left.
+  const next = shown[at + 1] || shown[at - 1];
+  setActiveAppTabId(next ? next.id : null);
+  if (next) goToAppTab(next, next.pos);
+  else window.location.href = "/index.html";
 }
 
 // ---- the "+" picker: choose a section, then (for most sections) a
@@ -413,14 +541,12 @@ function wireAppTabPicker() {
 
 function openAppTabFromPicker(href) {
   resetAppTabPicker();
-  try {
-    sessionStorage.setItem(APP_TABS_OPEN_NEW_KEY, "1");
-  } catch (e) {}
-  // Already on exactly that page (e.g. "+ New entry" while on a blank
-  // new entry): a same-URL navigation looks like nothing happened, so
+  setAppTabGoto({ newTab: true });
+  // Already on exactly that page (e.g. "+ New entry" while on a blank new
+  // entry): going to the same address again looks like nothing happened, so
   // force a real reload.
   if (href === currentPageHref()) window.location.reload();
-  else window.location.href = href;
+  else window.location.href = `/${href}`;
 }
 
 function resetAppTabPicker() {

@@ -124,6 +124,15 @@
           </div>
         </div>
 
+        <div class="tenses-test-section">
+          <div class="tenses-test-section-head"><span>How many questions?</span></div>
+          <div class="tenses-test-direction-options">
+            <label><input type="radio" name="tenses-test-count" value="10" checked /> 10</label>
+            <label><input type="radio" name="tenses-test-count" value="20" /> 20</label>
+            <label><input type="radio" name="tenses-test-count" value="30" /> 30</label>
+          </div>
+        </div>
+
         <div class="tenses-test-setup-actions">
           <button type="button" id="tenses-test-start-btn" data-immersion-key="startTestButton">Start test</button>
         </div>
@@ -131,25 +140,16 @@
 
       <div id="tenses-test-quiz" class="card-practice-panel" hidden>
         <div class="card-practice-top-row">
-          <span id="tenses-test-score" class="card-practice-score"></span>
           <button type="button" id="tenses-test-restart-btn" class="secondary tiny" data-immersion-key="backToSetupButton">← Change setup</button>
         </div>
-        <p id="tenses-test-prompt" class="card-practice-prompt"></p>
-        <button type="button" id="tenses-test-show-infinitive-btn" class="secondary tiny" hidden data-immersion-key="showInfinitiveButton">Show infinitive</button>
-        <p id="tenses-test-infinitive-reveal" class="tenses-test-infinitive-reveal" hidden></p>
-        <label>
-          <input type="text" id="tenses-test-input" class="card-practice-input" autocomplete="off" />
-        </label>
-        <div id="tenses-test-feedback" hidden></div>
-        <div class="card-practice-judge-row">
-          <button type="button" id="tenses-test-check-btn" data-immersion-key="checkButton">Check</button>
-          <button type="button" id="tenses-test-next-btn" hidden data-immersion-key="nextButton">Next</button>
-        </div>
+        <div id="tenses-test-run"></div>
       </div>
     </div>
   </main>
 
   <script src="js/topbar.js"></script>
+  <script src="js/vocab-box.js"></script>
+  <script src="js/test-run.js"></script>
   <script src="js/immersion.js"></script>
   <script src="js/immersion-phrases.js"></script>
   <script src="js/app-tabs.js"></script>

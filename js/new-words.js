@@ -139,6 +139,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initTopbar("es");
+    initAppTabs(null);
     const waiting = Storage.getLookupLater();
     waiting.forEach((item) => $("nw-list").appendChild(renderRow(item)));
     $("nw-empty").hidden = waiting.length > 0;

@@ -257,19 +257,30 @@ const Structures = (() => {
   }
 
   // Test results: the last 6 answers per pattern, and the last score.
-  function recordAnswer(language, id, patternId, right) {
-    const next = (recent) => [...(recent || []), !!right].slice(-6);
+  // The last few results of each pattern: { patternId: [true, false, ...] }.
+  function recentOf(language, id) {
     const s = get(language, id);
-    if (!s) return;
-    if (!s.builtin) changeOwn(language, id, (o) => o.patterns.forEach((p) => p.id === patternId && (p.recent = next(p.recent))));
-    else updateBuiltin(id, (mine) => (mine.recent = { ...mine.recent, [patternId]: next((mine.recent || {})[patternId]) }));
+    return s ? Object.fromEntries(s.patterns.map((p) => [p.id, (p.recent || []).slice()])) : {};
   }
-  function recordTest(language, id, right, total) {
-    const lastTest = { right, total, at: Date.now() };
+  // Saves one test. `before` is recentOf() from before it, so that saving the
+  // same test again with a changed mark replaces what was saved.
+  function recordTest(language, id, before, answers) {
+    const recent = { ...before };
+    answers.forEach(({ patternId, right }) => (recent[patternId] = [...(recent[patternId] || []), !!right].slice(-6)));
+    const lastTest = { right: answers.filter((a) => a.right).length, total: answers.length, at: Date.now() };
     const s = get(language, id);
     if (!s) return;
-    if (!s.builtin) changeOwn(language, id, (o) => (o.lastTest = lastTest));
-    else updateBuiltin(id, (mine) => (mine.lastTest = lastTest));
+    if (!s.builtin) {
+      changeOwn(language, id, (o) => {
+        o.lastTest = lastTest;
+        o.patterns.forEach((p) => recent[p.id] && recent[p.id].length && (p.recent = recent[p.id]));
+      });
+    } else {
+      updateBuiltin(id, (mine) => {
+        mine.lastTest = lastTest;
+        mine.recent = { ...mine.recent, ...Object.fromEntries(Object.entries(recent).filter(([, r]) => r.length)) };
+      });
+    }
   }
 
   const rate = (p) => ((p.recent || []).length ? p.recent.filter(Boolean).length / p.recent.length : null);
@@ -335,7 +346,7 @@ const Structures = (() => {
   }
 
   return {
-    isSection, section, all, get, save, addExample, removeExample, setTranslation, addPattern, removePattern, recordAnswer, recordTest,
+    isSection, section, all, get, save, addExample, removeExample, setTranslation, addPattern, removePattern, recentOf, recordTest,
     isWeak, testable, shareOut, countExamples, hide, show, inSpanish, fillSpanish, ask, sentenceAround,
   };
 })();

@@ -21,8 +21,7 @@
 // translate.js, grammar-concepts.js, ja-conjugator.js, grammar-app.js):
 // getQueryParam, initTopbar, initHubTasks, initAppTabs,
 // buildExamplesDisplayBlock, startConjugationPractice,
-// conjugationPracticeSessions, startCardPractice, renderCardPracticePanel,
-// grammarCardPracticeSessions.
+// openCardPractice.
 
 function levelImmersionKey(level) {
   const key = (level || "").toLowerCase();
@@ -248,18 +247,12 @@ function initGrammarNotePage() {
   if (note.practiceType === "conjugation") {
     practiceDetails.addEventListener("toggle", () => {
       if (!practiceDetails.open) return;
-      if (!conjugationPracticeSessions[note.id]) {
-        startConjugationPractice(note, practiceRoot);
-      }
+      if (!practiceRoot.childElementCount) startConjugationPractice(note, practiceRoot);
     });
   } else if (note.grammarLabel) {
     practiceDetails.addEventListener("toggle", () => {
       if (!practiceDetails.open) return;
-      if (!grammarCardPracticeSessions[note.id]) {
-        startCardPractice(note, practiceRoot);
-      } else {
-        renderCardPracticePanel(note, practiceRoot);
-      }
+      openCardPractice(note, practiceRoot);
     });
   } else {
     practiceDetails.hidden = true;

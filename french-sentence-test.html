@@ -145,20 +145,7 @@
           <button type="button" id="tenses-test-retest-back-btn" class="secondary tiny" data-immersion-key="backToSetupButton">← Change setup</button>
         </div>
 
-        <div id="tenses-test-retest-card" hidden>
-          <p class="hint" data-immersion-key="translateToFrenchLabel">Translate to French:</p>
-          <p id="tenses-test-retest-prompt" class="card-practice-prompt"></p>
-          <button type="button" id="tenses-test-retest-show-btn" data-immersion-key="showAnswerButton">Show answer</button>
-          <p id="tenses-test-retest-answer" class="card-practice-answer" hidden></p>
-          <div id="tenses-test-retest-buttons" class="card-practice-judge-row" hidden>
-            <button type="button" id="tenses-test-retest-got-it-btn" data-immersion-key="gotItRightButton">Got it right</button>
-            <button type="button" id="tenses-test-retest-again-btn" class="secondary" data-immersion-key="reviewAgainButton">Got it wrong — review again</button>
-          </div>
-        </div>
-
-        <div id="tenses-test-retest-done" class="tenses-test-setup-actions" hidden>
-          <p class="hint" data-immersion-key="retestDoneHint">You've gone through all your saved mistakes! Any you got right are cleared from this list.</p>
-        </div>
+        <div id="tenses-test-retest-run"></div>
       </div>
 
       <div id="tenses-test-loading-screen" class="card-practice-panel" hidden>
@@ -246,6 +233,8 @@
   </div>
 
   <script src="js/topbar.js"></script>
+  <script src="js/vocab-box.js"></script>
+  <script src="js/test-run.js"></script>
   <script src="js/immersion.js"></script>
   <script src="js/immersion-phrases.js"></script>
   <script src="js/app-tabs.js"></script>

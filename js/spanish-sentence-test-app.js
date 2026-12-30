@@ -593,7 +593,6 @@ function backToSetup() {
   document.getElementById("tenses-test-save-status").hidden = true;
   document.getElementById("lookup-panel").hidden = true;
   closeMistakePanel();
-  retestSession = null;
   sentenceTestSession = null;
   renderSavedTestsList();
   renderRetestSection();
@@ -897,16 +896,10 @@ function backFromSavedDetail() {
 }
 
 // ---------------------------------------------------------------------
-// Retest your mistakes — a small EN->TL flashcard quiz over just the
-// conjugation-error entries saved from the mistake panel (see
-// handleMistakePanelSaveConjugation). Same self-marking shape as the
-// Vocab Bank's own quiz (Show answer, then Got it/Review again), not
-// AI-graded. Getting a card right removes it from the saved pool
-// entirely — the whole point of "retest your mistakes" is to shrink
-// this list as each form gets mastered, not to keep it around forever.
+// Retest your mistakes — the forms saved from the mistake panel (see
+// handleMistakePanelSaveConjugation), answered in one go and then marked.
+// The ones that were right leave the saved list. See js/test-run.js.
 // ---------------------------------------------------------------------
-
-let retestSession = null; // { queue, current }
 
 function renderRetestSection() {
   const section = document.getElementById("tenses-test-retest-section");
@@ -919,68 +912,14 @@ function renderRetestSection() {
   }
 }
 
-function shuffleArray(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = arr[i];
-    arr[i] = arr[j];
-    arr[j] = tmp;
-  }
-  return arr;
-}
-
 function startRetest() {
-  const mistakes = Storage.getConjugationMistakes("es");
-  if (!mistakes.length) return;
-  retestSession = { queue: shuffleArray(mistakes.slice()), current: null };
-
+  if (!Storage.getConjugationMistakes("es").length) return;
   document.getElementById("tenses-test-setup").hidden = true;
   document.getElementById("tenses-test-retest-quiz").hidden = false;
-  document.getElementById("tenses-test-retest-done").hidden = true;
-  document.getElementById("tenses-test-retest-card").hidden = false;
-  showNextRetestCard();
-}
-
-function showNextRetestCard() {
-  const session = retestSession;
-  if (!session) return;
-
-  if (!session.queue.length) {
-    document.getElementById("tenses-test-retest-card").hidden = true;
-    document.getElementById("tenses-test-retest-done").hidden = false;
-    return;
-  }
-
-  session.current = session.queue.shift();
-  document.getElementById("tenses-test-retest-prompt").textContent = session.current.translation;
-  const answerEl = document.getElementById("tenses-test-retest-answer");
-  answerEl.textContent = session.current.targetForm;
-  answerEl.hidden = true;
-  document.getElementById("tenses-test-retest-buttons").hidden = true;
-  document.getElementById("tenses-test-retest-show-btn").hidden = false;
-}
-
-function handleRetestShowAnswer() {
-  document.getElementById("tenses-test-retest-answer").hidden = false;
-  document.getElementById("tenses-test-retest-buttons").hidden = false;
-  document.getElementById("tenses-test-retest-show-btn").hidden = true;
-}
-
-function handleRetestGotIt() {
-  if (!retestSession || !retestSession.current) return;
-  Storage.deleteConjugationMistake(retestSession.current.id);
-  showNextRetestCard();
-}
-
-function handleRetestAgain() {
-  if (!retestSession || !retestSession.current) return;
-  const insertAt = Math.min(3, retestSession.queue.length);
-  retestSession.queue.splice(insertAt, 0, retestSession.current);
-  showNextRetestCard();
+  TestRun.retestMistakes(document.getElementById("tenses-test-retest-run"), "es", "Type it in Spanish…", backFromRetest);
 }
 
 function backFromRetest() {
-  retestSession = null;
   document.getElementById("tenses-test-retest-quiz").hidden = true;
   document.getElementById("tenses-test-setup").hidden = false;
   renderRetestSection();
@@ -1319,12 +1258,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (retestStartBtn) retestStartBtn.addEventListener("click", startRetest);
   const retestBackBtn = document.getElementById("tenses-test-retest-back-btn");
   if (retestBackBtn) retestBackBtn.addEventListener("click", backFromRetest);
-  const retestShowBtn = document.getElementById("tenses-test-retest-show-btn");
-  if (retestShowBtn) retestShowBtn.addEventListener("click", handleRetestShowAnswer);
-  const retestGotItBtn = document.getElementById("tenses-test-retest-got-it-btn");
-  if (retestGotItBtn) retestGotItBtn.addEventListener("click", handleRetestGotIt);
-  const retestAgainBtn = document.getElementById("tenses-test-retest-again-btn");
-  if (retestAgainBtn) retestAgainBtn.addEventListener("click", handleRetestAgain);
   renderRetestSection();
 
   const vocabDrawerToggle = document.getElementById("vocab-drawer-toggle");

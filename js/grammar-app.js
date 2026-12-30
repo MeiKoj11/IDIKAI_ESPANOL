@@ -423,9 +423,7 @@ function initGrammarConjugationNotePage() {
   const practiceDetails = document.getElementById("conj-practice-details");
   practiceDetails.addEventListener("toggle", () => {
     if (!practiceDetails.open) return;
-    if (!conjugationPracticeSessions[freshNote.id]) {
-      startConjugationPractice(freshNote, practiceRoot);
-    }
+    if (!practiceRoot.childElementCount) startConjugationPractice(freshNote, practiceRoot);
   });
 
   panel.hidden = false;
@@ -443,7 +441,7 @@ function initGrammarConjugationNotePage() {
 // (["transitive"]/["intransitive"]) or this would need a small adapter
 // — not attempted here since only one concept exists so far.
 
-let grammarPracticeSession = null; // { theme, concept, queue, usedWords, correct, total, current }
+let grammarPracticeSession = null; // { theme, concept, queue, usedWords }
 
 function initGrammarPracticeCTA(theme) {
   const cta = document.getElementById("grammar-practice-cta");
@@ -477,44 +475,14 @@ function initGrammarPracticeCTA(theme) {
     closeBtn.addEventListener("click", closeGrammarPractice);
   }
 
-  const checkBtn = document.getElementById("grammar-practice-check-btn");
-  if (checkBtn && !checkBtn.dataset.wired) {
-    checkBtn.dataset.wired = "true";
-    checkBtn.addEventListener("click", handleGrammarPracticeCheck);
-  }
-
-  const nextBtn = document.getElementById("grammar-practice-next-btn");
-  if (nextBtn && !nextBtn.dataset.wired) {
-    nextBtn.dataset.wired = "true";
-    nextBtn.addEventListener("click", renderNextGrammarPracticeQuestion);
-  }
-
-  const answerInput = document.getElementById("grammar-practice-answer-input");
-  if (answerInput && !answerInput.dataset.wired) {
-    answerInput.dataset.wired = "true";
-    answerInput.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      const nextBtnEl = document.getElementById("grammar-practice-next-btn");
-      if (nextBtnEl && !nextBtnEl.hidden) {
-        renderNextGrammarPracticeQuestion();
-      } else {
-        handleGrammarPracticeCheck();
-      }
-    });
-  }
 }
 
 async function startGrammarPractice(theme, concept) {
-  grammarPracticeSession = { theme, concept, queue: [], usedWords: [], correct: 0, total: 0, current: null };
+  grammarPracticeSession = { theme, concept, queue: [], usedWords: [] };
 
   document.getElementById("grammar-practice-cta").hidden = true;
   document.getElementById("grammar-practice-panel").hidden = false;
-  document.getElementById("grammar-practice-card").hidden = true;
-  updateGrammarPracticeScore();
-
-  const gotMore = await fetchMoreGrammarPracticePairs();
-  if (gotMore) renderNextGrammarPracticeQuestion();
+  await runGrammarPracticeRound();
 }
 
 // Fetches another batch of pairs from the AI, turns each into one
@@ -565,89 +533,32 @@ async function fetchMoreGrammarPracticePairs() {
   return session.queue.length > 0;
 }
 
-function renderNextGrammarPracticeQuestion() {
+// One round: a batch of pairs, answered in one go and then marked.
+async function runGrammarPracticeRound() {
   const session = grammarPracticeSession;
-  if (!session) return;
-
-  if (session.queue.length === 0) {
-    document.getElementById("grammar-practice-card").hidden = true;
-    fetchMoreGrammarPracticePairs().then((gotMore) => {
-      if (gotMore) renderNextGrammarPracticeQuestion();
-    });
-    return;
-  }
-
-  const question = session.queue.shift();
-  session.current = question;
-
-  const card = document.getElementById("grammar-practice-card");
-  card.hidden = false;
-
-  const promptLabel = document.getElementById("grammar-practice-prompt-label");
-  const sideLabel = (side) => (side === "transitive" ? session.concept.pairLabels[0] : session.concept.pairLabels[1]);
-  if (promptLabel) promptLabel.textContent = `Given the ${sideLabel(question.givenSide)} verb:`;
-
-  const givenEl = document.getElementById("grammar-practice-given");
-  if (givenEl) givenEl.textContent = question.given.word;
-  const givenFuriganaEl = document.getElementById("grammar-practice-given-furigana");
-  if (givenFuriganaEl) givenFuriganaEl.textContent = question.given.furigana || "";
-  const meaningEl = document.getElementById("grammar-practice-meaning");
-  if (meaningEl) meaningEl.textContent = question.meaning ? `(${question.meaning})` : "";
-
-  const askEl = document.getElementById("grammar-practice-answer-ask");
-  if (askEl) askEl.textContent = `What's the ${sideLabel(question.askedSide)} verb?`;
-
-  const input = document.getElementById("grammar-practice-answer-input");
-  if (input) {
-    input.value = "";
-    input.disabled = false;
-    input.focus();
-  }
-
-  const feedback = document.getElementById("grammar-practice-feedback");
-  if (feedback) {
-    feedback.hidden = true;
-    feedback.textContent = "";
-    feedback.className = "grammar-practice-feedback";
-  }
-
-  document.getElementById("grammar-practice-check-btn").hidden = false;
-  document.getElementById("grammar-practice-next-btn").hidden = true;
-}
-
-function handleGrammarPracticeCheck() {
-  const session = grammarPracticeSession;
-  if (!session || !session.current) return;
-
-  const input = document.getElementById("grammar-practice-answer-input");
-  const answer = (input.value || "").trim();
-  const expected = session.current.expected;
-  const isCorrect = answer.length > 0 && (answer === expected.word || answer === expected.furigana);
-
-  session.total += 1;
-  if (isCorrect) session.correct += 1;
-  updateGrammarPracticeScore();
-
-  const feedback = document.getElementById("grammar-practice-feedback");
-  if (feedback) {
-    feedback.hidden = false;
-    feedback.className = `grammar-practice-feedback ${isCorrect ? "grammar-practice-correct" : "grammar-practice-incorrect"}`;
-    feedback.textContent = isCorrect
-      ? "Correct!"
-      : `Not quite — the answer is ${expected.word}${expected.furigana ? ` (${expected.furigana})` : ""}.`;
-  }
-
-  input.disabled = true;
-  document.getElementById("grammar-practice-check-btn").hidden = true;
-  document.getElementById("grammar-practice-next-btn").hidden = false;
-  document.getElementById("grammar-practice-next-btn").focus();
-}
-
-function updateGrammarPracticeScore() {
-  const session = grammarPracticeSession;
-  const scoreEl = document.getElementById("grammar-practice-score");
-  if (!scoreEl || !session) return;
-  scoreEl.textContent = session.total > 0 ? `${session.correct} / ${session.total} correct` : "";
+  const host = document.getElementById("grammar-practice-card");
+  host.hidden = true;
+  const gotMore = await fetchMoreGrammarPracticePairs();
+  if (!gotMore || session !== grammarPracticeSession) return;
+  const round = session.queue.splice(0);
+  const sideLabel = (side) => session.concept.pairLabels[side === "transitive" ? 0 : 1];
+  const written = (word) => word.word + (word.furigana ? ` (${word.furigana})` : "");
+  const prompt = (q) => written(q.given) + (q.meaning ? ` — ${q.meaning}` : "");
+  host.hidden = false;
+  TestRun.ask(host, round.map((q) => ({ prompt: prompt(q), label: `What's the ${sideLabel(q.askedSide)} verb?`, lang: session.theme.language })), {
+    onDone: (answers) =>
+      TestRun.results(
+        host,
+        round.map((q, i) => ({
+          prompt: prompt(q),
+          answer: answers[i],
+          correct: written(q.expected),
+          right: !!answers[i] && (answers[i] === q.expected.word || answers[i] === q.expected.furigana),
+          lang: session.theme.language,
+        })),
+        { actions: [{ label: "Another round", onClick: runGrammarPracticeRound }] }
+      ),
+  });
 }
 
 function closeGrammarPractice() {
@@ -1174,186 +1085,80 @@ function buildVariantDisplayBlock(variant) {
   return wrap;
 }
 
-// ---- "Test me on this" — self-graded practice for one structure card ----
-// One session per note id, kept in memory only (not persisted) — closing
-// and reopening the panel, or leaving the page, starts fresh.
+// ---- "Test me on this" — practice for one structure card ----
+// Short rounds: everything is answered first, then compared with the model
+// answers (see test-run.js). Sessions are kept in memory only, so leaving the
+// page starts fresh.
 const grammarCardPracticeSessions = {};
 
 function toggleCardPractice(note, panelEl) {
-  const isOpen = !panelEl.hidden;
-  if (isOpen) {
-    panelEl.hidden = true;
-    return;
-  }
-  panelEl.hidden = false;
-  if (!grammarCardPracticeSessions[note.id]) {
-    startCardPractice(note, panelEl);
-  } else {
-    renderCardPracticePanel(note, panelEl);
-  }
+  panelEl.hidden = !panelEl.hidden;
+  if (!panelEl.hidden) openCardPractice(note, panelEl);
 }
 
-async function startCardPractice(note, panelEl) {
-  const session = { items: [], index: 0, correct: 0, total: 0, revealed: false, loading: true, error: null, usedSentences: [] };
+// Carries on where it was, unless this panel is new or empty.
+function openCardPractice(note, panelEl) {
+  if (panelEl.childElementCount) return;
+  startCardPractice(note, panelEl);
+}
+
+function startCardPractice(note, panelEl) {
+  const session = grammarCardPracticeSessions[note.id] || { usedSentences: [] };
   grammarCardPracticeSessions[note.id] = session;
-  renderCardPracticePanel(note, panelEl);
-
-  await fetchMoreCardPracticeItems(note);
-  renderCardPracticePanel(note, panelEl);
-}
-
-async function fetchMoreCardPracticeItems(note) {
-  const session = grammarCardPracticeSessions[note.id];
-  if (!session) return;
-
-  session.loading = true;
-  session.error = null;
-
-  const result = await Translate.generateCardPractice(
-    note.header,
-    note.explanation,
-    note.grammarLabel,
-    note.examples,
-    note.language || (Storage.getGrammarTheme(note.themeId) || {}).language || "es",
-    session.usedSentences
-  );
-
-  session.loading = false;
-
-  if (result.error || !result.items || result.items.length === 0) {
-    session.error = result.error || "Couldn't generate any practice right now — try again in a moment.";
-    return;
-  }
-
-  result.items.forEach((item) => {
-    if (!item || !item.promptEnglish || !item.exampleAnswer) return;
-    session.items.push(item);
-    session.usedSentences.push(item.exampleAnswer);
+  const language = note.language || (Storage.getGrammarTheme(note.themeId) || {}).language || "es";
+  runSelfMarkedRound(panelEl, {
+    lang: language,
+    placeholder: "Write your own attempt here…",
+    async fetchItems() {
+      const result = await Translate.generateCardPractice(note.header, note.explanation, note.grammarLabel, note.examples, language, session.usedSentences);
+      if (result.error) return { error: result.error };
+      const items = (result.items || []).filter((item) => item && item.promptEnglish && item.exampleAnswer);
+      session.usedSentences.push(...items.map((item) => item.exampleAnswer));
+      return { items: items.map((item) => ({ prompt: item.promptEnglish, answer: item.exampleAnswer })) };
+    },
   });
 }
 
-function renderCardPracticePanel(note, panelEl) {
-  const session = grammarCardPracticeSessions[note.id];
-  panelEl.innerHTML = "";
-  if (!session) return;
-
-  const scoreEl = document.createElement("div");
-  scoreEl.className = "card-practice-score";
-  scoreEl.textContent = session.total > 0 ? `${session.correct} / ${session.total} self-marked correct` : "";
-  panelEl.appendChild(scoreEl);
-
-  if (session.loading) {
-    const loadingEl = document.createElement("p");
-    loadingEl.className = "hint";
-    loadingEl.textContent = "Generating practice…";
-    panelEl.appendChild(loadingEl);
+// Shared with Grammer_New/grammar-add-conjugation-note.js. fetchItems() gives
+// { items: [{ prompt, answer }] } or { error }. A sentence can be right in many
+// ways, so only an exact match is marked; the learner judges the rest.
+async function runSelfMarkedRound(host, options) {
+  const { lang, placeholder, fetchItems } = options;
+  const again = () => runSelfMarkedRound(host, options);
+  TestRun.wait(host, "Generating practice…");
+  const waiting = host.firstElementChild;
+  const { items, error } = await fetchItems();
+  if (host.firstElementChild !== waiting) return; // something else was started meanwhile
+  if (error || !items || !items.length) {
+    const message = document.createElement("p");
+    message.className = "hint";
+    message.textContent = error || "Couldn't generate any practice right now — try again in a moment.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "secondary";
+    retry.textContent = "Try again";
+    retry.dataset.immersionKey = "tryAgainButton";
+    retry.addEventListener("click", (e) => {
+      e.stopPropagation();
+      again();
+    });
+    host.replaceChildren(message, retry);
     return;
   }
-
-  if (session.error) {
-    const errorEl = document.createElement("p");
-    errorEl.className = "hint";
-    errorEl.textContent = session.error;
-    panelEl.appendChild(errorEl);
-
-    const retryBtn = document.createElement("button");
-    retryBtn.type = "button";
-    retryBtn.className = "secondary";
-    retryBtn.textContent = "Try again";
-    retryBtn.dataset.immersionKey = "tryAgainButton";
-    retryBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      await fetchMoreCardPracticeItems(note);
-      renderCardPracticePanel(note, panelEl);
-    });
-    panelEl.appendChild(retryBtn);
-    return;
-  }
-
-  if (session.index >= session.items.length) {
-    // Ran out of items — fetch more automatically rather than dead-ending.
-    fetchMoreCardPracticeItems(note).then(() => renderCardPracticePanel(note, panelEl));
-    const loadingEl = document.createElement("p");
-    loadingEl.className = "hint";
-    loadingEl.textContent = "Generating more practice…";
-    panelEl.appendChild(loadingEl);
-    return;
-  }
-
-  const item = session.items[session.index];
-
-  const promptEl = document.createElement("p");
-  promptEl.className = "card-practice-prompt";
-  promptEl.textContent = item.promptEnglish;
-  panelEl.appendChild(promptEl);
-
-  const answerInput = document.createElement("textarea");
-  answerInput.rows = 2;
-  answerInput.placeholder = "Write your own attempt here…";
-  answerInput.className = "card-practice-input";
-  panelEl.appendChild(answerInput);
-
-  if (!session.revealed) {
-    const revealBtn = document.createElement("button");
-    revealBtn.type = "button";
-    revealBtn.textContent = "Show answer";
-    revealBtn.dataset.immersionKey = "showAnswerButton";
-    revealBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.revealed = true;
-      renderCardPracticePanel(note, panelEl);
-    });
-    panelEl.appendChild(revealBtn);
-  } else {
-    const answerEl = document.createElement("p");
-    answerEl.className = "card-practice-answer";
-    answerEl.textContent = `Model answer: ${item.exampleAnswer}`;
-    panelEl.appendChild(answerEl);
-
-    const judgeRow = document.createElement("div");
-    judgeRow.className = "card-practice-judge-row";
-
-    const gotItBtn = document.createElement("button");
-    gotItBtn.type = "button";
-    gotItBtn.textContent = "Got it";
-    gotItBtn.dataset.immersionKey = "gotItButton";
-    gotItBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.total += 1;
-      session.correct += 1;
-      session.index += 1;
-      session.revealed = false;
-      renderCardPracticePanel(note, panelEl);
-    });
-    judgeRow.appendChild(gotItBtn);
-
-    const missedBtn = document.createElement("button");
-    missedBtn.type = "button";
-    missedBtn.className = "secondary";
-    missedBtn.textContent = "Missed it";
-    missedBtn.dataset.immersionKey = "missedItButton";
-    missedBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      session.total += 1;
-      session.index += 1;
-      session.revealed = false;
-      renderCardPracticePanel(note, panelEl);
-    });
-    judgeRow.appendChild(missedBtn);
-
-    panelEl.appendChild(judgeRow);
-  }
-
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.className = "secondary card-practice-close";
-  closeBtn.textContent = "Close practice";
-  closeBtn.dataset.immersionKey = "closePracticeButton";
-  closeBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    panelEl.hidden = true;
+  TestRun.ask(host, items.map((item) => ({ prompt: item.prompt, placeholder, lang, rows: 2 })), {
+    onDone: (answers) =>
+      TestRun.results(
+        host,
+        items.map((item, i) => ({
+          prompt: item.prompt,
+          answer: answers[i],
+          correct: item.answer,
+          right: !answers[i] ? false : TestRun.matches(answers[i], item.answer) ? true : null,
+          lang,
+        })),
+        { actions: [{ label: "Another round", onClick: again }] }
+      ),
   });
-  panelEl.appendChild(closeBtn);
 }
 
 // ---------------------------------------------------------------------
@@ -1368,22 +1173,6 @@ function renderCardPracticePanel(note, panelEl) {
 // JaConjugator.checkJapaneseAnswer); Japanese -> English is self-graded
 // like the AI panel, since grading free-form English reliably without
 // AI isn't realistic.
-
-const conjugationPracticeSessions = {};
-
-function toggleConjugationPractice(note, panelEl) {
-  const isOpen = !panelEl.hidden;
-  if (isOpen) {
-    panelEl.hidden = true;
-    return;
-  }
-  panelEl.hidden = false;
-  if (!conjugationPracticeSessions[note.id]) {
-    startConjugationPractice(note, panelEl);
-  } else {
-    renderConjugationPracticePanel(note, panelEl);
-  }
-}
 
 // Combines the built-in common-verb list with any tagged verb from
 // Vocab Bank for this language, normalized to the shape ja-conjugator
@@ -1445,213 +1234,79 @@ function pickRandomVerb(pool, avoidKanji) {
   return choice;
 }
 
-async function startConjugationPractice(note, panelEl) {
-  const language = (Storage.getGrammarTheme && Storage.getGrammarTheme(note.themeId) || {}).language || "ja";
-  const session = {
-    direction: "mixed", // "enToJa" | "jaToEn" | "mixed"
-    pool: buildConjugationVerbPool(language),
-    verb: null,
-    currentDirection: null,
-    typedAnswer: "",
-    checked: false,
-    lastCorrect: null,
-    revealed: false,
-    correct: 0,
-    total: 0,
-  };
-  conjugationPracticeSessions[note.id] = session;
-  nextConjugationQuestion(session);
-  renderConjugationPracticePanel(note, panelEl);
-}
+const CONJUGATION_ROUND_LENGTH = 10;
 
-function nextConjugationQuestion(session) {
-  session.verb = pickRandomVerb(session.pool, session.verb && session.verb.kanji);
-  session.currentDirection = session.direction === "mixed" ? (Math.random() < 0.5 ? "enToJa" : "jaToEn") : session.direction;
-  session.typedAnswer = "";
-  session.checked = false;
-  session.lastCorrect = null;
-  session.revealed = false;
-}
-
-function renderConjugationPracticePanel(note, panelEl) {
-  const session = conjugationPracticeSessions[note.id];
-  panelEl.innerHTML = "";
-  if (!session) return;
-
-  const directionRow = document.createElement("div");
-  directionRow.className = "card-practice-direction-row";
-  const directionLabel = document.createElement("label");
-  directionLabel.textContent = "Direction: ";
-  const directionSelect = document.createElement("select");
-  [
-    ["mixed", "Mixed"],
-    ["enToJa", "English → Japanese"],
-    ["jaToEn", "Japanese → English"],
-  ].forEach(([value, label]) => {
-    const opt = document.createElement("option");
-    opt.value = value;
-    opt.textContent = label;
-    if (value === session.direction) opt.selected = true;
-    directionSelect.appendChild(opt);
-  });
-  directionSelect.addEventListener("click", (e) => e.stopPropagation());
-  directionSelect.addEventListener("change", (e) => {
-    e.stopPropagation();
-    session.direction = directionSelect.value;
-    nextConjugationQuestion(session);
-    renderConjugationPracticePanel(note, panelEl);
-  });
-  directionLabel.appendChild(directionSelect);
-  directionRow.appendChild(directionLabel);
-  panelEl.appendChild(directionRow);
-
-  const scoreEl = document.createElement("div");
-  scoreEl.className = "card-practice-score";
-  scoreEl.textContent = session.total > 0 ? `${session.correct} / ${session.total} correct` : "";
-  panelEl.appendChild(scoreEl);
-
-  if (!session.pool.length || !session.verb) {
+// Direction picker, then rounds of ten: answered in one go, then marked.
+function startConjugationPractice(note, panelEl) {
+  const language = (Storage.getGrammarTheme(note.themeId) || {}).language || "ja";
+  const form = note.conjugationForm;
+  const pool = buildConjugationVerbPool(language);
+  if (!pool.length) {
     const emptyEl = document.createElement("p");
     emptyEl.className = "hint";
     emptyEl.textContent = "No verbs available to practice with right now.";
-    panelEl.appendChild(emptyEl);
+    panelEl.replaceChildren(emptyEl);
     return;
   }
 
-  const verb = session.verb;
-  const form = note.conjugationForm;
-  const conjugated = JaConjugator.conjugate(verb, form);
+  const host = document.createElement("div");
+  const select = buildPracticeDirectionRow(panelEl, [
+    ["mixed", "Mixed"],
+    ["enToJa", "English → Japanese"],
+    ["jaToEn", "Japanese → English"],
+  ], round);
+  panelEl.appendChild(host);
 
-  if (session.currentDirection === "enToJa") {
-    const promptEl = document.createElement("p");
-    promptEl.className = "card-practice-prompt";
-    promptEl.textContent = `${verb.kanji} (${verb.reading}) — ${verb.meaning}. Type the ${JaConjugator.FORM_LABELS[form].split(" —")[0]} form:`;
-    panelEl.appendChild(promptEl);
-
-    const answerInput = document.createElement("input");
-    answerInput.type = "text";
-    answerInput.className = "card-practice-input";
-    answerInput.value = session.typedAnswer;
-    answerInput.placeholder = "答えを入力…";
-    answerInput.addEventListener("click", (e) => e.stopPropagation());
-    answerInput.addEventListener("input", (e) => {
-      session.typedAnswer = e.target.value;
-    });
-    panelEl.appendChild(answerInput);
-
-    if (!session.checked) {
-      const checkBtn = document.createElement("button");
-      checkBtn.type = "button";
-      checkBtn.textContent = "Check";
-      checkBtn.dataset.immersionKey = "checkButton";
-      checkBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const result = JaConjugator.checkJapaneseAnswer(verb, form, session.typedAnswer);
-        session.checked = true;
-        session.lastCorrect = result.correct;
-        session.total += 1;
-        if (result.correct) session.correct += 1;
-        renderConjugationPracticePanel(note, panelEl);
+  function round() {
+    const questions = [];
+    let last = null;
+    for (let i = 0; i < CONJUGATION_ROUND_LENGTH; i++) {
+      const verb = pickRandomVerb(pool, last);
+      last = verb.kanji;
+      const toJa = select.value === "mixed" ? Math.random() < 0.5 : select.value === "enToJa";
+      const conjugated = JaConjugator.conjugate(verb, form);
+      questions.push({
+        verb,
+        toJa,
+        prompt: toJa ? `${verb.kanji} (${verb.reading}) — ${verb.meaning}` : `${conjugated.kanji} (${conjugated.reading})`,
+        label: toJa ? `Type the ${JaConjugator.FORM_LABELS[form].split(" —")[0]} form:` : `What does this mean? (${JaConjugator.FORM_LABELS[form]})`,
+        placeholder: toJa ? "答えを入力…" : "Your answer in English…",
+        lang: toJa ? "ja" : "en",
       });
-      panelEl.appendChild(checkBtn);
-    } else {
-      const resultEl = document.createElement("p");
-      resultEl.className = session.lastCorrect ? "card-practice-answer" : "card-practice-answer card-practice-wrong";
-      resultEl.textContent = session.lastCorrect
-        ? "Correct!"
-        : `Not quite — accepted: ${JaConjugator.acceptableAnswers(verb, form).join(" / ")}`;
-      panelEl.appendChild(resultEl);
-
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.textContent = "Next";
-      nextBtn.dataset.immersionKey = "nextButton";
-      nextBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        nextConjugationQuestion(session);
-        renderConjugationPracticePanel(note, panelEl);
-      });
-      panelEl.appendChild(nextBtn);
     }
-  } else {
-    // jaToEn — free-form English, so self-graded rather than
-    // auto-checked (see the file-header comment on this section).
-    const promptEl = document.createElement("p");
-    promptEl.className = "card-practice-prompt";
-    promptEl.textContent = `${conjugated.kanji} (${conjugated.reading}) — what does this mean? (${JaConjugator.FORM_LABELS[form]})`;
-    panelEl.appendChild(promptEl);
-
-    const answerInput = document.createElement("input");
-    answerInput.type = "text";
-    answerInput.className = "card-practice-input";
-    answerInput.placeholder = "Your answer in English…";
-    answerInput.value = session.typedAnswer;
-    answerInput.addEventListener("click", (e) => e.stopPropagation());
-    answerInput.addEventListener("input", (e) => {
-      session.typedAnswer = e.target.value;
+    TestRun.ask(host, questions, {
+      onDone: (answers) =>
+        TestRun.results(
+          host,
+          questions.map((q, i) => {
+            const correct = q.toJa ? JaConjugator.acceptableAnswers(q.verb, form).join(" / ") : JaConjugator.englishGloss(q.verb.meaning, form);
+            let right = false;
+            if (answers[i] && q.toJa) right = JaConjugator.checkJapaneseAnswer(q.verb, form, answers[i]).correct;
+            // English can be put many ways, so the learner judges that.
+            else if (answers[i]) right = TestRun.matches(answers[i], correct) ? true : null;
+            return { prompt: q.prompt, answer: answers[i], correct, right, lang: q.lang };
+          }),
+          { actions: [{ label: "Another round", onClick: round }] }
+        ),
     });
-    panelEl.appendChild(answerInput);
-
-    if (!session.revealed) {
-      const revealBtn = document.createElement("button");
-      revealBtn.type = "button";
-      revealBtn.textContent = "Show answer";
-    revealBtn.dataset.immersionKey = "showAnswerButton";
-      revealBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        session.revealed = true;
-        renderConjugationPracticePanel(note, panelEl);
-      });
-      panelEl.appendChild(revealBtn);
-    } else {
-      const answerEl = document.createElement("p");
-      answerEl.className = "card-practice-answer";
-      answerEl.textContent = `Model answer: ${JaConjugator.englishGloss(verb.meaning, form)}`;
-      panelEl.appendChild(answerEl);
-
-      const judgeRow = document.createElement("div");
-      judgeRow.className = "card-practice-judge-row";
-
-      const gotItBtn = document.createElement("button");
-      gotItBtn.type = "button";
-      gotItBtn.textContent = "Got it";
-    gotItBtn.dataset.immersionKey = "gotItButton";
-      gotItBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        session.total += 1;
-        session.correct += 1;
-        nextConjugationQuestion(session);
-        renderConjugationPracticePanel(note, panelEl);
-      });
-      judgeRow.appendChild(gotItBtn);
-
-      const missedBtn = document.createElement("button");
-      missedBtn.type = "button";
-      missedBtn.className = "secondary";
-      missedBtn.textContent = "Missed it";
-    missedBtn.dataset.immersionKey = "missedItButton";
-      missedBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        session.total += 1;
-        nextConjugationQuestion(session);
-        renderConjugationPracticePanel(note, panelEl);
-      });
-      judgeRow.appendChild(missedBtn);
-
-      panelEl.appendChild(judgeRow);
-    }
   }
+  round();
+}
 
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.className = "secondary card-practice-close";
-  closeBtn.textContent = "Close practice";
-  closeBtn.dataset.immersionKey = "closePracticeButton";
-  closeBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    panelEl.hidden = true;
-  });
-  panelEl.appendChild(closeBtn);
+// Empties the panel and puts a "Direction" menu at its top. Returns the menu.
+function buildPracticeDirectionRow(panelEl, choices, onChange) {
+  const row = document.createElement("div");
+  row.className = "card-practice-direction-row";
+  const label = document.createElement("label");
+  label.textContent = "Direction: ";
+  const select = document.createElement("select");
+  choices.forEach(([value, text]) => select.add(new Option(text, value)));
+  select.addEventListener("click", (e) => e.stopPropagation());
+  select.addEventListener("change", () => onChange());
+  label.appendChild(select);
+  row.appendChild(label);
+  panelEl.replaceChildren(row);
+  return select;
 }
 
 // A small textarea + Save/Cancel for a Grammar note's personal

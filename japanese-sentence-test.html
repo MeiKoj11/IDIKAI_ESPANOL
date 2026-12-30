@@ -207,24 +207,7 @@
       <span id="tenses-test-retest-score" class="label-xs" data-immersion-key="retestEnToJaHint">English → Japanese</span>
     </div>
 
-    <div id="tenses-test-retest-card" class="focus-card" hidden>
-      <div class="focus-kicker"><span class="dot-sm"></span><span data-immersion-key="translateToJapaneseLabel">Translate to Japanese</span></div>
-      <p id="tenses-test-retest-prompt" class="focus-prompt" style="font-family:'Cormorant Garamond',serif; font-size:clamp(22px,3.4vw,28px); margin-top:16px"></p>
-      <div class="focus-hint-slot">
-        <button type="button" id="tenses-test-retest-show-btn" class="link-btn" data-immersion-key="showAnswerButton">Show answer</button>
-        <div id="tenses-test-retest-answer-strip" class="infinitive-strip" hidden>
-          <span id="tenses-test-retest-answer" class="infinitive-word"></span>
-        </div>
-      </div>
-      <div id="tenses-test-retest-buttons" class="judge-row" hidden>
-        <button type="button" id="tenses-test-retest-got-it-btn" class="judge is-right" data-immersion-key="gotItRightButton">Got it right</button>
-        <button type="button" id="tenses-test-retest-again-btn" class="judge is-wrong" data-immersion-key="reviewAgainButton">Got it wrong — review again</button>
-      </div>
-    </div>
-
-    <div id="tenses-test-retest-done" class="focus-card" hidden>
-      <p class="hint" data-immersion-key="retestDoneHint">You've gone through all your saved mistakes! Any you got right are cleared from this list.</p>
-    </div>
+    <div id="tenses-test-retest-run"></div>
   </main>
 
   <div id="lookup-panel" class="lookup-strip" hidden>
@@ -305,6 +288,8 @@
   </div>
 
   <script src="js/topbar.js"></script>
+  <script src="js/vocab-box.js"></script>
+  <script src="js/test-run.js"></script>
   <script src="js/immersion.js"></script>
   <script src="js/immersion-phrases.js"></script>
   <script src="js/app-tabs.js"></script>

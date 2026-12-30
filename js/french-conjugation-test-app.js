@@ -58,8 +58,6 @@ function frenchPersonsForTense(tense) {
     : FrenchConjugator.PERSON_KEYS;
 }
 
-let tensesTestSession = null;
-
 // French's own person keys map 1:1 onto conjugation-test-prompts.js's
 // generic subject keys used to build English cue sentences.
 const PERSON_TO_SUBJECT_KEY = { je: "i", tu: "you", il: "heShe", nous: "we", vous: "youAll", ils: "they" };
@@ -231,12 +229,47 @@ function buildTestQuestion(config, guard) {
   return { tense, verb, person, answer, direction };
 }
 
+function selectedQuestionCount() {
+  const checked = document.querySelector('input[name="tenses-test-count"]:checked');
+  return checked ? Number(checked.value) : 10;
+}
+
+// As many different questions as were asked for, or as the selection has.
+function buildTestQuestions(config, count) {
+  const questions = [];
+  const seen = new Set();
+  for (let tries = 0; questions.length < count && tries < count * 30; tries++) {
+    const q = buildTestQuestion(config);
+    if (!q) continue;
+    const key = [q.verb.infinitive, q.tense, q.person].join("|");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    questions.push(q);
+  }
+  return questions;
+}
+
+// Answer everything first, then see all the answers (see test-run.js).
 function startTensesTestWithConfig(config) {
   if (!config.verbs.length || !config.persons.length || !config.tenses.length) return;
-  tensesTestSession = { config, correct: 0, total: 0, current: null };
+  const questions = buildTestQuestions(config, selectedQuestionCount());
+  if (!questions.length) {
+    alert("Couldn't build a question from this selection — try picking more verbs/persons/tenses.");
+    return;
+  }
   document.getElementById("tenses-test-setup").hidden = true;
   document.getElementById("tenses-test-quiz").hidden = false;
-  nextTestQuestion();
+  const host = document.getElementById("tenses-test-run");
+  const shown = questions.map(testQuestionForDisplay);
+  TestRun.ask(host, shown, {
+    onDone: (answers) =>
+      TestRun.results(host, questions.map((q, i) => ({ prompt: shown[i].prompt, answer: answers[i], ...markTestAnswer(q, answers[i]) })), {
+        actions: [
+          { label: "Test again", onClick: () => startTensesTestWithConfig(config) },
+          { label: "Change setup", onClick: backToSetup, line: true },
+        ],
+      }),
+  });
 }
 
 function startTensesTest() {
@@ -257,98 +290,36 @@ function startRandomTensesTest() {
   });
 }
 
-function nextTestQuestion() {
-  if (!tensesTestSession) return;
-  const question = buildTestQuestion(tensesTestSession.config);
-  const revealBtn = document.getElementById("tenses-test-show-infinitive-btn");
-  const revealEl = document.getElementById("tenses-test-infinitive-reveal");
-  revealEl.hidden = true;
-  revealEl.textContent = "";
-
-  if (!question) {
-    document.getElementById("tenses-test-prompt").textContent = "Couldn't build a question from this selection — try picking more verbs/persons/tenses.";
-    revealBtn.hidden = true;
-    return;
-  }
-  tensesTestSession.current = question;
-  const { verb, tense, person, answer, direction } = question;
-  const promptEl = document.getElementById("tenses-test-prompt");
-  const input = document.getElementById("tenses-test-input");
-
-  if (direction === "tlToEn") {
-    promptEl.textContent = `${answer}  (${verb.infinitive})`;
-    input.placeholder = "Type it in English…";
-    revealBtn.hidden = true;
-  } else {
-    const subjectKey = PERSON_TO_SUBJECT_KEY[person] || "heShe";
-    const category = FR_TENSE_TO_CATEGORY[tense] || "present";
-    const cue = ConjugationTestPrompts.buildEnglishCue(verb.english, category, subjectKey);
-    promptEl.textContent = cue || `${verb.infinitive} (${verb.english}) — ${FrenchConjugator.ALL_TENSE_LABELS[tense] || tense}, ${FrenchConjugator.PERSON_LABELS[person]}`;
-    input.placeholder = "Type it in French…";
-    revealBtn.hidden = false;
-  }
-
-  input.value = "";
-  input.disabled = false;
-  document.getElementById("tenses-test-feedback").hidden = true;
-  document.getElementById("tenses-test-check-btn").hidden = false;
-  document.getElementById("tenses-test-next-btn").hidden = true;
-  updateTestScore();
-  input.focus();
+function testQuestionForDisplay({ verb, tense, person, answer, direction }) {
+  if (direction === "tlToEn") return { prompt: `${answer}  (${verb.infinitive})`, placeholder: "Type it in English…" };
+  const subjectKey = PERSON_TO_SUBJECT_KEY[person] || "heShe";
+  const category = FR_TENSE_TO_CATEGORY[tense] || "present";
+  const cue = ConjugationTestPrompts.buildEnglishCue(verb.english, category, subjectKey);
+  return {
+    prompt: cue || `${verb.infinitive} (${verb.english}) — ${FrenchConjugator.ALL_TENSE_LABELS[tense] || tense}, ${FrenchConjugator.PERSON_LABELS[person]}`,
+    placeholder: "Type it in French…",
+    lang: "fr",
+    // The English deliberately hides which verb it is, so offer a peek.
+    hint: { button: "Show infinitive", text: `${verb.infinitive} (${verb.english})` },
+  };
 }
 
-function showInfinitiveReveal() {
-  if (!tensesTestSession || !tensesTestSession.current) return;
-  const { verb } = tensesTestSession.current;
-  const revealEl = document.getElementById("tenses-test-infinitive-reveal");
-  revealEl.textContent = `${verb.infinitive} (${verb.english})`;
-  revealEl.hidden = false;
-}
-
-function updateTestScore() {
-  const score = document.getElementById("tenses-test-score");
-  if (score && tensesTestSession) score.textContent = `Score: ${tensesTestSession.correct} / ${tensesTestSession.total}`;
-}
-
-function checkTestAnswer() {
-  if (!tensesTestSession || !tensesTestSession.current) return;
-  const input = document.getElementById("tenses-test-input");
-  const typed = input.value.trim();
-  if (!typed) return;
-
-  const { tense, verb, person, answer, direction } = tensesTestSession.current;
-  let isCorrect;
-  let feedbackAnswer;
-
+// { right, correct } for one typed answer; a blank one is wrong.
+function markTestAnswer({ tense, verb, person, answer, direction }, typed) {
   if (direction === "tlToEn") {
     const subjectKey = PERSON_TO_SUBJECT_KEY[person] || "heShe";
     const category = FR_TENSE_TO_CATEGORY[tense] || "present";
     const result = ConjugationTestPrompts.checkReverseAnswer(typed, verb.english, category, subjectKey);
-    isCorrect = result.correct;
-    feedbackAnswer = result.expected;
-  } else {
-    isCorrect = FrenchConjugator.normalizeForMatch(answer) === FrenchConjugator.normalizeForMatch(typed);
-    feedbackAnswer = answer;
+    return { right: !!typed && result.correct, correct: result.expected };
   }
-
-  tensesTestSession.total += 1;
-  if (isCorrect) tensesTestSession.correct += 1;
-  updateTestScore();
-
-  const feedback = document.getElementById("tenses-test-feedback");
-  feedback.hidden = false;
-  feedback.textContent = isCorrect ? "Correct!" : `Not quite — ${feedbackAnswer}`;
-  feedback.className = isCorrect ? "card-practice-answer" : "card-practice-answer card-practice-wrong";
-
-  input.disabled = true;
-  document.getElementById("tenses-test-check-btn").hidden = true;
-  document.getElementById("tenses-test-next-btn").hidden = false;
+  const acceptable = [answer];
+  const said = FrenchConjugator.normalizeForMatch(typed);
+  return { right: !!said && acceptable.some((a) => FrenchConjugator.normalizeForMatch(a) === said), correct: acceptable.join(" / ") };
 }
 
 function backToSetup() {
   document.getElementById("tenses-test-setup").hidden = false;
   document.getElementById("tenses-test-quiz").hidden = true;
-  tensesTestSession = null;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -385,13 +356,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("tenses-test-random-btn").addEventListener("click", startRandomTensesTest);
   document.getElementById("tenses-test-start-btn").addEventListener("click", startTensesTest);
   document.getElementById("tenses-test-restart-btn").addEventListener("click", backToSetup);
-  document.getElementById("tenses-test-show-infinitive-btn").addEventListener("click", showInfinitiveReveal);
-  document.getElementById("tenses-test-check-btn").addEventListener("click", checkTestAnswer);
-  document.getElementById("tenses-test-next-btn").addEventListener("click", nextTestQuestion);
-  document.getElementById("tenses-test-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      if (!document.getElementById("tenses-test-check-btn").hidden) checkTestAnswer();
-      else nextTestQuestion();
-    }
-  });
 });

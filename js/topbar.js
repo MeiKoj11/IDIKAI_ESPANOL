@@ -81,6 +81,7 @@ function initTopbar(lang) {
   renderTopbarNews();
   addTopbarBackupOption(document.getElementById("topbar-menu"));
   addTopbarLogoutOption(document.getElementById("topbar-menu"));
+  if (typeof initVocabBox === "function") initVocabBox(lang);
 
   if (typeof initImmersion === "function") initImmersion(lang);
 }
