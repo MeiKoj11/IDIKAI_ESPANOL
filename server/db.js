@@ -335,12 +335,17 @@ function usePasswordReset(email, rawCode, newPassword) {
 
 // ---- AI use, counted per person per month ----
 
-function recordAiUse(userId) {
+function aiUsedThisMonth(userId) {
+  const row = db.prepare("SELECT count FROM ai_usage WHERE user_id = ? AND month = ?").get(userId, new Date().toISOString().slice(0, 7));
+  return row ? row.count : 0;
+}
+
+function recordAiUse(userId, credits) {
   const month = new Date().toISOString().slice(0, 7);
   db.prepare(
-    `INSERT INTO ai_usage (user_id, month, count) VALUES (?, ?, 1)
-     ON CONFLICT(user_id, month) DO UPDATE SET count = count + 1`
-  ).run(userId, month);
+    `INSERT INTO ai_usage (user_id, month, count) VALUES (?, ?, ?)
+     ON CONFLICT(user_id, month) DO UPDATE SET count = count + excluded.count`
+  ).run(userId, month, credits);
 }
 
 function aiUsageForMonth(month) {
@@ -553,6 +558,7 @@ module.exports = {
   createPasswordReset,
   usePasswordReset,
   recordAiUse,
+  aiUsedThisMonth,
   aiUsageForMonth,
   findUserByEmail,
   findUserById,

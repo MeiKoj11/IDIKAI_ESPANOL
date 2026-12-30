@@ -25,14 +25,17 @@
     - Every write (writeJSON) updates the in-memory cache immediately
       (so the rest of the page keeps behaving synchronously, exactly
       like localStorage did) and separately fires off a POST to
-      /api/data in the background to persist it — with one silent
-      retry if the first attempt fails (e.g. a dropped connection).
+      /api/data in the background to persist it. If that fails it keeps
+      trying, and a notice says the change isn't saved yet.
 */
 
 let _dataCache = {};
 // When the server handed over that data. Sent back with every save, so the
 // server can keep words added elsewhere since (see quick-add.html).
 let _dataLoadedAt = null;
+// Whose data it is, so a page left open can never save into the account of
+// someone who has logged in since.
+let _account = null;
 
 // Set to true only if every load attempt below fails. This is the
 // single most important safety flag in the whole sync system: it used
@@ -68,6 +71,7 @@ let _dataLoadFailed = false;
       if (xhr.status >= 200 && xhr.status < 300) {
         _dataCache = JSON.parse(xhr.responseText || "{}");
         _dataLoadedAt = Number(xhr.getResponseHeader("X-Loaded-At")) || null;
+        _account = xhr.getResponseHeader("X-Account");
         return; // success — nothing more to do
       }
 
@@ -153,9 +157,11 @@ function readJSON(key, fallback) {
 // navigation could carry the browser away before the first write's
 // network request finished, silently losing it while the second write
 // (and the page after it) sail through fine.
-let _pendingWrites = {};
+let _pendingWrites = {}; // key -> { value, failed }
+let _failedTries = 0;
+let _retryTimer = null;
 
-function writeJSON(key, value, isRetry) {
+function writeJSON(key, value) {
   // Belt-and-suspenders on top of the load-retry/hard-block above: if
   // somehow a write is ever attempted while the initial load never
   // actually succeeded, refuse it outright rather than risk persisting
@@ -165,23 +171,116 @@ function writeJSON(key, value, isRetry) {
     return;
   }
   _dataCache[key] = value;
-  _pendingWrites[key] = value;
+  _pendingWrites[key] = { value, failed: false };
   _writeCount += 1;
-  fetch("/api/data", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ key, value, loadedAt: _dataLoadedAt }),
-  })
-    .then((res) => {
-      if (res.ok && _pendingWrites[key] === value) delete _pendingWrites[key];
-    })
-    .catch((e) => {
-      if (!isRetry) {
-        setTimeout(() => writeJSON(key, value, true), 2000);
-      } else {
-        console.error(`Could not save "${key}" to the server after retrying — this change may not have synced.`, e);
-      }
+  sendWrite(key);
+}
+
+function writeBody(key) {
+  return JSON.stringify({ key, value: _pendingWrites[key].value, loadedAt: _dataLoadedAt, account: _account });
+}
+
+async function sendWrite(key) {
+  const write = _pendingWrites[key];
+  let status = 0; // 0 = the server never answered
+  try {
+    const res = await fetch("/api/data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: writeBody(key),
+      signal: AbortSignal.timeout(60000),
     });
+    status = res.status;
+  } catch (e) {
+    console.warn(`Could not save "${key}":`, e);
+  }
+  if (_pendingWrites[key] !== write) return; // a newer save is on its way
+  if (status >= 200 && status < 300) {
+    delete _pendingWrites[key];
+    if (_failedTries && !hasFailedWrites()) {
+      _failedTries = 0;
+      clearTimeout(_retryTimer);
+      if (document.getElementById("site-notice-save")) showSiteNotice("save", "Everything is saved now.", { closeAfter: 4000 });
+    }
+    return;
+  }
+  write.failed = true;
+  saveFailed(status);
+}
+
+// ---- Saves that failed ----
+// Tried again after 2 seconds, then less and less often, for as long as the
+// page is open. From the second failure on, a notice says so.
+function hasFailedWrites() {
+  return Object.values(_pendingWrites).some((write) => write.failed);
+}
+
+function retryFailedWrites() {
+  clearTimeout(_retryTimer);
+  _retryTimer = null;
+  Object.keys(_pendingWrites).forEach((key) => {
+    if (!_pendingWrites[key].failed) return;
+    _pendingWrites[key].failed = false;
+    sendWrite(key);
+  });
+}
+
+function saveFailed(status) {
+  if (status === 409) {
+    showSiteNotice("save", "Someone else is logged in now, so your last change can't be saved here. Copy anything you need, then reload the page.");
+    return;
+  }
+  if (!_retryTimer) {
+    _failedTries += 1;
+    _retryTimer = setTimeout(retryFailedWrites, [2000, 5000, 15000][_failedTries - 1] || 30000);
+  }
+  if (status === 401) {
+    showSiteNotice("save", "You've been logged out, so your last change isn't saved. Keep this page open and log in again in a new tab.", {
+      label: "Log in",
+      run: () => window.open("/login.html", "_blank"),
+    });
+  } else if (_failedTries > 1) {
+    showSiteNotice("save", "Your last change isn't saved yet. Keep this page open: it will keep trying.", { label: "Try now", run: retryFailedWrites });
+  }
+}
+
+// ---- Notices along the bottom of the page ----
+// One per `id`. options: { label, run } for a button, closeAfter in ms.
+function showSiteNotice(id, text, options = {}) {
+  const old = document.getElementById(`site-notice-${id}`);
+  if (old && old.dataset.text === text) return;
+  if (old) old.remove();
+  const notice = document.createElement("div");
+  notice.id = `site-notice-${id}`;
+  notice.className = "site-notice";
+  notice.dataset.text = text;
+  notice.setAttribute("role", options.closeAfter ? "status" : "alert");
+  const words = document.createElement("p");
+  words.textContent = text;
+  notice.appendChild(words);
+  const add = (label, className, run) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = className;
+    btn.textContent = label;
+    btn.addEventListener("click", run);
+    notice.appendChild(btn);
+    return btn;
+  };
+  if (options.run) add(options.label, "site-notice-btn", options.run);
+  else add("×", "site-notice-close", () => notice.remove()).setAttribute("aria-label", "Close");
+  document.body.appendChild(notice);
+  if (options.closeAfter) setTimeout(() => notice.remove(), options.closeAfter);
+}
+
+// fetch() for anything that uses AI: says so when this month's is used up,
+// since many callers just carry on without an answer.
+async function aiFetch(url, options) {
+  const res = await fetch(url, options);
+  if (res.status === 429 && res.headers.get("X-AI-Limit")) {
+    showSiteNotice("ai", "You've used all your AI for this month. It starts again on the 1st. Everything else still works.");
+  }
+  return res;
 }
 
 // ---- Several tabs open at once ----
@@ -198,6 +297,10 @@ async function refreshFromServer() {
   try {
     const res = await fetch("/api/data", { cache: "no-store" });
     if (!res.ok) return false;
+    if (_account && res.headers.get("X-Account") !== _account) {
+      window.location.reload(); // someone else has logged in since
+      return false;
+    }
     const fresh = await res.json();
     if (_writeCount !== before) return false;
     const previous = _dataCache;
@@ -220,8 +323,11 @@ async function whenSaved() {
 
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshFromServer();
+    if (document.visibilityState !== "visible") return;
+    retryFailedWrites(); // perhaps after logging in again in another tab
+    refreshFromServer();
   });
+  window.addEventListener("online", retryFailedWrites);
 }
 
 // Last-resort safety net: if the page is being navigated away from or
@@ -230,9 +336,8 @@ if (typeof document !== "undefined") {
 // attempt (unlike a normal fetch, which can get cut off mid-navigation).
 function flushPendingWrites() {
   Object.keys(_pendingWrites).forEach((key) => {
-    const value = _pendingWrites[key];
     try {
-      const blob = new Blob([JSON.stringify({ key, value, loadedAt: _dataLoadedAt })], { type: "application/json" });
+      const blob = new Blob([writeBody(key)], { type: "application/json" });
       navigator.sendBeacon("/api/data", blob);
     } catch (e) {
       // Nothing more we can do at this point — the retry-on-fetch-
@@ -244,7 +349,13 @@ function flushPendingWrites() {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flushPendingWrites);
-  window.addEventListener("beforeunload", flushPendingWrites);
+  window.addEventListener("beforeunload", (e) => {
+    flushPendingWrites();
+    if (_failedTries && Object.keys(_pendingWrites).length) {
+      e.preventDefault(); // the browser asks "Leave page?"
+      e.returnValue = "";
+    }
+  });
 }
 
 // Called from the topbar's "Log out" button (see topbar.js).

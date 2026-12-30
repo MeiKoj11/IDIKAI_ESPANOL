@@ -34,7 +34,7 @@ const BACKEND_URL = `${API_BASE}/lookup`;
 async function lookupViaBackend(word, fromLang, toLang) {
   try {
     const url = `${BACKEND_URL}?word=${encodeURIComponent(word)}&from=${fromLang}&to=${toLang}`;
-    const res = await fetch(url);
+    const res = await aiFetch(url);
     if (!res.ok) return null;
     const data = await res.json();
     if (!data || !data.translation) return null;
@@ -60,7 +60,7 @@ async function lookupViaMyMemory(word, fromLang, toLang) {
   const langpair = `${fromLang}|${toLang}`;
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=${langpair}`;
   try {
-    const res = await fetch(url);
+    const res = await aiFetch(url);
     if (!res.ok) return null;
     const data = await res.json();
     const result = data && data.responseData && data.responseData.translatedText;
@@ -102,7 +102,7 @@ function applyMeaningOverrides(result, word, fromLang, toLang) {
 async function checkConjugation(infinitive, tense, person, expected, userAnswer) {
   try {
     const params = new URLSearchParams({ infinitive, tense, person, expected, userAnswer });
-    const res = await fetch(`${API_BASE}/check-conjugation?${params.toString()}`);
+    const res = await aiFetch(`${API_BASE}/check-conjugation?${params.toString()}`);
     if (!res.ok) return null;
     const data = await res.json();
     if (typeof data.correct !== "boolean") return null;
@@ -121,7 +121,7 @@ async function checkConjugation(infinitive, tense, person, expected, userAnswer)
 // entry per line). mediaType may also be "application/pdf".
 async function extractTextFromImage(base64Image, mediaType, purpose) {
   try {
-    const res = await fetch(`${API_BASE}/extract-text`, {
+    const res = await aiFetch(`${API_BASE}/extract-text`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ image: base64Image, mediaType, purpose }),
@@ -153,7 +153,7 @@ async function explainGrammar(phrase, context) {
   try {
     // POST with a JSON body (not a GET query string) — a whole passage
     // as context used to blow past the URL length limit on long passages.
-    const res = await fetch(`${API_BASE}/explain-grammar`, {
+    const res = await aiFetch(`${API_BASE}/explain-grammar`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ phrase, context: context || "" }),
@@ -182,7 +182,7 @@ async function explainGrammar(phrase, context) {
 async function generateExampleSentences(word, language, meaning) {
   try {
     const params = new URLSearchParams({ word, language: language || "es", meaning: meaning || "" });
-    const res = await fetch(`${API_BASE}/generate-examples?${params.toString()}`);
+    const res = await aiFetch(`${API_BASE}/generate-examples?${params.toString()}`);
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       const reason = (data && data.error) || `Server responded with ${res.status}.`;
@@ -213,7 +213,7 @@ async function generateExampleSentences(word, language, meaning) {
 async function lookupKanji(kanji, context) {
   try {
     const params = new URLSearchParams({ kanji, context: context || "" });
-    const res = await fetch(`${API_BASE}/lookup-kanji?${params.toString()}`);
+    const res = await aiFetch(`${API_BASE}/lookup-kanji?${params.toString()}`);
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       const reason = (data && data.error) || `Server responded with ${res.status}.`;
@@ -249,7 +249,7 @@ async function lookupKanji(kanji, context) {
 // a human-readable reason (also logged), mirroring extractTextFromImage.
 async function extractVocabList(text, language) {
   try {
-    const res = await fetch(`${API_BASE}/extract-vocab-list`, {
+    const res = await aiFetch(`${API_BASE}/extract-vocab-list`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text, language }),
@@ -286,7 +286,7 @@ async function extractVocabList(text, language) {
 // a human-readable reason (also logged), mirroring extractVocabList.
 async function checkWritingGrammar(text, language) {
   try {
-    const res = await fetch(`${API_BASE}/check-writing-grammar`, {
+    const res = await aiFetch(`${API_BASE}/check-writing-grammar`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text, language }),
@@ -318,7 +318,7 @@ async function checkWritingGrammar(text, language) {
 // catch typos. Always returns { isCorrect, corrected, note, error }.
 async function checkExampleSentence(text, language, patternContext) {
   try {
-    const res = await fetch(`${API_BASE}/check-example-sentence`, {
+    const res = await aiFetch(`${API_BASE}/check-example-sentence`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ text, language, patternContext: patternContext || "" }),
@@ -352,7 +352,7 @@ async function checkExampleSentence(text, language, patternContext) {
 // `error` to tell the two apart.
 async function classifyGrammarPoint(header, explanation, examples, language, structureTemplate) {
   try {
-    const res = await fetch(`${API_BASE}/classify-grammar-point`, {
+    const res = await aiFetch(`${API_BASE}/classify-grammar-point`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ header, explanation, examples, language, structureTemplate: structureTemplate || "" }),
@@ -384,7 +384,7 @@ async function classifyGrammarPoint(header, explanation, examples, language, str
 // items is null on failure.
 async function generateCardPractice(header, explanation, label, examples, language, excludeSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-card-practice`, {
+    const res = await aiFetch(`${API_BASE}/generate-card-practice`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ header, explanation, label, examples, language, excludeSentences: excludeSentences || [] }),
@@ -417,7 +417,7 @@ async function generateCardPractice(header, explanation, label, examples, langua
 // Translate functions.
 async function generateGrammarPractice(concept, language, excludeWords) {
   try {
-    const res = await fetch(`${API_BASE}/generate-grammar-practice`, {
+    const res = await aiFetch(`${API_BASE}/generate-grammar-practice`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ concept, language, excludeWords: excludeWords || [] }),
@@ -450,7 +450,7 @@ async function generateGrammarPractice(concept, language, excludeWords) {
 // on failure.
 async function generateConjugationSentence(language, infinitive, english, tenseLabel, personLabel, avoidSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-conjugation-sentence`, {
+    const res = await aiFetch(`${API_BASE}/generate-conjugation-sentence`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ language, infinitive, english, tenseLabel, personLabel, avoidSentences: avoidSentences || [] }),
@@ -493,7 +493,7 @@ async function generateConjugationSentence(language, infinitive, english, tenseL
 // value minus the error field) or null on failure.
 async function generateConjugationSentencesBatch(language, items, avoidSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-conjugation-sentences-batch`, {
+    const res = await aiFetch(`${API_BASE}/generate-conjugation-sentences-batch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ language, items, avoidSentences: avoidSentences || [] }),
@@ -535,7 +535,7 @@ async function generateConjugationSentencesBatch(language, items, avoidSentences
 // { englishSentence } (one per input item, in order) or null on failure.
 async function generateEnglishPracticeSentencesBatch(language, items, avoidSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-english-practice-sentences-batch`, {
+    const res = await aiFetch(`${API_BASE}/generate-english-practice-sentences-batch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ language, items, avoidSentences: avoidSentences || [] }),
@@ -571,7 +571,7 @@ async function generateEnglishPracticeSentencesBatch(language, items, avoidSente
 // per input item, in order) or null on failure.
 async function translatePracticeSentencesBatch(language, items) {
   try {
-    const res = await fetch(`${API_BASE}/translate-practice-sentences-batch`, {
+    const res = await aiFetch(`${API_BASE}/translate-practice-sentences-batch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ language, items }),
@@ -612,7 +612,7 @@ async function translatePracticeSentencesBatch(language, items) {
 // so callers can grade it the same way.
 async function generateJaConjugationSentence(kanji, reading, meaning, formLabel, avoidSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-ja-conjugation-sentence`, {
+    const res = await aiFetch(`${API_BASE}/generate-ja-conjugation-sentence`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ kanji, reading, meaning, formLabel, avoidSentences: avoidSentences || [] }),
@@ -658,7 +658,7 @@ async function generateJaConjugationSentence(kanji, reading, meaning, formLabel,
 // item, in order) or null on failure.
 async function generateJaConjugationSentencesBatch(items, avoidSentences) {
   try {
-    const res = await fetch(`${API_BASE}/generate-ja-conjugation-sentences-batch`, {
+    const res = await aiFetch(`${API_BASE}/generate-ja-conjugation-sentences-batch`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ items, avoidSentences: avoidSentences || [] }),
@@ -699,7 +699,7 @@ async function generateJaConjugationSentencesBatch(items, avoidSentences) {
 // null on failure so callers can distinguish "wrong" from "couldn't grade".
 async function checkConjugationSentence(answerLanguage, referenceSentence, expectedVerbForm, userAnswer) {
   try {
-    const res = await fetch(`${API_BASE}/check-conjugation-sentence`, {
+    const res = await aiFetch(`${API_BASE}/check-conjugation-sentence`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ answerLanguage, referenceSentence, expectedVerbForm, userAnswer }),
@@ -738,7 +738,7 @@ async function checkConjugationSentence(answerLanguage, referenceSentence, expec
 // a cleaned-up template to offer once a template's been drafted).
 async function detectConjugationStructure(name, exampleTL, exampleEN, structureTemplate, language) {
   try {
-    const res = await fetch(`${API_BASE}/detect-conjugation-structure`, {
+    const res = await aiFetch(`${API_BASE}/detect-conjugation-structure`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name, exampleTL, exampleEN, structureTemplate, language }),
@@ -768,7 +768,7 @@ async function detectConjugationStructure(name, exampleTL, exampleEN, structureT
 // [] (never null) on a failure so callers can just .forEach it either way.
 async function generateConjugationExamples(name, structureTemplate, formationRule, exampleTL, exampleEN, language, avoidTargets, count) {
   try {
-    const res = await fetch(`${API_BASE}/generate-conjugation-examples`, {
+    const res = await aiFetch(`${API_BASE}/generate-conjugation-examples`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name, structureTemplate, formationRule, exampleTL, exampleEN, language, avoidTargets, count }),
@@ -797,7 +797,7 @@ async function generateConjugationExamples(name, structureTemplate, formationRul
 // sentence test (style: "sentence") boxes. Returns { items, error }.
 async function generateConjugationPractice(name, structureTemplate, formationRule, exampleTL, exampleEN, language, style, avoid, count) {
   try {
-    const res = await fetch(`${API_BASE}/generate-conjugation-practice`, {
+    const res = await aiFetch(`${API_BASE}/generate-conjugation-practice`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name, structureTemplate, formationRule, exampleTL, exampleEN, language, style, avoid, count }),

@@ -52,7 +52,18 @@ function initTopbar(lang) {
   const bar = document.getElementById("app-topbar");
   if (!bar) return; // this page doesn't have the topbar markup
 
-  const label = document.getElementById("topbar-lang-label");
+  // The language name leads to that language's home page. Pages hold it as a
+  // plain span; it becomes a link here so all of them get it.
+  let label = document.getElementById("topbar-lang-label");
+  if (label && lang) {
+    const link = document.createElement("a");
+    link.id = label.id;
+    link.className = label.className;
+    const root = document.getElementById("topbar-home").getAttribute("href").replace("welcome.html", "");
+    link.href = `${root}language-home.html?lang=${lang}`;
+    label.replaceWith(link);
+    label = link;
+  }
   if (label) label.textContent = lang ? TOPBAR_LANGUAGE_NAMES[lang] : "";
   if (lang) bar.classList.add(`lang-${lang}`);
 

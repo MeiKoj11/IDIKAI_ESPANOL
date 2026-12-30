@@ -4,7 +4,7 @@
   The "V" in the banner: a small box for saving a word to the Vocab Bank from
   any page. Started by initTopbar(). It can be dragged by its top edge, and
   stays open, in the same place and with whatever was typed, from page to page
-  until it is closed.
+  until it is closed. Type both words, or one and have the other looked up.
 
   It saves through Storage like the rest of the page does (quick-add.html, for
   the phone, has to go through the server instead). Pages that show words can
@@ -12,7 +12,7 @@
 */
 
 (function () {
-  const STATE_KEY = "vocabBox.state"; // this browser tab: open, side, word
+  const STATE_KEY = "vocabBox.state"; // this browser tab: open, and what was typed
   const POS_KEY = "vocabBox.pos";
   const THEME_KEY = "quickAdd.theme"; // shared with quick-add.html
   const DEFAULT_THEME = "On the go"; // made when first needed, as on the phone
@@ -22,12 +22,13 @@
   let lang = "es";
   let panel, button;
   let verb = null; // what the look-up knew: { word, ...details }
+  let found = ""; // the side the look-up filled in, "target" or "english"
   let busy = false;
   let lookup = 0; // so an old answer can't fill in a newer word
 
   const $ = (name) => panel.querySelector(`[data-vb="${name}"]`);
-  const side = () => panel.querySelector('input[name="vb-side"]:checked').value;
-  const asking = () => !$("meaning-wrap").hidden;
+  const text = (name) => $(name).value.trim();
+  const other = (name) => (name === "target" ? "english" : "target");
 
   function read(store, key) {
     try {
@@ -38,27 +39,30 @@
   }
   function remember() {
     try {
-      sessionStorage.setItem(STATE_KEY, JSON.stringify({ open: !panel.hidden, side: side(), word: $("word").value }));
+      sessionStorage.setItem(STATE_KEY, JSON.stringify({ open: !panel.hidden, target: $("target").value, english: $("english").value }));
     } catch (e) {}
   }
 
-  function setLabels() {
-    $("submit").textContent = asking() ? "Save word" : "Find the meaning";
-    $("meaning-label").textContent = side() === "target" ? "Meaning in English" : `In ${LANGUAGES[lang]}`;
+  // Both words typed: save them. One typed: offer to look up the other.
+  function setButtons() {
+    const one = !!text("target") !== !!text("english");
+    $("find").hidden = !one;
+    $("save").hidden = one;
   }
 
-  function status(text, saved) {
-    $("status").textContent = text;
+  function status(message, saved) {
+    $("status").textContent = message;
     $("status").classList.toggle("is-saved", !!saved);
   }
 
-  function hideMeaning() {
+  // Typing in one box: what the look-up put in the other no longer fits.
+  function typed(name) {
     lookup++;
-    $("meaning-wrap").hidden = true;
-    $("meaning").value = "";
-    $("meaning").required = false;
-    verb = null;
-    setLabels();
+    if (found === other(name)) $(found).value = "";
+    found = "";
+    status("");
+    setButtons();
+    remember();
   }
 
   function renderThemes(chosen) {
@@ -87,71 +91,74 @@
     else select.value = select.dataset.last;
   }
 
-  async function findMeaning() {
-    const word = $("word").value.trim();
-    const from = side() === "target" ? lang : "en";
+  async function findOther() {
+    const given = text("target") ? "target" : "english";
+    const word = text(given);
+    const from = given === "target" ? lang : "en";
     const mine = ++lookup;
     status("Looking up…");
-    let found = null;
+    let answer = null;
     try {
-      found = await Translate.lookupTranslation(word, from, from === "en" ? lang : "en");
+      answer = await Translate.lookupTranslation(word, from, from === "en" ? lang : "en");
     } catch (e) {
       console.warn("Look-up failed:", e);
     }
     if (mine !== lookup) return;
-    let meaning = (found && found.translation) || "";
-    if (meaning && from === "en" && found.article) meaning = `${found.article} ${meaning}`;
-    if (found && found.partOfSpeech === "verb" && found.verbType) {
-      const info = found.conjugationInfo;
+    let meaning = (answer && answer.translation) || "";
+    if (!meaning) {
+      status("No meaning found. Write it yourself.");
+      $(other(given)).focus();
+      return;
+    }
+    if (from === "en" && answer.article) meaning = `${answer.article} ${meaning}`;
+    if (answer.partOfSpeech === "verb" && answer.verbType) {
+      const info = answer.conjugationInfo;
       verb = {
         word: (from === "en" ? meaning : word).toLowerCase(),
         details: {
           partOfSpeech: "verb",
-          verbType: found.verbType,
+          verbType: answer.verbType,
           ...(info && info.infinitive ? { infinitive: `${info.infinitive} (${info.infinitiveEnglish || ""})` } : {}),
         },
       };
     }
-    $("meaning-wrap").hidden = false;
-    $("meaning").value = meaning;
-    $("meaning").required = true;
-    setLabels();
-    status(meaning ? "Check it, then save." : "No meaning found. Write it yourself.");
-    const box = panel.getBoundingClientRect(); // taller now: keep it on the screen
-    place(box.left, box.top);
-    if (!meaning) $("meaning").focus();
+    found = other(given);
+    $(found).value = meaning;
+    setButtons();
+    remember();
+    status("Check it, then save.");
   }
 
   function save() {
-    const typed = $("word").value.trim();
-    const meaning = $("meaning").value.trim();
-    if (!meaning) return $("meaning").focus();
-    const target = side() === "target" ? typed : meaning;
-    const english = side() === "target" ? meaning : typed;
+    const target = text("target");
+    const english = text("english");
     let themeId = $("theme").value;
     if (!themeId) themeId = Storage.addTheme(DEFAULT_THEME, lang).id;
     const details = verb && verb.word === target.toLowerCase() ? verb.details : {};
     const saved = Storage.addWordIfNotDuplicate(themeId, { english, targetLang: target, furigana: "", notes: "", ...details });
     localStorage.setItem(THEME_KEY, themeId);
     renderThemes(themeId);
-    $("word").value = "";
-    hideMeaning();
+    $("target").value = $("english").value = found = "";
+    verb = null;
+    setButtons();
     remember();
     status(saved ? `Saved: ${target}, ${english}` : `Already saved: ${target}`, true);
-    $("word").focus();
+    $("target").focus();
     if (saved) window.dispatchEvent(new CustomEvent("idikai:word-added", { detail: { word: saved } }));
   }
 
+  // Return does whichever button is showing.
   async function submit(e) {
     e.preventDefault();
-    if (busy || !$("word").value.trim()) return;
+    if (busy) return;
+    if (!text("target") && !text("english")) return $("target").focus();
     busy = true;
-    $("submit").disabled = true;
+    $("find").disabled = $("save").disabled = true;
     try {
-      await (asking() ? save() : findMeaning());
+      await (text("target") && text("english") ? save() : findOther());
     } finally {
       busy = false;
-      $("submit").disabled = false;
+      $("find").disabled = $("save").disabled = false;
     }
   }
 
@@ -201,7 +208,7 @@
     panel.hidden = false;
     button.setAttribute("aria-expanded", "true");
     placeAsBefore();
-    if (focus) $("word").focus();
+    if (focus) $("target").focus();
     remember();
   }
 
@@ -232,19 +239,14 @@
         <button type="button" class="vocab-box-close" data-vb="close" aria-label="Close">×</button>
       </div>
       <form class="qa-form" data-vb="form" autocomplete="off">
-        <fieldset class="qa-sides">
-          <legend class="sr-only">Which language is your word in?</legend>
-          <label><input type="radio" name="vb-side" value="target" checked /><span>${LANGUAGES[lang]} word</span></label>
-          <label><input type="radio" name="vb-side" value="en" /><span>English word</span></label>
-        </fieldset>
-        <input type="text" class="qa-input" data-vb="word" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Your word" placeholder="Your word" required />
-        <div data-vb="meaning-wrap" hidden>
-          <label for="vb-meaning" data-vb="meaning-label"></label>
-          <input type="text" id="vb-meaning" class="qa-input" data-vb="meaning" maxlength="300" autocapitalize="none" spellcheck="false" />
-          <label for="vb-theme">Save in</label>
-          <select id="vb-theme" data-vb="theme"></select>
-        </div>
-        <button type="submit" class="vocab-box-submit" data-vb="submit"></button>
+        <label for="vb-target">${LANGUAGES[lang]}</label>
+        <input type="text" id="vb-target" class="qa-input" data-vb="target" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <label for="vb-english">English</label>
+        <input type="text" id="vb-english" class="qa-input" data-vb="english" maxlength="300" autocapitalize="none" spellcheck="false" />
+        <label for="vb-theme">Save in</label>
+        <select id="vb-theme" data-vb="theme"></select>
+        <button type="submit" class="vocab-box-submit" data-vb="find" hidden>Look up the other one</button>
+        <button type="submit" class="vocab-box-submit" data-vb="save">Save word</button>
         <p class="qa-status" data-vb="status" role="status"></p>
       </form>`;
     document.body.appendChild(panel);
@@ -262,20 +264,7 @@
     });
     $("form").addEventListener("submit", submit);
     $("theme").addEventListener("change", chooseTheme);
-    // A different word needs its own look-up.
-    $("word").addEventListener("input", () => {
-      hideMeaning();
-      status("");
-      remember();
-    });
-    panel.querySelectorAll('input[name="vb-side"]').forEach((radio) =>
-      radio.addEventListener("change", () => {
-        hideMeaning();
-        status("");
-        remember();
-        $("word").focus();
-      })
-    );
+    ["target", "english"].forEach((name) => $(name).addEventListener("input", () => typed(name)));
     wireDrag($("head"));
     window.addEventListener("resize", () => !panel.hidden && placeAsBefore());
   }
@@ -288,10 +277,10 @@
     home.before(button);
     const was = read(sessionStorage, STATE_KEY);
     if (was) {
-      $("word").value = was.word || "";
-      panel.querySelector(`input[name="vb-side"][value="${was.side === "en" ? "en" : "target"}"]`).checked = true;
+      $("target").value = was.target || "";
+      $("english").value = was.english || "";
     }
-    setLabels();
+    setButtons();
     if (was && was.open) show(false);
   };
 })();

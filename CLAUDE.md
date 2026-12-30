@@ -48,8 +48,8 @@ shadows, no uppercase labels. Cormorant Garamond for display, EB Garamond
 for the rest. The "Wine and beige (December 2026)" block at the end of
 `idikai-refresh.css` holds the banner, buttons and the section home pages, whose
 classes are scoped to `<body class="wb">` (language home, Reading, Writing,
-Speaking, Grammar, Vocab Bank, Main Hub); `welcome.html` is styled at the very
-end. The banner scrolls away with the page. The passages list now lives on the
+Speaking, Grammar, Vocab Bank, Main Hub); `welcome.html` keeps its
+original dark brown look (Mei's wish) and its own styles, apart from everything above. The banner scrolls away with the page. The passages list now lives on the
 Reading home itself (`reading-saved.html` still works but nothing links to it).
 
 A single shared stylesheet applying a redesigned visual language
@@ -288,7 +288,8 @@ this file and `git log` are the project's shared memory across sessions.
   never pass another page's address, or Back skips a step. The browser's own back arrow
   can't follow one tab; it switches tab to match.
 - `js/vocab-box.js`: the "V" in the banner, started by `initTopbar`, on every page with the
-  banner (needs `translate.js`). Fires `idikai:word-added`.
+  banner (needs `translate.js`). Two boxes, Spanish and English: with one filled it offers
+  a look-up, with both it saves. It alone uses the lighter burgundy. Fires `idikai:word-added`.
 - `js/test-run.js` (`TestRun.ask` / `TestRun.results`): every test answers everything first
   and shows all the answers at the end (Mei's rule: no answer is shown mid-test). Use it for
   any new test. Work marks out from the state BEFORE the test, since a mark can be changed.
@@ -300,8 +301,16 @@ this file and `git log` are the project's shared memory across sessions.
   codes made on `admin.html`, table `invite_codes`). Forgotten passwords: the
   admin makes a one-time reset code (`password_resets`, stored hashed, 7 days)
   used on `reset-password.html`. `account.html` changes a password.
-- Everyone's AI calls still use the owner's key; `ai_usage` counts calls per
-  person per month (shown on the admin page). A per-person key is planned later.
+- Everyone's AI calls still use the owner's key. `ai_usage` counts credits per person per
+  month (look-up 1, larger-model routes 10: add new ones to `AI_BIG_ROUTES`). Everyone but
+  the admin stops at `AI_MONTHLY_CREDITS` (Render setting, 2000 if unset). Pages call AI
+  through `aiFetch` (storage.js), which shows the "used up" notice. A per-person key is
+  planned later.
+- Wrong passwords and codes: 10 tries per 15 minutes, per connection and per email.
+- `handleRequest` in server.js is wrapped so an error in one request can't stop the site.
+- Saves that fail are retried while the page is open and shown with `showSiteNotice`
+  (storage.js; use it for any other site-wide notice). Each save says whose page it is
+  (`account`), and the server refuses one from another account.
 
 ## File-naming conventions worth knowing
 

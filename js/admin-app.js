@@ -36,14 +36,14 @@ function signupLink(code) {
 function loadUserList() {
   fetch("/api/admin/users")
     .then((res) => res.json())
-    .then(({ users }) => {
+    .then(({ users, aiLimit }) => {
       const list = document.getElementById("admin-user-list");
       list.innerHTML = "";
       (users || []).forEach((u) => {
         const li = el("li");
         const created = new Date(u.created_at).toLocaleDateString();
         li.appendChild(el("span", "grow", `${u.email}${u.is_admin ? " (you)" : ""} · joined ${created}`));
-        li.appendChild(el("span", "hint", `${u.aiThisMonth || 0} AI ${u.aiThisMonth === 1 ? "use" : "uses"} this month`));
+        li.appendChild(el("span", "hint", u.is_admin ? `${u.aiThisMonth || 0} AI credits this month` : `${u.aiThisMonth || 0} of ${aiLimit} AI credits this month`));
         if (!u.is_admin) li.appendChild(smallButton("Reset password", () => makeResetCode(u)));
         list.appendChild(li);
       });

@@ -1568,7 +1568,12 @@ function parseCookies(req) {
     if (eq === -1) return;
     const key = part.slice(0, eq).trim();
     const value = part.slice(eq + 1).trim();
-    if (key) cookies[key] = decodeURIComponent(value);
+    if (!key) return;
+    try {
+      cookies[key] = decodeURIComponent(value);
+    } catch (e) {
+      // Not a cookie this site made.
+    }
   });
   return cookies;
 }
@@ -1600,6 +1605,23 @@ const AI_ROUTES = new Set([
   "/extract-vocab-list",
   ...structures.ROUTES,
 ]);
+
+// AI use is counted in credits, because these use the larger model and cost
+// about ten times as much as a look-up. Everyone but the admin gets
+// AI_MONTHLY_CREDITS a month (set it on Render to change it; 0 = no AI).
+const AI_BIG_ROUTES = new Set([
+  "/generate-conjugation-sentence",
+  "/generate-ja-conjugation-sentence",
+  "/generate-conjugation-sentences-batch",
+  "/translate-practice-sentences-batch",
+  "/generate-ja-conjugation-sentences-batch",
+  "/check-conjugation-sentence",
+  "/generate-conjugation-practice",
+  "/check-writing-grammar",
+  ...structures.ROUTES,
+]);
+const aiCredits = (route) => (AI_BIG_ROUTES.has(route) ? 10 : 1);
+const AI_MONTHLY_CREDITS = /^\d+$/.test(process.env.AI_MONTHLY_CREDITS || "") ? Number(process.env.AI_MONTHLY_CREDITS) : 2000;
 
 // "Authorization: Bearer <phone key>" on every request; a normal login
 // doesn't count here, and the key doesn't count anywhere else.
@@ -1753,20 +1775,27 @@ function checkNewAccountFields(email, password) {
   return null;
 }
 
-// Slows down guessing invite or reset codes: 10 wrong tries per
-// connection every 15 minutes.
+// Slows down guessing passwords and codes: 10 wrong tries every 15 minutes,
+// counted per connection and, for passwords, per email too (a connection's
+// address can be faked). People already logged in are not affected.
+const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const TOO_MANY_TRIES = "Too many tries. Wait 15 minutes and try again.";
 const failedAttempts = new Map();
+const emailKey = (email) => `email:${String(email).trim().toLowerCase().slice(0, 200)}`;
 function clientKey(req) {
   return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 }
-function tooManyAttempts(req) {
-  const entry = failedAttempts.get(clientKey(req));
-  return !!entry && entry.count >= 10 && Date.now() - entry.since < 15 * 60 * 1000;
-}
-function noteFailedAttempt(req) {
-  const key = clientKey(req);
+function tooManyAttempts(key) {
   const entry = failedAttempts.get(key);
-  if (!entry || Date.now() - entry.since > 15 * 60 * 1000) failedAttempts.set(key, { count: 1, since: Date.now() });
+  return !!entry && entry.count >= 10 && Date.now() - entry.since < ATTEMPT_WINDOW_MS;
+}
+function noteFailedAttempt(key) {
+  const now = Date.now();
+  if (failedAttempts.size > 5000) {
+    failedAttempts.forEach((entry, k) => now - entry.since > ATTEMPT_WINDOW_MS && failedAttempts.delete(k));
+  }
+  const entry = failedAttempts.get(key);
+  if (!entry || now - entry.since > ATTEMPT_WINDOW_MS) failedAttempts.set(key, { count: 1, since: now });
   else entry.count += 1;
 }
 
@@ -1783,10 +1812,14 @@ function handleApiRoute(req, res, url) {
     readJSONBody(req, 10 * 1024)
       .then(({ email, password }) => {
         if (!email || !password) return sendJSON(res, 400, { error: "Missing email or password." });
+        if (tooManyAttempts(clientKey(req)) || tooManyAttempts(emailKey(email))) return sendJSON(res, 429, { error: TOO_MANY_TRIES });
         const user = db.findUserByEmail(email);
         if (!user || !db.verifyPassword(password, user.password_salt, user.password_hash)) {
+          noteFailedAttempt(clientKey(req));
+          noteFailedAttempt(emailKey(email));
           return sendJSON(res, 401, { error: "Incorrect email or password." });
         }
+        failedAttempts.delete(emailKey(email));
         const session = db.createSession(user.id);
         setSessionCookie(res, req, session.token, session.expiresAt);
         sendJSON(res, 200, { ok: true, user: { email: user.email, isAdmin: !!user.is_admin } });
@@ -1798,7 +1831,7 @@ function handleApiRoute(req, res, url) {
   // ---- POST /api/signup { code, email, password } ----
   // Only with a single-use invite code made on the admin page.
   if (url.pathname === "/api/signup" && req.method === "POST") {
-    if (tooManyAttempts(req)) return sendJSON(res, 429, { error: "Too many tries. Wait 15 minutes and try again." }) || true;
+    if (tooManyAttempts(clientKey(req))) return sendJSON(res, 429, { error: TOO_MANY_TRIES }) || true;
     readJSONBody(req, 10 * 1024)
       .then(({ code, email, password }) => {
         const problem = checkNewAccountFields(email, password);
@@ -1806,7 +1839,7 @@ function handleApiRoute(req, res, url) {
         if (!code) return sendJSON(res, 400, { error: "Enter your invite code." });
         const result = db.signUpWithCode(code, email, password);
         if (result.error) {
-          noteFailedAttempt(req);
+          noteFailedAttempt(clientKey(req));
           return sendJSON(res, 400, { error: result.error });
         }
         const session = db.createSession(result.user.id);
@@ -1819,14 +1852,14 @@ function handleApiRoute(req, res, url) {
 
   // ---- POST /api/reset-password { email, code, password } ----
   if (url.pathname === "/api/reset-password" && req.method === "POST") {
-    if (tooManyAttempts(req)) return sendJSON(res, 429, { error: "Too many tries. Wait 15 minutes and try again." }) || true;
+    if (tooManyAttempts(clientKey(req))) return sendJSON(res, 429, { error: TOO_MANY_TRIES }) || true;
     readJSONBody(req, 10 * 1024)
       .then(({ email, code, password }) => {
         const problem = checkNewAccountFields(email, password);
         if (problem) return sendJSON(res, 400, { error: problem });
         const result = db.usePasswordReset(email, code, password);
         if (result.error) {
-          noteFailedAttempt(req);
+          noteFailedAttempt(clientKey(req));
           return sendJSON(res, 400, { error: result.error });
         }
         const session = db.createSession(result.user.id);
@@ -1843,7 +1876,9 @@ function handleApiRoute(req, res, url) {
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     readJSONBody(req, 10 * 1024)
       .then(({ current, password }) => {
+        if (tooManyAttempts(emailKey(user.email))) return sendJSON(res, 429, { error: TOO_MANY_TRIES });
         if (!current || !db.verifyPassword(current, user.password_salt, user.password_hash)) {
+          noteFailedAttempt(emailKey(user.email));
           return sendJSON(res, 400, { error: "Your current password isn't right." });
         }
         const problem = checkNewAccountFields(user.email, password);
@@ -1911,6 +1946,7 @@ function handleApiRoute(req, res, url) {
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     // The page sends this back with each save (see db.setUserDataFromPage).
     res.setHeader("X-Loaded-At", String(Date.now()));
+    res.setHeader("X-Account", String(user.id));
     sendJSON(res, 200, db.getAllUserData(user.id));
     return true;
   }
@@ -1960,7 +1996,9 @@ function handleApiRoute(req, res, url) {
     const user = getSessionUser(req);
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     readJSONBody(req, 5 * 1024 * 1024)
-      .then(({ key, value, loadedAt }) => {
+      .then(({ key, value, loadedAt, account }) => {
+        // The page was opened by someone else, who has since logged out here.
+        if (account && account !== String(user.id)) return sendJSON(res, 409, { error: "This page belongs to another account." });
         if (!key) return sendJSON(res, 400, { error: "Missing key." });
         db.setUserDataFromPage(user.id, key, value, loadedAt);
         sendJSON(res, 200, { ok: true });
@@ -2080,7 +2118,7 @@ function handleApiRoute(req, res, url) {
     if (!user) return sendJSON(res, 401, { error: "Not logged in." }) || true;
     if (!user.is_admin) return sendJSON(res, 403, { error: "Admin only." }) || true;
     const usage = db.aiUsageForMonth(new Date().toISOString().slice(0, 7));
-    sendJSON(res, 200, { users: db.listUsers().map((u) => ({ ...u, aiThisMonth: usage[u.id] || 0 })) });
+    sendJSON(res, 200, { aiLimit: AI_MONTHLY_CREDITS, users: db.listUsers().map((u) => ({ ...u, aiThisMonth: usage[u.id] || 0 })) });
     return true;
   }
 
@@ -2289,11 +2327,24 @@ function serveStaticFile(res, pathname) {
 
   const ext = path.extname(resolved).toLowerCase();
   res.writeHead(200, { "content-type": MIME_TYPES[ext] || "application/octet-stream" });
-  fs.createReadStream(resolved).pipe(res);
+  fs.createReadStream(resolved).on("error", () => res.destroy()).pipe(res);
   return true;
 }
 
+// One request that goes wrong must never stop the site for everyone: an
+// error thrown while handling it is answered here instead.
 const server = http.createServer((req, res) => {
+  try {
+    handleRequest(req, res);
+  } catch (err) {
+    const badAddress = err instanceof URIError || err.code === "ERR_INVALID_URL";
+    if (!badAddress) console.error(`${req.method} ${req.url}:`, err);
+    if (res.headersSent) res.destroy();
+    else sendJSON(res, badAddress ? 400 : 500, { error: badAddress ? "That address isn't valid." : "Something went wrong. Try again in a moment." });
+  }
+});
+
+function handleRequest(req, res) {
   // vocab.html is opened as a plain file (origin "null"), so this needs
   // to allow any origin to call it. It only ever runs on localhost.
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -2323,13 +2374,12 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ error: "Please log in to use this feature." }));
       return;
     }
-    // Counted per person, for the admin page. Each call is one request
-    // to Claude (one look-up, one check, one batch of test sentences).
-    try {
-      db.recordAiUse(aiUser.id);
-    } catch (e) {
-      console.warn("Could not record AI use:", e.message);
+    const credits = aiCredits(url.pathname);
+    if (!aiUser.is_admin && db.aiUsedThisMonth(aiUser.id) + credits > AI_MONTHLY_CREDITS) {
+      res.setHeader("X-AI-Limit", "1"); // pages show a notice (aiFetch in storage.js)
+      return sendJSON(res, 429, { error: "You've used all your AI for this month. It starts again on the 1st." });
     }
+    db.recordAiUse(aiUser.id, credits);
   }
 
   // Grammar's sentence structures (server/structures.js).
@@ -3324,7 +3374,7 @@ const server = http.createServer((req, res) => {
 
   res.writeHead(404, { "content-type": "application/json" });
   res.end(JSON.stringify({ error: "Not found" }));
-});
+}
 
 // First-boot bootstrap: creates Mei's own account automatically so
 // there's a way in at all before any admin UI exists to use. Only

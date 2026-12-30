@@ -323,7 +323,7 @@ const Structures = (() => {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), (seconds || 120) * 1000);
     try {
-      const res = await fetch(route, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
+      const res = await aiFetch(route, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
       const out = await res.json().catch(() => null);
       if (res.ok && out) return out;
       return { error: (out && out.error) || "That didn't work. Try again in a moment." };
