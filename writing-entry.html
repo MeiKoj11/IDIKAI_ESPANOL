@@ -116,6 +116,7 @@
         <p id="grammar-check-status" class="hint" hidden></p>
         <div class="detection-actions">
           <button type="button" id="underline-selection-btn" class="secondary" data-immersion-key="btnUnderline">Underline</button>
+          <button type="button" id="structure-selection-btn" class="secondary">Save to a structure</button>
           <button type="button" id="edit-entry-btn" class="secondary" data-immersion-key="btnEdit">Edit</button>
           <button type="button" id="vocab-check-btn" data-immersion-key="vocabCheckButton">Vocab check</button>
           <button type="button" id="grammar-check-btn" data-immersion-key="grammarCheckButton">Grammar check</button>
@@ -200,6 +201,7 @@
           <p id="entry-word-count" class="hint">No unknown words in this entry yet.</p>
           <div class="detection-actions">
             <button type="submit" data-immersion-key="saveEntryButton">Save entry</button>
+            <button type="button" id="structure-selection-edit-btn" class="secondary">Save to a structure</button>
             <button type="button" id="cancel-edit-btn" class="secondary" data-immersion-key="btnCancel">Cancel</button>
             <span id="entry-autosave-status" class="entry-autosave-status"></span>
           </div>
@@ -278,6 +280,8 @@
   <script src="js/grammar-concepts.js"></script>
   <script src="js/saved-highlights.js"></script>
   <script src="js/notebook-links.js"></script>
+  <script src="js/structures-data.js"></script>
+  <script src="js/save-to-grammar.js"></script>
   <script src="js/writing-app.js"></script>
 </body>
 </html>

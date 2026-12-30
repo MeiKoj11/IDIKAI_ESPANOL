@@ -12,7 +12,7 @@
 */
 
 (function () {
-  const COVERS = ["#561C24", "#CCB093", "#111111", "#6D2932"];
+  const COVERS = ["#4B0A14", "#CCB093", "#111111", "#6B0F1A"];
 
   // Covers follow the order the books were made in, so older books pick up
   // the site's colours too.

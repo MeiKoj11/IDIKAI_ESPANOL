@@ -24,6 +24,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const db = require("./db.js");
+const structures = require("./structures");
 const r2 = require("./r2.js");
 const Srs = require("../js/srs.js");
 
@@ -1597,6 +1598,7 @@ const AI_ROUTES = new Set([
   "/check-writing-grammar",
   "/generate-grammar-practice",
   "/extract-vocab-list",
+  ...structures.ROUTES,
 ]);
 
 // "Authorization: Bearer <phone key>" on every request; a normal login
@@ -2328,6 +2330,22 @@ const server = http.createServer((req, res) => {
     } catch (e) {
       console.warn("Could not record AI use:", e.message);
     }
+  }
+
+  // Grammar's sentence structures (server/structures.js).
+  if (structures.ROUTES.includes(url.pathname) && req.method === "POST") {
+    readJSONBody(req, 256 * 1024)
+      .then((body) =>
+        structures.handle(url.pathname, body, (prompt, message, tokens, retryTokens) =>
+          callClaudeJSONWithRetry(prompt, message, tokens, retryTokens, GRAMMAR_CHECK_MODEL)
+        )
+      )
+      .then((result) => sendJSON(res, 200, result))
+      .catch((err) => {
+        console.error(url.pathname, err.message);
+        sendJSON(res, err.badRequest ? 400 : 500, { error: err.badRequest ? err.message : "That didn't work. Try again in a moment." });
+      });
+    return;
   }
 
   if (url.pathname === "/lookup" && req.method === "GET") {

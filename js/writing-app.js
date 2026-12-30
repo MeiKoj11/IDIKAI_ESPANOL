@@ -456,6 +456,9 @@ function initWritingEntryPage() {
   if (cancelBtn) cancelBtn.addEventListener("click", handleCancelEdit);
   const underlineBtn = document.getElementById("underline-selection-btn");
   if (underlineBtn) underlineBtn.addEventListener("click", handleToggleUnderlineSelection);
+  ["structure-selection-btn", "structure-selection-edit-btn"].forEach((id) =>
+    document.getElementById(id).addEventListener("click", handleSaveSelectionToGrammar)
+  );
   const vocabCheckBtn = document.getElementById("vocab-check-btn");
   if (vocabCheckBtn) vocabCheckBtn.addEventListener("click", handleVocabCheckClick);
   const grammarCheckBtn = document.getElementById("grammar-check-btn");
@@ -2707,6 +2710,30 @@ function appendHighlightedEntryText(container, text, correctedWords, grammarCorr
 // later Vocab/Grammar check re-render without drifting). Pure display —
 // never touches entry.text itself, so it can't affect diffing or
 // bracket-word detection.
+// Saves the words selected in the entry, while viewing or editing, as an
+// example of a sentence structure (save-to-grammar.js).
+function handleSaveSelectionToGrammar() {
+  const viewBox = document.getElementById("view-entry-text");
+  const textInput = document.getElementById("entry-text");
+  const editing = document.getElementById("entry-view-wrap").hidden;
+  const selection = window.getSelection();
+  let phrase = "";
+  if (editing) phrase = textInput.value.slice(textInput.selectionStart, textInput.selectionEnd);
+  else if (selection && selection.rangeCount && viewBox.contains(selection.getRangeAt(0).commonAncestorContainer)) phrase = selection.toString();
+  phrase = phrase.replace(/\s+/g, " ").trim();
+  if (!phrase) {
+    alert("Select the words in your entry first.");
+    return;
+  }
+  const whole = editing ? textInput.value : viewBox.textContent;
+  SaveToGrammar.open({
+    phrase,
+    sentence: Structures.sentenceAround(whole, phrase),
+    language: activeEntryLang,
+    source: { type: "writing", id: activeEntryId, title: document.getElementById("entry-title").value.trim() },
+  });
+}
+
 function handleToggleUnderlineSelection() {
   const textBox = document.getElementById("view-entry-text");
   const selection = window.getSelection();

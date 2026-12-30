@@ -238,6 +238,20 @@ function initReadingProgressTracking(passage) {
   const saveGrammarBtn = document.getElementById("save-grammar-note");
   if (saveGrammarBtn) saveGrammarBtn.addEventListener("click", handleSaveGrammarNoteClick);
 
+  const saveStructureBtn = document.getElementById("save-to-structure");
+  if (saveStructureBtn) {
+    saveStructureBtn.addEventListener("click", () => {
+      const phrase = document.getElementById("grammar-phrase").textContent;
+      document.getElementById("grammar-panel").hidden = true;
+      SaveToGrammar.open({
+        phrase,
+        sentence: Structures.sentenceAround(currentPassage.text, phrase),
+        language: currentPassage.language,
+        source: { type: "passage", id: currentPassage.id, title: currentPassage.title },
+      });
+    });
+  }
+
   const saveGrammarPhraseAsVocabBtn = document.getElementById("save-grammar-phrase-as-vocab");
   if (saveGrammarPhraseAsVocabBtn) saveGrammarPhraseAsVocabBtn.addEventListener("click", handleSaveGrammarPhraseAsVocabClick);
 

@@ -36,13 +36,14 @@ needing to re-read past chat history.
 
 ## Design system: idikai-refresh.css
 
-**Look since December 2026: wine and beige.** Page `#E8D8C4`, wine `#561C24`
-(headings, outlines, buttons, bubbles, tall top banner), hover `#6D2932`, tan
+**Look since December 2026: wine and beige.** Page `#E8D8C4`, deep burgundy `#4B0A14`
+(`--wine`: headings, outlines, buttons, bubbles, tall top banner), dark burgundy
+`#6B0F1A` (`--wine-2`: hover, and second-colour boxes with beige writing), tan
 `#CCB093` (hairlines, small text on wine only -- too faint on beige), text
 `#111111`, muted `#5C4A44`. Brown `--brown` `#452018` is only an edge or underline
-(under the banner, bubbles, open tab, page titles, notebook); cream `--cream`
-`#F2E4C4` is only the notebook's paper and toolbar. Mei chose both; they are in the last
-block of the file. No white anywhere, no per-section colours, no other offset
+(under the banner, bubbles, open tab, page titles, notebook); yellow cream
+`--cream` `#F2E4C4` is ONLY the notebook's paper and toolbar, never anywhere else (Mei was
+firm about this). Both are set in the "Brown edges and notebook cream" block near the end. No white anywhere, no per-section colours, no other offset
 shadows, no uppercase labels. Cormorant Garamond for display, EB Garamond
 for the rest. The "Wine and beige (December 2026)" block at the end of
 `idikai-refresh.css` holds the banner, buttons and the section home pages, whose
@@ -190,6 +191,21 @@ python3 -c "<cross-check getElementById ids exist in the HTML>"
 regex-scan `getElementById("...")` in JS vs `id="..."` in HTML for orphaned
 references.) Then commit with a message explaining *why*, not just *what* —
 this file and `git log` are the project's shared memory across sessions.
+
+## Grammar: sentence structures and Unknown grammar
+
+- `grammar-structures.html` + `js/structures-app.js`: one page, screens chosen by the
+  address (list, `id=`, `new=1`, `edit=`, `unknown=1`, `test=all|<id>`). Styles: the
+  "Grammar:" block at the end of `idikai-refresh.css` (`.gbox`, `.gpat`, `.gb`...).
+- `js/structures-data.js` (`Structures`) is the only way to read or save them. The built-in
+  acabar example is static there, so everyone has it; what a person adds to it is private,
+  in `grammar.builtins`. Their own are grammar notes with `patterns` in the "Sentence
+  structures" section (`kind: "structures"`); older notes are read as they are.
+  `...Es` fields are the Spanish shown in immersion mode.
+- `js/save-to-grammar.js` is the "Save to Grammar" box used by Reading, Writing and Unknown
+  grammar (`grammar.unknown`). AI routes and prompts: `server/structures.js`.
+- Not designed yet, ask Mei first: Tenses, Prepositions, Object pronouns, and how
+  self-made sections should look.
 
 ## Spanish verb dictionary
 

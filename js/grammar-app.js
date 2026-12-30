@@ -111,6 +111,20 @@ function initGrammarSectionForm() {
   });
 }
 
+// Sentence structures and Unknown grammar (js/structures-data.js).
+function renderGrammarHomeTop() {
+  const lang = activeGrammarLang || "es";
+  const structures = Structures.all(lang);
+  const examples = Structures.countExamples(structures);
+  const unknown = Storage.getUnknownGrammar(lang).length;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  document.getElementById("ghome-structures-count").textContent = `${plural(structures.length, "structure")}, ${plural(examples, "example")}`;
+  document.getElementById("ghome-unknown-count").textContent = unknown ? `${unknown} to look into` : "Nothing waiting";
+  document.getElementById("ghome-structures").href = `grammar-structures.html?lang=${lang}`;
+  document.getElementById("ghome-unknown").href = `grammar-structures.html?lang=${lang}&unknown=1`;
+  document.getElementById("ghome-mixed-test").href = `grammar-structures.html?lang=${lang}&test=all`;
+}
+
 function renderGrammarThemeList() {
   const list = document.getElementById("grammar-theme-list");
   if (!list) return;
@@ -123,6 +137,7 @@ function renderGrammarThemeList() {
   const themes = Storage.getGrammarThemes(activeGrammarLang || undefined).filter(
     (t) => (t.name || "").trim().toLowerCase() !== "mistakes"
   );
+  renderGrammarHomeTop();
   list.innerHTML = "";
 
   const totalNotes = themes.reduce((sum, t) => sum + Storage.getGrammarNotes(t.id).length, 0);
@@ -132,13 +147,15 @@ function renderGrammarThemeList() {
   }
 
   themes.forEach((theme) => {
+    if (Structures.isSection(theme)) return; // has its own bubble at the top
+    const isStarter = (theme.name || "").trim().toLowerCase() === "tenses and verb conjugations";
     const count = Storage.getGrammarNotes(theme.id).length;
     const cell = document.createElement("div");
     cell.className = "sec-cell";
 
     const card = document.createElement("a");
     card.href = `grammar-theme.html?id=${encodeURIComponent(theme.id)}`;
-    card.className = "bub bub-sm";
+    card.className = isStarter ? "bub bub-sm" : "bub bub-sm bub-own";
     const name = document.createElement("h2");
     name.textContent = theme.name;
     const notes = document.createElement("span");
@@ -191,6 +208,12 @@ function initGrammarThemePage() {
   if (!theme) {
     heading.textContent = "Folder not found";
     heading.dataset.immersionKey = "folderNotFoundText";
+    return;
+  }
+
+  // Sentence structures has its own page; old links and tabs still come here.
+  if (Structures.isSection(theme)) {
+    window.location.replace(`grammar-structures.html?lang=${theme.language || "es"}`);
     return;
   }
 
@@ -666,7 +689,7 @@ function renderGrammarNoteList(themeId) {
 }
 
 // A single fixed accent color for every structure card.
-const GRAMMAR_CARD_ACCENT_COLOR = "#561C24";
+const GRAMMAR_CARD_ACCENT_COLOR = "#4B0A14";
 
 function grammarCardColorFor() {
   return GRAMMAR_CARD_ACCENT_COLOR;

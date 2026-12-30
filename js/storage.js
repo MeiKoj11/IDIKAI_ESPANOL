@@ -115,6 +115,8 @@ const STORAGE_KEYS = {
   readingFolders: "reading.folders",
   grammarThemes: "grammar.themes",
   grammarNotes: "grammar.notes",
+  grammarUnknown: "grammar.unknown",
+  grammarBuiltins: "grammar.builtins",
   grammarStarterSeeded: "grammar.starterSeeded",
   conjugationCardsSeeded: "grammar.conjugationCardsSeeded",
   speakingEntries: "speaking.entries",
@@ -1169,6 +1171,33 @@ function deleteGrammarNote(noteId) {
   writeJSON(STORAGE_KEYS.grammarNotes, notes);
 }
 
+// ---- Unknown grammar: phrases kept for later ----
+// { id, language, phrase, sentence, source: { type, id, title } | null, createdAt }
+function getUnknownGrammar(language) {
+  return readJSON(STORAGE_KEYS.grammarUnknown, []).filter((u) => !language || (u.language || "es") === language);
+}
+
+function addUnknownGrammar(item) {
+  const list = readJSON(STORAGE_KEYS.grammarUnknown, []);
+  const entry = { id: uid(), createdAt: Date.now(), ...item };
+  list.push(entry);
+  writeJSON(STORAGE_KEYS.grammarUnknown, list);
+  return entry;
+}
+
+function deleteUnknownGrammar(id) {
+  writeJSON(STORAGE_KEYS.grammarUnknown, readJSON(STORAGE_KEYS.grammarUnknown, []).filter((u) => u.id !== id));
+}
+
+// What a learner added to a built-in structure (see structures-data.js).
+function getGrammarBuiltins() {
+  return readJSON(STORAGE_KEYS.grammarBuiltins, {});
+}
+
+function saveGrammarBuiltin(id, data) {
+  writeJSON(STORAGE_KEYS.grammarBuiltins, { ...getGrammarBuiltins(), [id]: data });
+}
+
 // ---- Speaking entries ----
 // A short journal-style entry with a recorded-audio clip, optionally
 // linked to something to read aloud while recording (currently a
@@ -1939,6 +1968,11 @@ const Storage = {
   addGrammarNote,
   updateGrammarNote,
   deleteGrammarNote,
+  getUnknownGrammar,
+  addUnknownGrammar,
+  deleteUnknownGrammar,
+  getGrammarBuiltins,
+  saveGrammarBuiltin,
   getSavedSentenceTests,
   getSavedSentenceTest,
   addSavedSentenceTest,

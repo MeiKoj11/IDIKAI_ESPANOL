@@ -462,6 +462,7 @@ function populateAppTabUnitSelect(section, unitSelect) {
     Storage.getGrammarThemes(lang).forEach((t) =>
       appTabAddUnitOption(unitSelect, `grammar-theme.html?id=${encodeURIComponent(t.id)}`, t.name)
     );
+    appTabAddUnitOption(unitSelect, `grammar-structures.html?lang=${lang}&unknown=1`, "Unknown grammar");
     appTabAddUnitOption(unitSelect, "__new_grammar__", "+ New folder…", "newFolderOption");
   } else if (section === "writing") {
     appTabAddUnitOption(unitSelect, `writing.html?lang=${lang}`, `${langName} Writing (list)`);

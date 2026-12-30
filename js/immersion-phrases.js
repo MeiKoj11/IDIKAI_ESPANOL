@@ -21,9 +21,139 @@
     "script, style, textarea, [contenteditable='true'], .own-text, #passage-text-display, .notebook-page-scroll [contenteditable], .word-label, .book-page, .journal-title, .immersion-popup, .word-popup";
   const OWN_NAMES =
     ".wrow, #quiz-theme-checkboxes, .sec-cell h2, .theme-name, .vtree-link, .read-bub h2, .word-list, #word-list, .hub-notes, #active-theme-name, #grammar-theme-heading, #passage-title-heading, option[value]:not([data-immersion-key]):not([value=''])";
-  const ONE_WORD_OK = "button, label, legend, summary, th, h1, h2, h3, h4, [data-immersion-key], .app-tab-label, .hub-todo-title, .btn, .tenses-row-label, .tenses-mood-heading, .conjugation-tense-heading, strong, .pill-tag, .eyebrow, .hint, .ui-text";
+  const ONE_WORD_OK = "button, label, legend, summary, th, h1, h2, h3, h4, [data-immersion-key], .app-tab-label, .hub-todo-title, .btn, .tenses-row-label, .tenses-mood-heading, .conjugation-tense-heading, strong, .pill-tag, .eyebrow, .hint, .ui-text, .gtag, .gb";
 
   const PHRASES = `
+Patterns such as acabar de + verb => Patrones como acabar de + verbo
+Unknown grammar => Gramática desconocida
+Saved for now. Look into it when you're ready. => Guardado por ahora. Investígalo cuando quieras.
+Nothing waiting => Nada pendiente
+Mixed test => Prueba mixta
+When a pattern keeps coming up, look into it, then save it in Sentence structures. Open the acabar de example to see how one can look. You can paste your notes and Idikai sorts them for you. => Cuando un patrón aparezca a menudo, investígalo y guárdalo en Estructuras de frases. Abre el ejemplo de acabar de para ver cómo puede quedar. Puedes pegar tus notas e Idikai las ordena.
+Not sure what something is yet? Select it in Reading or Writing and save it to Unknown grammar until you're ready. => ¿Aún no sabes qué es algo? Selecciónalo en Lectura o Escritura y guárdalo en Gramática desconocida hasta que quieras verlo.
+Patterns you meet in real Spanish. Save one here, then test yourself. => Patrones que encuentras en español real. Guarda uno aquí y ponte a prueba.
+← Back to Grammar => ← Volver a Gramática
+← Back to Sentence structures => ← Volver a Estructuras de frases
+New structure => Nueva estructura
+Edit structure => Editar estructura
+Example => Ejemplo
+Your structures => Tus estructuras
+Your structure => Tu estructura
+None yet. Open the example to see how one can look, then make your own. => Todavía no hay ninguna. Abre el ejemplo para ver cómo puede quedar y luego crea la tuya.
+Show the hidden example => Mostrar el ejemplo oculto
+Hide => Ocultar
+Open => Abrir
+Practise more => Practicar más
+Not tested yet => Sin probar todavía
+Structure not found => Estructura no encontrada
+It may have been deleted. => Puede que se haya eliminado.
+Make my own like this => Crear una como esta
+Quick rule => Regla rápida
+Put this in Spanish => Poner esto en español
+Translating… => Traduciendo…
+That didn't work. Try again in a moment. => No ha funcionado. Inténtalo de nuevo en un momento.
+Couldn't connect. Check your connection and try again. => No se ha podido conectar. Comprueba la conexión e inténtalo de nuevo.
+Delete this structure => Eliminar esta estructura
+Delete this pattern and its examples? This can't be undone. => ¿Eliminar este patrón y sus ejemplos? No se puede deshacer.
+Delete this example => Eliminar este ejemplo
+Delete this example? => ¿Eliminar este ejemplo?
+See fewer examples ▴ => Ver menos ejemplos ▴
++ Add pattern => + Añadir patrón
+Found another way to use it? Add it here at any time. => ¿Has encontrado otra forma de usarla? Añádela aquí cuando quieras.
+Adding the English… => Añadiendo el inglés…
+Example in Spanish => Ejemplo en español
+Example in English => Ejemplo en inglés
+In English (leave empty to have it filled in) => En inglés (déjalo vacío y se rellena solo)
+Save example => Guardar ejemplo
+Save pattern => Guardar patrón
+Pattern => Patrón
+Structure => Estructura
+What it means => Qué significa
+Paste your notes and Idikai sorts them, or fill it in yourself. => Pega tus notas e Idikai las ordena, o rellénalo tú.
+Paste your notes => Pega tus notas
+Sort my notes => Ordenar mis notas
+Sorting… this can take up to a minute. => Ordenando… puede tardar hasta un minuto.
+Sorted. Check it, then save. => Listo. Revísalo y guárdalo.
+Replace what you've filled in with the sorted notes? => ¿Sustituir lo que has rellenado por las notas ordenadas?
+Paste some notes first. => Pega primero unas notas.
+Check before saving => Revisar antes de guardar
+Quick rule (optional) => Regla rápida (opcional)
+In Spanish, for immersion => En español, para la inmersión
+Leave these empty and Idikai writes them when you save. => Déjalos vacíos e Idikai los escribe al guardar.
+Structure in Spanish => Estructura en español
+Meaning in Spanish => Significado en español
+Pattern in Spanish => Patrón en español
+Quick rule in Spanish => Regla rápida en español
+Examples => Ejemplos
+Remove pattern => Quitar patrón
+Remove this example => Quitar este ejemplo
+Give the structure a name. => Ponle un nombre a la estructura.
+Every pattern with examples needs a name. => Cada patrón con ejemplos necesita un nombre.
+Add at least one pattern. => Añade al menos un patrón.
+e.g. acabar de + verb => p. ej. acabar de + verbo
+e.g. to have just done something => p. ej. haber hecho algo hace muy poco
+e.g. acabo de + infinitive => p. ej. acabo de + infinitivo
+e.g. just did => p. ej. hace un momento
+You don't need to understand these yet. They're kept here until you do. => Todavía no hace falta que las entiendas. Se quedan aquí hasta entonces.
+Add one myself => Añadir una
+Words you're not sure about => Palabras que no tienes claras
+The sentence you found it in (optional) => La frase donde lo encontraste (opcional)
+From Reading => De Lectura
+From Writing => De Escritura
+Added by you => Añadido por ti
+Add to a structure => Añadir a una estructura
+Make a new structure => Crear una estructura nueva
+Nothing here. Select words in Reading or Writing and save them for later. => No hay nada. Selecciona palabras en Lectura o Escritura y guárdalas para más tarde.
+Test yourself => Ponte a prueba
+Questions from several structures. Work out which one fits. => Preguntas de varias estructuras. Averigua cuál corresponde.
+Set up => Preparación
+Which patterns? => ¿Qué patrones?
+Which structures? => ¿Qué estructuras?
+All of them => Todos
+Which words? => ¿Qué palabras?
+Basic Spanish => Español básico
+My saved words => Mis palabras guardadas
+Both => Ambas
+How many? => ¿Cuántas?
+Patterns you get wrong => Patrones que fallas
+Ask these more often => Preguntarlos más a menudo
+You haven't saved any words yet, so this uses basic Spanish. => Aún no has guardado palabras, así que se usa español básico.
+Choose at least one pattern. => Elige al menos un patrón.
+Choose at least one structure. => Elige al menos una estructura.
+Writing your questions… => Escribiendo tus preguntas…
+This can take up to a minute. => Puede tardar hasta un minuto.
+Your Spanish => Tu español
+Marking… => Corrigiendo…
+I don't know => No lo sé
+Right => Correcto
+Nearly => Casi
+Not quite => No exactamente
+The answer => La respuesta
+Pattern: => Patrón:
+Mine was right too => La mía también estaba bien
+See your score => Ver tu resultado
+Test again => Repetir la prueba
+Finish => Terminar
+To look at again => Para repasar
+Save to a structure => Guardar en una estructura
+Save to Grammar => Guardar en Gramática
+Looking for a matching structure… => Buscando una estructura parecida…
+This looks like => Parece ser
+Add as a new pattern => Añadir como patrón nuevo
+This doesn't match a structure you have yet. => No coincide con ninguna estructura que tengas.
+Choose another structure => Elegir otra estructura
+Choose a structure => Elegir una estructura
++ New pattern => + Patrón nuevo
+New pattern in => Patrón nuevo en
+Not sure what it is? => ¿No sabes qué es?
+Save to Unknown grammar => Guardar en Gramática desconocida
+It's in Unknown grammar for when you're ready. => Está en Gramática desconocida para cuando quieras verlo.
+Open Unknown grammar => Abrir Gramática desconocida
+Added to => Añadido a
+Added a new pattern to => Patrón nuevo añadido a
+Open it => Abrir
+Start => Empezar
+Select the words in your entry first. => Selecciona primero las palabras en tu texto.
 Menu => Menú
 Immersion => Inmersión
 Notifications => Notificaciones
@@ -696,6 +826,18 @@ Could not reach the server. Check your connection. => No se ha podido conectar. 
   });
 
   const PATTERNS = [
+    [/^(\d+) structures?, (\d+) examples?$/, (m) => `${m[1]} ${m[1] === "1" ? "estructura" : "estructuras"}, ${m[2]} ${m[2] === "1" ? "ejemplo" : "ejemplos"}`],
+    [/^(\d+) patterns?, (\d+) examples?$/, (m) => `${m[1]} ${m[1] === "1" ? "patrón" : "patrones"}, ${m[2]} ${m[2] === "1" ? "ejemplo" : "ejemplos"}`],
+    [/^(\d+) examples?$/, (m) => `${m[1]} ${m[1] === "1" ? "ejemplo" : "ejemplos"}`],
+    [/^See (\d+) more examples? ▾$/, (m) => `Ver ${m[1]} ${m[1] === "1" ? "ejemplo" : "ejemplos"} más ▾`],
+    [/^(\d+) to look into$/, "$1 por investigar"],
+    [/^Last test (\d+)\/(\d+)$/, "Última prueba: $1/$2"],
+    [/^\+ Add pattern (\d+)$/, "+ Añadir patrón $1"],
+    [/^Pattern (\d+)$/, "Patrón $1"],
+    [/^Delete pattern (\d+)$/, "Eliminar el patrón $1"],
+    [/^Add to pattern (\d+)$/, "Añadir al patrón $1"],
+    [/^Question (\d+) of (\d+)$/, "Pregunta $1 de $2"],
+    [/^(\d+) out of (\d+)$/, "$1 de $2"],
     [/^(\d+)% read$/, "$1 % leído"],
     [/^(\d+) (?:found|selected)$/, "$1 seleccionadas"],
     [/^Undo \((\d+)\)$/, "Deshacer ($1)"],

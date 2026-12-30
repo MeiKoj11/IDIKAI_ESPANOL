@@ -43,7 +43,7 @@ body {
   justify-content: center;
   min-height: 56px;
   padding: 0.9rem 1.25rem;
-  background: #561C24;
+  background: #4B0A14;
   border-bottom: 1px solid rgba(204, 176, 147, 0.35);
 }
 
@@ -70,7 +70,7 @@ body {
   display: block;
   width: 22px;
   height: 2.5px;
-  background: #561C24;
+  background: #4B0A14;
   border-radius: 2px;
 }
 
@@ -96,8 +96,8 @@ body {
   min-width: 170px;
   padding: 0.4rem;
   border-radius: 8px;
-  background: #561C24;
-  border: 1px solid #561C24;
+  background: #4B0A14;
+  border: 1px solid #4B0A14;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -126,13 +126,13 @@ body {
 
 .topbar-lang-option:hover,
 .topbar-lang-option-link:hover {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 .topbar-lang-option-link {
   margin-top: 0.3rem;
   padding-top: 0.55rem;
-  border-top: 1px solid #561C24;
+  border-top: 1px solid #4B0A14;
   color: #CCB093;
   font-size: 0.82rem;
 }
@@ -151,7 +151,7 @@ body {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #561C24;
+  color: #4B0A14;
   cursor: pointer;
 }
 
@@ -177,7 +177,7 @@ body {
   width: 42px;
   height: 42px;
   border-radius: 8px;
-  color: #561C24;
+  color: #4B0A14;
   text-decoration: none;
 }
 
@@ -210,7 +210,7 @@ body {
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  background: #561C24;
+  background: #4B0A14;
   color: #8A5257;
 }
 
@@ -342,19 +342,19 @@ body {
 }
 
 .app-tab.lang-es {
-  border-top-color: #561C24;
+  border-top-color: #4B0A14;
 }
 
 .app-tab.lang-ja {
-  border-top-color: #6D2932;
+  border-top-color: #6B0F1A;
 }
 
 .app-tab.lang-fr {
-  border-top-color: #561C24;
+  border-top-color: #4B0A14;
 }
 
 .app-tab:hover {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 .app-tab.active {
@@ -400,8 +400,8 @@ body {
   min-width: 220px;
   padding: 0.6rem;
   border-radius: 8px;
-  background: #561C24;
-  border: 1px solid #561C24;
+  background: #4B0A14;
+  border: 1px solid #4B0A14;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -415,7 +415,7 @@ body {
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 1.5rem;
-  background: #561C24;
+  background: #4B0A14;
   border-bottom: 1px solid rgba(204, 176, 147, 0.35);
 }
 
@@ -423,7 +423,7 @@ body {
   color: #CCB093;
   font-size: 0.85rem;
   padding: 0.2rem 0.6rem;
-  background: #561C24;
+  background: #4B0A14;
   border-radius: 6px 6px 0 0;
 }
 
@@ -443,7 +443,7 @@ body {
 }
 
 .tab-bar-plus-btn:hover {
-  background: #561C24;
+  background: #4B0A14;
 }
 
 .tab-bar-picker {
@@ -460,7 +460,7 @@ body {
   align-items: flex-end;
   gap: 0;
   padding: 0.5rem 0.75rem 0;
-  background: #561C24;
+  background: #4B0A14;
   overflow-x: auto;
 }
 
@@ -478,7 +478,7 @@ body {
   gap: 0.5rem;
   padding: 0.55rem 0.6rem 0.55rem 0.9rem;
   border-radius: 8px 8px 0 0;
-  background: #561C24;
+  background: #4B0A14;
   color: #CCB093;
   font-size: 0.85rem;
   cursor: pointer;
@@ -495,19 +495,19 @@ body {
 }
 
 .vocab-tab.lang-es {
-  border-top-color: #561C24;
+  border-top-color: #4B0A14;
 }
 
 .vocab-tab.lang-ja {
-  border-top-color: #561C24;
+  border-top-color: #4B0A14;
 }
 
 .vocab-tab.lang-fr {
-  border-top-color: #561C24;
+  border-top-color: #4B0A14;
 }
 
 .vocab-tab:hover {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 .vocab-tab.active {
@@ -607,7 +607,7 @@ main {
 }
 
 .lang-home-flower .bubble-personal-hub {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 @media (max-width: 720px) {
@@ -664,14 +664,14 @@ main {
   gap: 0.35rem;
   padding: 1.25rem;
   border-radius: 10px;
-  background: #561C24;
-  border: 1px solid #561C24;
+  background: #4B0A14;
+  border: 1px solid #4B0A14;
   text-decoration: none;
   color: #E8D8C4;
 }
 
 .bubble:hover {
-  border-color: #561C24;
+  border-color: #4B0A14;
 }
 
 .bubble-disabled {
@@ -692,9 +692,9 @@ main {
 /* Panels */
 
 .panel {
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 10px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -755,8 +755,8 @@ main {
 button {
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  border: 1px solid #561C24;
-  background: #561C24;
+  border: 1px solid #4B0A14;
+  background: #4B0A14;
   color: #E8D8C4;
   cursor: pointer;
   font-size: 0.9rem;
@@ -767,12 +767,12 @@ button:hover {
 }
 
 button.secondary {
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
 }
 
 button.secondary:hover {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 /* <a class="secondary"> is used a handful of places as a button-styled
@@ -784,7 +784,7 @@ a.secondary {
   display: inline-block;
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   background: #E8D8C4;
   color: #111111;
   text-decoration: none;
@@ -794,7 +794,7 @@ a.secondary {
 }
 
 a.secondary:hover {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 /* Lists */
@@ -823,7 +823,7 @@ a.secondary:hover {
   font-size: 0.85rem;
   padding: 0.25rem 0.4rem;
   border-radius: 6px;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   background: #E8D8C4;
   color: #111111;
 }
@@ -860,8 +860,8 @@ a.secondary:hover {
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid #561C24;
-  border-left: 1px solid #561C24;
+  border: 1px solid #4B0A14;
+  border-left: 1px solid #4B0A14;
   border-radius: 8px;
   cursor: pointer;
   background: #E8D8C4;
@@ -869,26 +869,26 @@ a.secondary:hover {
 }
 
 .theme-item:hover {
-  border-color: #561C24;
+  border-color: #4B0A14;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transform: translateY(-1px);
 }
 
 .theme-item.lang-es {
-  border-left-color: #561C24;
+  border-left-color: #4B0A14;
 }
 
 .theme-item.lang-ja {
-  border-left-color: #561C24;
+  border-left-color: #4B0A14;
 }
 
 .theme-item.lang-fr {
-  border-left-color: #561C24;
+  border-left-color: #4B0A14;
 }
 
 .theme-item.active {
-  border-color: #561C24;
-  background: #6D2932;
+  border-color: #4B0A14;
+  background: #6B0F1A;
 }
 
 .theme-item-add {
@@ -984,12 +984,12 @@ a.secondary:hover {
 
 .lang-badge-es {
   background: #E8D8C4;
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .lang-badge-ja {
   background: #E8D8C4;
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .word-count-badge {
@@ -1047,11 +1047,11 @@ a.secondary:hover {
 }
 
 .theme-edit-menu button:hover {
-  background: #561C24;
+  background: #4B0A14;
 }
 
 .theme-edit-menu button.danger-option {
-  color: #561C24;
+  color: #4B0A14;
 }
 
 /* theme.html's own header edit menu reuses the same popover look, just
@@ -1075,7 +1075,7 @@ a.secondary:hover {
 }
 
 .theme-item-folder:hover {
-  background: #561C24;
+  background: #4B0A14;
 }
 
 /* Sort mode -- cards become draggable, the same way app icons jiggle
@@ -1101,13 +1101,13 @@ a.secondary:hover {
    chooser (drag-merge-target alone just means "this is the current
    hover target, still building up the hold"). */
 .theme-item.drag-hold-ready {
-  outline: 3px solid #561C24;
+  outline: 3px solid #4B0A14;
   outline-offset: 2px;
 }
 
 #theme-sort-btn.active,
 #theme-trash-btn.active {
-  background: #6D2932;
+  background: #6B0F1A;
 }
 
 /* The Merge / Create-folder chooser that appears when a drag is held
@@ -1193,7 +1193,7 @@ a.secondary:hover {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 6px;
   max-width: 100%;
   overflow-wrap: break-word;
@@ -1411,7 +1411,7 @@ a.secondary:hover {
 }
 
 .storage-locker-upload-error {
-  color: #561C24;
+  color: #4B0A14;
   opacity: 1;
 }
 
@@ -1420,7 +1420,7 @@ a.secondary:hover {
 .detection-panel {
   margin-top: 1rem;
   padding: 1rem;
-  border: 1px dashed #561C24;
+  border: 1px dashed #4B0A14;
   border-radius: 8px;
   background: #E8D8C4;
 }
@@ -1478,7 +1478,7 @@ a.secondary:hover {
 
 .conjugation-table th,
 .conjugation-table td {
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   padding: 0.4rem 0.6rem;
   text-align: left;
 }
@@ -1623,27 +1623,27 @@ a.secondary:hover {
 
 .clickable-word:hover {
   background: #E8D8C4;
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .clickable-word.selected {
   background: #CCB093;
-  color: #561C24;
+  color: #4B0A14;
   font-weight: 600;
 }
 
 .clickable-kanji {
-  border-bottom: 1px dotted #561C24;
+  border-bottom: 1px dotted #4B0A14;
 }
 
 .clickable-kanji:hover {
   background: #E8D8C4;
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .clickable-kanji.selected {
   background: #CCB093;
-  color: #561C24;
+  color: #4B0A14;
   font-weight: 600;
 }
 
@@ -1662,7 +1662,7 @@ a.secondary:hover {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #561C24;
+  color: #4B0A14;
   background: #E8D8C4;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
@@ -1731,9 +1731,9 @@ a.secondary:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 1.25rem;
-  border: 1px dashed #561C24;
+  border: 1px dashed #4B0A14;
   border-radius: 8px;
-  background: #561C24;
+  background: #4B0A14;
   text-align: center;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -1743,8 +1743,8 @@ a.secondary:hover {
 }
 
 .image-dropzone.dragover {
-  border-color: #561C24;
-  background: #6D2932;
+  border-color: #4B0A14;
+  background: #6B0F1A;
 }
 
 /* Grammar */
@@ -1775,7 +1775,7 @@ a.secondary:hover {
 }
 
 .grammar-note-detail {
-  border-top: 1px solid #561C24;
+  border-top: 1px solid #4B0A14;
   padding-top: 0.6rem;
   margin-top: 0.2rem;
   display: flex;
@@ -1919,7 +1919,7 @@ details.hint summary,
 .card-block {
   margin: 1rem 0;
   padding-top: 0.75rem;
-  border-top: 1px solid #561C24;
+  border-top: 1px solid #4B0A14;
 }
 
 .card-block-heading {
@@ -1940,7 +1940,7 @@ details.hint summary,
   gap: 0.5rem;
   align-items: flex-start;
   padding: 0.6rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 6px;
 }
 
@@ -1967,11 +1967,11 @@ details.hint summary,
 }
 
 .card-example-status-ok {
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .card-example-status-issue {
-  color: #6D2932;
+  color: #6B0F1A;
 }
 
 .card-example-remove {
@@ -1983,7 +1983,7 @@ details.hint summary,
 .card-variant-block {
   margin: 0.6rem 0 0.6rem 1rem;
   padding: 0.6rem;
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
   border-radius: 4px;
   background: #DCC8AE;
 }
@@ -2025,7 +2025,7 @@ details.hint summary,
 }
 
 .card-classify-status.card-classify-ok {
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
 }
 
 .card-classify-status.card-classify-issue {
@@ -2037,7 +2037,7 @@ details.hint summary,
    deterministic hash so the same pattern always gets the same color. */
 
 .grammar-structure-card {
-  border-left: 1px solid var(--card-color, #561C24);
+  border-left: 1px solid var(--card-color, #4B0A14);
 }
 
 .grammar-card-header {
@@ -2061,7 +2061,7 @@ details.hint summary,
 .grammar-card-example {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--card-color, #561C24) 22%, #561C24);
+  background: color-mix(in srgb, var(--card-color, #4B0A14) 22%, #4B0A14);
 }
 
 .grammar-card-example-target {
@@ -2079,7 +2079,7 @@ details.hint summary,
 .grammar-card-variant {
   margin-left: 1rem;
   padding: 0.5rem 0.75rem;
-  border-left: 1px solid color-mix(in srgb, var(--card-color, #561C24) 60%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--card-color, #4B0A14) 60%, transparent);
   background: #DCC8AE;
   border-radius: 4px;
 }
@@ -2096,7 +2096,7 @@ details.hint summary,
   font-size: 0.78rem;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card-color, #561C24) 35%, #561C24);
+  background: color-mix(in srgb, var(--card-color, #4B0A14) 35%, #4B0A14);
   color: #E8D8C4;
   margin: 0 0 0.5rem;
 }
@@ -2139,7 +2139,7 @@ details.hint summary,
 
 .card-practice-answer {
   font-family: monospace;
-  background: color-mix(in srgb, var(--card-color, #561C24) 22%, #561C24);
+  background: color-mix(in srgb, var(--card-color, #4B0A14) 22%, #4B0A14);
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   margin: 0;
@@ -2167,13 +2167,13 @@ details.hint summary,
 }
 
 .card-practice-answer.card-practice-wrong {
-  background: color-mix(in srgb, #6D2932 30%, #561C24);
+  background: color-mix(in srgb, #6B0F1A 30%, #4B0A14);
 }
 
 /* grammar-conjugation-note.html — Explanation/Examples/Test me as three
    independent native <details>, inside the page's single red .panel. */
 .conj-note-section {
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 8px;
   padding: 0.75rem 1rem;
   margin-bottom: 0.75rem;
@@ -2258,27 +2258,27 @@ details.hint summary,
 /* Language hubs */
 
 .bubble.lang-es {
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
 }
 
 .bubble.lang-ja {
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
 }
 
 .bubble.lang-fr {
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
 }
 
 .bubble.lang-es:hover {
-  border-color: #561C24;
+  border-color: #4B0A14;
 }
 
 .bubble.lang-ja:hover {
-  border-color: #561C24;
+  border-color: #4B0A14;
 }
 
 .bubble.lang-fr:hover {
-  border-color: #561C24;
+  border-color: #4B0A14;
 }
 
 /* Speaking */
@@ -2287,7 +2287,7 @@ a.link-button {
   display: inline-block;
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
   text-decoration: none;
   font-size: 0.9rem;
@@ -2310,8 +2310,8 @@ a.link-button:hover {
 }
 
 #record-btn.recording {
-  background: #561C24;
-  border-color: #561C24;
+  background: #4B0A14;
+  border-color: #4B0A14;
 }
 
 .record-timer {
@@ -2331,7 +2331,7 @@ a.link-button:hover {
 }
 
 .entry-tab-content {
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 0 0 8px 8px;
   padding: 1rem;
   min-height: 120px;
@@ -2389,7 +2389,7 @@ a.link-button:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 6px;
   flex-wrap: wrap;
 }
@@ -2406,7 +2406,7 @@ a.link-button:hover {
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   white-space: nowrap;
-  background: #6D2932;
+  background: #6B0F1A;
   color: #E8D8C4;
 }
 
@@ -2503,7 +2503,7 @@ main.writing-entry-layout {
 }
 
 .corrected-word {
-  color: #561C24;
+  color: #4B0A14;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline dotted;
@@ -2511,7 +2511,7 @@ main.writing-entry-layout {
 }
 
 .corrected-word:hover {
-  color: #561C24;
+  color: #4B0A14;
 }
 
 /* Momentary highlight when a red word's click scrolls the Helper
@@ -2537,7 +2537,7 @@ main.writing-entry-layout {
    the familiar red-vs-blue spelling/grammar convention). */
 
 .grammar-corrected-word {
-  color: #6D2932;
+  color: #6B0F1A;
   font-weight: 600;
 }
 
@@ -2566,7 +2566,7 @@ main.writing-entry-layout {
 }
 
 .grammar-sentence-check-item {
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 8px;
   padding: 0.75rem;
   display: flex;
@@ -2580,7 +2580,7 @@ main.writing-entry-layout {
 }
 
 .mistake-original {
-  color: #561C24;
+  color: #4B0A14;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -2662,7 +2662,7 @@ main.writing-entry-layout {
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.5rem 0.65rem;
-  border-left: 1px solid #561C24;
+  border-left: 1px solid #4B0A14;
   max-width: 100%;
 }
 
@@ -2692,7 +2692,7 @@ main.writing-entry-layout {
   font-size: 0.9rem;
   font-family: inherit;
   border-radius: 6px;
-  border: 1px solid rgba(86, 28, 36, 0.3);
+  border: 1px solid rgba(75, 10, 20, 0.3);
 }
 
 .add-mistake-flag-label {
@@ -2903,9 +2903,9 @@ main.writing-entry-layout {
   gap: 1rem;
   padding: 0.85rem 1rem;
   margin: 1rem 0;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 8px;
-  background: #561C24;
+  background: #4B0A14;
 }
 
 .grammar-practice-cta-title {
@@ -2916,9 +2916,9 @@ main.writing-entry-layout {
 .grammar-practice-panel {
   margin: 1rem 0;
   padding: 1rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 8px;
-  background: #561C24;
+  background: #4B0A14;
 }
 
 .grammar-practice-header {
@@ -2982,7 +2982,7 @@ main.writing-entry-layout {
 
 .grammar-practice-incorrect {
   background: #E8D8C4;
-  color: #6D2932;
+  color: #6B0F1A;
 }
 
 /* ===================================================================
@@ -3004,7 +3004,7 @@ main.writing-entry-layout {
 .about-body {
   margin: 0;
   min-height: 100vh;
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
   font-family: "EB Garamond", Garamond, "Hiragino Mincho ProN", serif;
 }
@@ -3032,7 +3032,7 @@ main.writing-entry-layout {
 
 .about-back-link:hover {
   background: #E8D8C4;
-  color: #561C24;
+  color: #4B0A14;
   border-color: #E8D8C4;
 }
 
@@ -3127,7 +3127,7 @@ main.writing-entry-layout {
   align-items: center;
   justify-content: center;
   padding: 2rem 1.5rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 16px;
   background: #E8D8C4;
   color: #111111;
@@ -3137,7 +3137,7 @@ main.writing-entry-layout {
 
 .picker-option:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(86, 28, 36, 0.18);
+  box-shadow: 0 10px 22px rgba(75, 10, 20, 0.18);
 }
 
 .picker-option.lang-ja:hover {
@@ -3180,7 +3180,7 @@ main.writing-entry-layout {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #561C24;
+  color: #4B0A14;
   cursor: pointer;
 }
 
@@ -3201,7 +3201,7 @@ main.writing-entry-layout {
   height: 16px;
   padding: 0 3px;
   border-radius: 999px;
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
   font-size: 0.66rem;
   font-weight: 700;
@@ -3225,7 +3225,7 @@ main.writing-entry-layout {
   border-radius: 10px;
   background: #E8D8C4;
   color: #111111;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -3280,7 +3280,7 @@ main.writing-entry-layout {
   font-family: inherit;
   font-size: 0.82rem;
   border-radius: 6px;
-  border: 1px solid rgba(86, 28, 36, 0.3);
+  border: 1px solid rgba(75, 10, 20, 0.3);
   background: #E8D8C4;
   color: #111111;
 }
@@ -3373,14 +3373,14 @@ details[open] > .hub-todo-group-summary::before {
   align-items: center;
   gap: 0.25rem;
   padding: 0.35rem 0.15rem;
-  border-bottom: 1px solid rgba(86, 28, 36, 0.15);
+  border-bottom: 1px solid rgba(75, 10, 20, 0.15);
 }
 
 .hub-todo-row-folder-select {
   font-size: 0.64rem;
   padding: 0.15rem 0.15rem;
   border-radius: 5px;
-  border: 1px solid rgba(86, 28, 36, 0.25);
+  border: 1px solid rgba(75, 10, 20, 0.25);
   background: #E8D8C4;
   color: #111111;
   max-width: 60px;
@@ -3586,8 +3586,8 @@ details[open] > .hub-todo-group-summary::before {
 }
 
 .tenses-mood-section {
-  background: #561C24;
-  border: 1px solid #561C24;
+  background: #4B0A14;
+  border: 1px solid #4B0A14;
   border-radius: 10px;
   padding: 1rem 1.1rem;
 }
@@ -3638,7 +3638,7 @@ details[open] > .hub-todo-group-summary::before {
   min-width: 96px;
   padding: 0.45rem 0.65rem;
   border-radius: 7px;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   background: #DCC8AE;
   color: #E8D8C4;
   cursor: pointer;
@@ -3944,13 +3944,13 @@ button.secondary.tiny {
 }
 
 .tenses-test-mark-btn.tenses-test-mark-correct.selected {
-  background: color-mix(in srgb, #561C24 55%, #561C24);
-  border-color: #561C24;
+  background: color-mix(in srgb, #4B0A14 55%, #4B0A14);
+  border-color: #4B0A14;
 }
 
 .tenses-test-mark-btn.tenses-test-mark-wrong.selected {
-  background: color-mix(in srgb, #6D2932 55%, #561C24);
-  border-color: #6D2932;
+  background: color-mix(in srgb, #6B0F1A 55%, #4B0A14);
+  border-color: #6B0F1A;
 }
 
 .tenses-test-note-wrap {
@@ -3988,7 +3988,7 @@ button.secondary.tiny {
 }
 
 .mistake-clickable-word.mistake-word-saved {
-  box-shadow: inset 0 0 0 2px #561C24;
+  box-shadow: inset 0 0 0 2px #4B0A14;
 }
 
 .mistake-panel-note {
@@ -4021,11 +4021,11 @@ button.secondary.tiny {
 }
 
 .tenses-test-saved-mark-correct {
-  color: #561C24;
+  color: #4B0A14;
 }
 
 .tenses-test-saved-mark-wrong {
-  color: #561C24;
+  color: #4B0A14;
 }
 
 /* Mistake panel's "Conjugation error" mini-form — a pure right-tense-
@@ -4173,7 +4173,7 @@ button.secondary.tiny {
   font-size: 1rem;
   font-family: inherit;
   border-radius: 6px;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
 }
 
 .auth-show-password {
@@ -4190,13 +4190,13 @@ button.secondary.tiny {
 }
 
 .auth-error {
-  color: #561C24;
+  color: #4B0A14;
   font-size: 0.85rem;
   margin: 0;
 }
 
 .auth-success {
-  color: #561C24;
+  color: #4B0A14;
   font-size: 0.85rem;
   margin: 0;
 }
@@ -4347,7 +4347,7 @@ button.secondary.tiny {
 .class-notebook-body {
   margin: 0;
   min-height: 100vh;
-  background: #561C24;
+  background: #4B0A14;
   color: #E8D8C4;
 }
 
@@ -4386,7 +4386,7 @@ button.secondary.tiny {
   margin-bottom: 8px;
 }
 .practice-card-box {
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 10px;
   padding: 1.25rem;
   display: flex;
@@ -4412,7 +4412,7 @@ button.secondary.tiny {
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem;
-  border: 1px solid #561C24;
+  border: 1px solid #4B0A14;
   border-radius: 6px;
   font-family: inherit;
   font-size: 1rem;

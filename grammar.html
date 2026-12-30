@@ -88,6 +88,7 @@
       </div>
       <div class="sec-actions">
         <button type="button" class="howto-btn" id="grammar-howto-btn" data-howto-trigger="grammar-howto-overlay" aria-haspopup="dialog" data-immersion-key="howtoButton">How to use</button>
+        <a href="grammar-structures.html?test=all" class="wbtn wbtn-line" id="ghome-mixed-test">Mixed test</a>
         <button type="button" class="wbtn" id="grammar-new-section-btn" aria-expanded="false" aria-controls="grammar-section-form" data-immersion-key="newSectionButton">New section</button>
       </div>
     </div>
@@ -101,6 +102,8 @@
         <div class="howto-modal-body">
           <p data-immersion-key="howtoBodyGrammar1">At some point a textbook is needed to learn the basics of grammar. Fluency builds up through repetition, but before you get a feel for the language, some framework is necessary.</p>
           <p data-immersion-key="howtoBodyGrammar2">Some examples are already given, but you're encouraged to create your own notes for separate grammar points. When a grammar point comes up often enough for AI to recognise it, a test can be generated for extra practice.</p>
+          <p>When a pattern keeps coming up, look into it, then save it in Sentence structures. Open the acabar de example to see how one can look. You can paste your notes and Idikai sorts them for you.</p>
+          <p>Not sure what something is yet? Select it in Reading or Writing and save it to Unknown grammar until you're ready.</p>
         </div>
       </div>
     </div>
@@ -111,6 +114,18 @@
       <button type="submit" class="wbtn" data-immersion-key="addSectionLabel">Add section</button>
       <button type="button" id="grammar-section-cancel" class="wbtn wbtn-line" data-immersion-key="tabPickerCancel">Cancel</button>
     </form>
+    <div class="ghome-top gs">
+      <a id="ghome-structures" href="grammar-structures.html" class="gbox gbox-wine">
+        <h2>Sentence structures</h2>
+        <p>Patterns such as acabar de + verb</p>
+        <p id="ghome-structures-count"></p>
+      </a>
+      <a id="ghome-unknown" href="grammar-structures.html?unknown=1" class="gbox gbox-burg">
+        <h2>Unknown grammar</h2>
+        <p>Saved for now. Look into it when you're ready.</p>
+        <p><span class="gtag" id="ghome-unknown-count"></span></p>
+      </a>
+    </div>
     <section class="verb-bub" aria-labelledby="verb-practice-title">
       <h2 id="verb-practice-title" data-immersion-key="verbPracticeHeading">Verb practice</h2>
       <div class="verb-bub-links">
@@ -135,6 +150,7 @@
   <script src="js/hub-tasks.js"></script>
   <script src="js/translate.js"></script>
   <script src="js/grammar-concepts.js"></script>
+  <script src="js/structures-data.js"></script>
   <script src="js/grammar-app.js"></script>
 </body>
 </html>

@@ -883,6 +883,8 @@ function startImmersionObserver() {
   immersionMutationObserver.observe(document.body, { childList: true, subtree: true });
 }
 
+let immersionWasOn = null;
+
 function applyImmersion(lang) {
   // The opening pages don't load storage.js, where the language list lives.
   const known = typeof SUPPORTED_LANGUAGES === "undefined" ? ["es"] : SUPPORTED_LANGUAGES;
@@ -906,6 +908,10 @@ function applyImmersion(lang) {
 
   // Everything without a key (immersion-phrases.js).
   if (typeof applyImmersionPhrases === "function") applyImmersionPhrases();
+  // Pages whose own content has a Spanish version (sentence structures)
+  // redraw when the switch is flipped.
+  if (immersionWasOn !== null && immersionWasOn !== enabled) window.dispatchEvent(new CustomEvent("idikai:immersion"));
+  immersionWasOn = enabled;
 }
 
 // ---- Highlight-to-translate popup ----
